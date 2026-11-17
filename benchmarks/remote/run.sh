@@ -10,7 +10,12 @@
 # Quick end-to-end check first (Borer benchmarks only, ~4 min):
 #   systemd-run --unit=borer-bench-smoke --setenv=SMOKE=1 -p RuntimeMaxSec=1800 /root/bench/run.sh <full-commit-sha>
 #
-# Results go to `/root/bench/results/<YYYY-MM-DDTHHMMZ>_<sha7>[-smoke]/` (symlinked as `results/latest`).
+# Overrides for targeted re-runs (pass via `--setenv=NAME=value`):
+#   JMH_OPTS='-f 1 -t 1 -wi 10 -w 2s -i 5 -r 2s -p fileName=a.json,b.json'   replaces the JMH settings
+#   ONLY='<regex>'   runs a single group `custom` with this benchmark regex instead of the four standard groups
+#   LABEL=<name>     suffix for the run id (default: `smoke` with SMOKE=1, `custom` with ONLY)
+#
+# Results go to `/root/bench/results/<YYYY-MM-DDTHHMMZ>_<sha7>[-<label>]/` (symlinked as `results/latest`).
 set -uo pipefail
 
 SHA_ARG="${1:?usage: run.sh <commit-sha>}"
@@ -34,10 +39,18 @@ declare -A GROUP_REGEX=(
 if [[ "${SMOKE:-0}" == 1 ]]; then
   JMH_ARGS=(-f 1 -t 1 -wi 0 -i 1 -r 100ms)
   for g in "${GROUPS_ORDER[@]}"; do GROUP_REGEX[$g]="${GROUP_REGEX[$g]/\[A-Za-z\]+/Borer}"; done
+  LABEL="${LABEL:-smoke}"
 fi
+if [[ -n "${ONLY:-}" ]]; then
+  GROUPS_ORDER=(custom)
+  GROUP_REGEX=([custom]="$ONLY")
+  LABEL="${LABEL:-custom}"
+fi
+# intentionally word-split: JMH_OPTS is a plain list of JMH arguments
+# shellcheck disable=SC2206
+[[ -n "${JMH_OPTS:-}" ]] && JMH_ARGS=($JMH_OPTS)
 
-RUN_ID="$(date -u +%Y-%m-%dT%H%MZ)_${SHA_ARG:0:7}${SMOKE:+-smoke}"
-[[ "${SMOKE:-0}" == 1 ]] || RUN_ID="${RUN_ID%-smoke}"
+RUN_ID="$(date -u +%Y-%m-%dT%H%MZ)_${SHA_ARG:0:7}${LABEL:+-$LABEL}"
 OUT="$BENCH/results/$RUN_ID"
 SRC="$BENCH/src/$RUN_ID"
 mkdir -p "$OUT" "$BENCH/src"
@@ -109,6 +122,7 @@ log "JMH sees $N_BENCH benchmark methods"
   echo "java: $(java -version 2>&1 | tr '\n' ' ')"
   echo "sbt: $(grep sbt.version project/build.properties)"
   echo "jmh-args: ${JMH_ARGS[*]}"
+  for g in "${GROUPS_ORDER[@]}"; do echo "group-$g-regex: ${GROUP_REGEX[$g]}"; done
   echo "jmh-benchmark-methods: $N_BENCH"
   echo "started: $(date -u +%FT%TZ)"
 } > "$OUT/meta.txt"

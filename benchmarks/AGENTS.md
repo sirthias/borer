@@ -165,7 +165,10 @@ Its JMH settings are in `JMH_ARGS` at the top. What it does, in order (keep this
    `-rf json -rff <group>.json -o <group>.log`. Record `group-<g>: exit=… duration=… results=<count>` in
    `meta.txt` and carry on with the next group if one fails.
 7. `SMOKE=1` (`--setenv=SMOKE=1`) switches to Borer classes only with `-wi 0 -i 1 -r 100ms` and suffixes the
-   run id with `-smoke`. **Always do a smoke run before a long run**. It checks clone, build, classpath, all groups and cleanup in ~4 min.
+   run id with `-smoke`. **Always do a smoke run before a long run**.
+8. Targeted re-runs: `--setenv=ONLY='<regex>'` runs a single group `custom` (→ `custom.json`) instead of
+   the four standard groups, `--setenv=JMH_OPTS='…'` replaces `JMH_ARGS` (may include
+   `-p fileName=a.json,b.json`), and `--setenv=LABEL=<name>` sets the run id suffix (default `custom`). It checks clone, build, classpath, all groups and cleanup in ~4 min.
 
 Output layout: `/root/bench/results/<YYYY-MM-DDTHHMMZ>_<sha7>/` with `meta.txt`, `run.log`, `build.log`,
 `classpath.txt`, `vmstat.log`, `{model,dom,decoding,encoding}.{json,log}`, `exit-code`, `DONE`, plus a
