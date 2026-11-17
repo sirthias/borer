@@ -12,7 +12,7 @@
 #
 # Overrides for targeted re-runs (pass via `--setenv=NAME=value`):
 #   JMH_OPTS='-f 1 -t 1 -wi 10 -w 2s -i 5 -r 2s -p fileName=a.json,b.json'   replaces the JMH settings
-#   ONLY='<regex>'   runs a single group `custom` with this benchmark regex instead of the four standard groups
+#   ONLY='<regex>'   runs a single group `custom` with this benchmark regex instead of the standard groups
 #   LABEL=<name>     suffix for the run id (default: `smoke` with SMOKE=1, `custom` with ONLY)
 #
 # Results go to `/root/bench/results/<YYYY-MM-DDTHHMMZ>_<sha7>[-<label>]/` (symlinked as `results/latest`).
@@ -25,22 +25,32 @@ export HOME=/root
 export JAVA_HOME=/root/.sdkman/candidates/java/current
 export PATH="$JAVA_HOME/bin:/root/.sdkman/candidates/sbt/current/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
 
-# JMH settings (budget: 356 runs in < 2h incl. build)
+# Default JMH settings: quick profile, 356 runs in ~95 min incl. build. Note: 5 x 1s warmup is NOT enough for
+# some Borer Model benchmarks (late JIT jumps after 15-20s), see `benchmarks/AGENTS.md`. For a solid baseline
+# use e.g. JMH_OPTS='-f 3 -t 1 -wi 15 -w 2s -i 8 -r 2s' (~14h).
 JMH_ARGS=(-f 1 -t 1 -wi 5 -w 1s -i 5 -r 2s)
-GROUPS_ORDER=(model dom decoding encoding)   # priority order: Model results feed `benchmarkResults`
-declare -A GROUP_REGEX=(
-  [model]='io\.bullet\.borer\.benchmarks\.[A-Za-z]+ModelBenchmark\.'
-  [dom]='io\.bullet\.borer\.benchmarks\.[A-Za-z]+DomBenchmark\.'
-  [decoding]='io\.bullet\.borer\.benchmarks\.[A-Za-z]+DecodingBenchmark\.'
-  [encoding]='io\.bullet\.borer\.benchmarks\.[A-Za-z]+EncodingBenchmark\.'
-)
+# One group (= one JMH invocation and one `<group>.json`) per benchmark family and library, so that an
+# interrupted run only loses the group in progress (JMH writes its JSON file only at the very end).
+# Priority order: Model results feed `benchmarkResults`. Groups without matching benchmarks are skipped.
+FAMILIES=(Model Dom Decoding Encoding)
+LIBRARIES=(Borer Circe Jackson JsoniterScala UPickle)
 
 # SMOKE=1: quick end-to-end pipeline check (Borer benchmarks only, single 100ms iteration)
 if [[ "${SMOKE:-0}" == 1 ]]; then
   JMH_ARGS=(-f 1 -t 1 -wi 0 -i 1 -r 100ms)
-  for g in "${GROUPS_ORDER[@]}"; do GROUP_REGEX[$g]="${GROUP_REGEX[$g]/\[A-Za-z\]+/Borer}"; done
+  LIBRARIES=(Borer)
   LABEL="${LABEL:-smoke}"
 fi
+
+GROUPS_ORDER=()
+declare -A GROUP_REGEX=()
+for fam in "${FAMILIES[@]}"; do
+  for lib in "${LIBRARIES[@]}"; do
+    g="${fam,,}-${lib,,}"
+    GROUPS_ORDER+=("$g")
+    GROUP_REGEX[$g]="io\.bullet\.borer\.benchmarks\.${lib}${fam}Benchmark\."
+  done
+done
 if [[ -n "${ONLY:-}" ]]; then
   GROUPS_ORDER=(custom)
   GROUP_REGEX=([custom]="$ONLY")
@@ -78,7 +88,7 @@ log "run $RUN_ID starting"
 systemctl stop unattended-upgrades apt-daily.timer apt-daily-upgrade.timer apt-daily.service apt-daily-upgrade.service 2>/dev/null
 while pgrep -x 'apt|apt-get|dpkg|unattended-upgr' >/dev/null; do log "waiting for apt/dpkg"; sleep 10; done
 
-# --- checkout exact commit from bundle ---
+# --- checkout exact commit ---
 git -c init.defaultBranch=master clone -q "$REPO" "$SRC" || exit 1
 cd "$SRC"
 git checkout -q --detach "$SHA_ARG" || exit 1
@@ -105,7 +115,8 @@ echo "$CP" > "$OUT/classpath.txt"
 
 if pgrep -f 'sbt-launch|xsbt.boot' >/dev/null; then log "WARNING: sbt process still running, killing"; pkill -f 'sbt-launch|xsbt.boot'; sleep 3; fi
 
-N_BENCH="$(java -cp "$CP" org.openjdk.jmh.Main -l | grep -c '^io\.bullet')"
+BENCH_LIST="$(java -cp "$CP" org.openjdk.jmh.Main -l | grep '^io\.bullet')"
+N_BENCH="$(grep -c . <<< "$BENCH_LIST")"
 log "JMH sees $N_BENCH benchmark methods"
 
 # --- metadata ---
@@ -133,6 +144,10 @@ VMSTAT_PID=$!
 
 FAILED=0
 for g in "${GROUPS_ORDER[@]}"; do
+  if ! grep -qE "${GROUP_REGEX[$g]}" <<< "$BENCH_LIST"; then
+    log "group $g: no matching benchmarks, skipping"
+    continue
+  fi
   log "group $g starting"
   T0=$SECONDS
   java -cp "$CP" org.openjdk.jmh.Main "${JMH_ARGS[@]}" \

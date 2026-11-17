@@ -28,7 +28,8 @@ overhead). Measured fork overhead is ~0.5 s per run on a 2-vCPU EPYC box.
 | JMH settings | per run | full run |
 |---|---|---|
 | `-f 1 -wi 0 -i 1 -r 100ms` (smoke test) | ~0.6 s | ~4 min |
-| `-f 1 -wi 5 -w 1s -i 5 -r 2s` (fits a 2 h budget) | ~15.5 s | ~92 min |
+| `-f 1 -wi 5 -w 1s -i 5 -r 2s` (quick, fits a 2 h budget, see warmup caveat below) | ~15.5 s | ~92 min |
+| `-f 3 -wi 15 -w 2s -i 8 -r 2s` (solid overnight baseline) | ~140 s | ~14 h |
 | `-f 2 -wi 10 -i 10` @ 10 s (scaladoc suggestion / 2019 style) | ~400 s | ~40 h |
 
 Use regexes to restrict; groups that match exactly one family (no overlap, since `*ModelBenchmark` classes
@@ -161,18 +162,39 @@ Its JMH settings are in `JMH_ARGS` at the top. What it does, in order (keep this
    number of benchmark methods JMH sees, start time.
 5. Start `vmstat -t 5 > vmstat.log &` (the `st` column = CPU steal from neighbours, the key noise indicator on
    shared VMs). Kill it in the trap.
-6. Run the JMH groups in priority order **model → dom → decoding → encoding**, each with its own
-   `-rf json -rff <group>.json -o <group>.log`. Record `group-<g>: exit=… duration=… results=<count>` in
-   `meta.txt` and carry on with the next group if one fails.
-7. `SMOKE=1` (`--setenv=SMOKE=1`) switches to Borer classes only with `-wi 0 -i 1 -r 100ms` and suffixes the
-   run id with `-smoke`. **Always do a smoke run before a long run**.
+6. Run one JMH group per family × library (`model-borer`, `model-circe`, …, `encoding-upickle`), families
+   in priority order **model → dom → decoding → encoding**, each with its own
+   `-rf json -rff <group>.json -o <group>.log`. With one JSON file per group, an interrupted overnight run
+   only loses the group in progress. Skip groups without matching benchmarks (jsoniter-scala has no Dom
+   benchmark). Record `group-<g>: exit=… duration=… results=<count>` in `meta.txt` and carry on with the
+   next group if one fails.
+7. `SMOKE=1` (`--setenv=SMOKE=1`) switches to the Borer groups only with `-wi 0 -i 1 -r 100ms` and suffixes
+   the run id with `-smoke`. It checks clone, build, classpath, all groups and cleanup in ~4 min.
+   **Always do a smoke run before a long run.**
 8. Targeted re-runs: `--setenv=ONLY='<regex>'` runs a single group `custom` (→ `custom.json`) instead of
-   the four standard groups, `--setenv=JMH_OPTS='…'` replaces `JMH_ARGS` (may include
-   `-p fileName=a.json,b.json`), and `--setenv=LABEL=<name>` sets the run id suffix (default `custom`). It checks clone, build, classpath, all groups and cleanup in ~4 min.
+   the standard groups, `--setenv=JMH_OPTS='…'` replaces `JMH_ARGS` (may include
+   `-p fileName=a.json,b.json`), and `--setenv=LABEL=<name>` sets the run id suffix (default `custom`).
 
-Output layout: `/root/bench/results/<YYYY-MM-DDTHHMMZ>_<sha7>/` with `meta.txt`, `run.log`, `build.log`,
-`classpath.txt`, `vmstat.log`, `{model,dom,decoding,encoding}.{json,log}`, `exit-code`, `DONE`, plus a
+Output layout: `/root/bench/results/<YYYY-MM-DDTHHMMZ>_<sha7>[-<label>]/` with `meta.txt`, `run.log`,
+`build.log`, `classpath.txt`, `vmstat.log`, `<group>.{json,log}`, `exit-code`, `DONE`, plus a
 `/root/bench/results/latest` symlink.
+
+### Warmup: 5 × 1 s is not enough
+
+In the first full run (`-wi 5 -w 1s -i 5 -r 2s`, 15 s per benchmark), some Borer Model benchmarks hit a
+**late, one-time throughput jump of +55–85 %** (presumably a late JIT compilation of the large derived
+codecs, made slower by having only 2 vCPUs for the benchmark thread, the JIT compiler threads and GC):
+
+```
+Borer encodeModel reddit-scala.json   1815 1953 1992 2003 1910 1907 1852 1950 | 3617 3614 3600 ...  (2 s iterations)
+Borer encodeModel github-events.json  1609 1826 1860 1834 1946 1883 1836 1870 1913 | 2782 2889 ...
+```
+
+A jump *during* measurement shows up as a large `scoreError`. A jump *after* the run ends is invisible:
+Borer `encodeModel` on `github-events.json` had an unremarkable 6 % error and still came out 85 % too slow.
+So **a small error doesn't prove that warmup was long enough**. Use ≥ 30 s of warmup and several forks for
+baselines, and look at the per-iteration numbers in `<group>.log` when something looks off. Jackson and
+jsoniter-scala settle within ~2 s.
 
 ## Storing results in `benchmarks/results/`
 
@@ -181,7 +203,7 @@ Pull the run directory back with `rsync`, then store **one merged JMH JSON array
 ```bash
 RUN=2026-11-17T0932Z_316abd8; NAME=2026-11-17_316abd8
 python3 -c 'import json,sys; print(json.dumps([e for f in sys.argv[1:] for e in json.load(open(f))], indent=2))' \
-  $RUN/{model,dom,decoding,encoding}.json > benchmarks/results/$NAME.json
+  $RUN/*.json > benchmarks/results/$NAME.json
 cp $RUN/meta.txt benchmarks/results/$NAME.meta.txt
 ```
 
