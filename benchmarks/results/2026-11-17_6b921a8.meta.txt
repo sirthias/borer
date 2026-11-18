@@ -1,0 +1,54 @@
+run-id: 2026-11-17T1438Z_6b921a8-overnight
+commit: 6b921a8b1b3131fdff13b766897ba01c505c3944
+commit-subject: Split benchmark runs into one JMH group per family and library
+commit-date: 2026-11-17T15:34:56+01:00
+describe: 6b921a8
+version.sbt: ThisBuild / version := "1.19.1-SNAPSHOT"
+host: temp-compute / Linux 6.12.117+deb13-cloud-amd64 x86_64
+cpu: AMD EPYC-Milan Processor, nproc=2, threads-per-core=2, hypervisor=KVM
+memory: 7.6Gi
+java: openjdk version "26.0.2.1" 2026-08-18 OpenJDK Runtime Environment Temurin-26.0.2.1+1 (build 26.0.2.1+1) OpenJDK 64-Bit Server VM Temurin-26.0.2.1+1 (build 26.0.2.1+1, mixed mode, sharing) 
+sbt: sbt.version=2.1.0
+jmh-args: -f 3 -t 1 -wi 15 -w 2s -i 8 -r 2s
+group-model-borer-regex: io\.bullet\.borer\.benchmarks\.BorerModelBenchmark\.
+group-model-circe-regex: io\.bullet\.borer\.benchmarks\.CirceModelBenchmark\.
+group-model-jackson-regex: io\.bullet\.borer\.benchmarks\.JacksonModelBenchmark\.
+group-model-jsoniterscala-regex: io\.bullet\.borer\.benchmarks\.JsoniterScalaModelBenchmark\.
+group-model-upickle-regex: io\.bullet\.borer\.benchmarks\.UPickleModelBenchmark\.
+group-dom-borer-regex: io\.bullet\.borer\.benchmarks\.BorerDomBenchmark\.
+group-dom-circe-regex: io\.bullet\.borer\.benchmarks\.CirceDomBenchmark\.
+group-dom-jackson-regex: io\.bullet\.borer\.benchmarks\.JacksonDomBenchmark\.
+group-dom-jsoniterscala-regex: io\.bullet\.borer\.benchmarks\.JsoniterScalaDomBenchmark\.
+group-dom-upickle-regex: io\.bullet\.borer\.benchmarks\.UPickleDomBenchmark\.
+group-decoding-borer-regex: io\.bullet\.borer\.benchmarks\.BorerDecodingBenchmark\.
+group-decoding-circe-regex: io\.bullet\.borer\.benchmarks\.CirceDecodingBenchmark\.
+group-decoding-jackson-regex: io\.bullet\.borer\.benchmarks\.JacksonDecodingBenchmark\.
+group-decoding-jsoniterscala-regex: io\.bullet\.borer\.benchmarks\.JsoniterScalaDecodingBenchmark\.
+group-decoding-upickle-regex: io\.bullet\.borer\.benchmarks\.UPickleDecodingBenchmark\.
+group-encoding-borer-regex: io\.bullet\.borer\.benchmarks\.BorerEncodingBenchmark\.
+group-encoding-circe-regex: io\.bullet\.borer\.benchmarks\.CirceEncodingBenchmark\.
+group-encoding-jackson-regex: io\.bullet\.borer\.benchmarks\.JacksonEncodingBenchmark\.
+group-encoding-jsoniterscala-regex: io\.bullet\.borer\.benchmarks\.JsoniterScalaEncodingBenchmark\.
+group-encoding-upickle-regex: io\.bullet\.borer\.benchmarks\.UPickleEncodingBenchmark\.
+jmh-benchmark-methods: 50
+started: 2026-11-17T14:40:30Z
+group-model-borer: exit=0 duration=5031s results=36
+group-model-circe: exit=0 duration=5049s results=36
+group-model-jackson: exit=0 duration=5095s results=36
+group-model-jsoniterscala: exit=0 duration=5023s results=36
+group-model-upickle: exit=0 duration=5033s results=36
+group-dom-borer: exit=0 duration=5031s results=36
+group-dom-circe: exit=0 duration=5037s results=36
+group-dom-jackson: exit=0 duration=5054s results=36
+group-dom-upickle: exit=0 duration=5031s results=36
+group-decoding-borer: exit=0 duration=561s results=4
+group-decoding-circe: exit=0 duration=420s results=3
+group-decoding-jackson: exit=0 duration=420s results=3
+group-decoding-jsoniterscala: exit=0 duration=421s results=3
+group-decoding-upickle: exit=0 duration=420s results=3
+group-encoding-borer: exit=0 duration=561s results=4
+group-encoding-circe: exit=0 duration=420s results=3
+group-encoding-jackson: exit=0 duration=421s results=3
+group-encoding-jsoniterscala: exit=0 duration=420s results=3
+group-encoding-upickle: exit=0 duration=420s results=3
+finished: 2026-11-18T04:31:38Z

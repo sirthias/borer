@@ -196,6 +196,24 @@ So **a small error doesn't prove that warmup was long enough**. Use ≥ 30 s of 
 baselines, and look at the per-iteration numbers in `<group>.log` when something looks off. Jackson and
 jsoniter-scala settle within ~2 s.
 
+The overnight baseline (`results/2026-11-17_6b921a8.*`, `-f 3 -wi 15 -w 2s -i 8 -r 2s`, 14 h) confirmed
+this. With 30 s of warmup, only 10 of 1068 forks still had a > 15 % step-up after 20 s (3 of them during
+measurement). Many late events are temporary dips that recover (e.g. Borer `encodeModel` on
+`temp-anomaly.json`: 106k → 79k → 106k ops/s), almost all in Borer Model benchmarks. Borer's large derived
+codecs take long to settle in the JIT, which may be worth investigating for core work (e.g. with
+`-XX:+PrintCompilation`).
+
+### Forks land in different performance modes
+
+The biggest remaining source of variance in the overnight baseline isn't drift within a fork but
+**differences between forks**. In 38 of 356 results the fork means differ by > 10 %, while each fork is
+stable in itself, e.g. uPickle `encodeModel` on `eu-lobby-country.json` with fork means 19.0k / 31.1k /
+19.3k ops/s. Each JVM's JIT makes different compilation decisions (inlining, profile-dependent code
+shapes). Longer warmup doesn't help here, only more forks do. The JMH score is the mean over all forks, and
+`scoreError` (from all iterations of all forks) reflects the bimodality. To see the fork means, look at
+`primaryMetric.rawData` (one array per fork) in the JSON. Use `-f 1` only for quick checks, never for
+baselines or A/B comparisons.
+
 ## Storing results in `benchmarks/results/`
 
 Pull the run directory back with `rsync`, then store **one merged JMH JSON array plus a metadata sidecar**:
@@ -241,4 +259,8 @@ sbt "project benchmarks;benchmarkResults 2026-11-*;project /"          # glob ov
   change, run the **baseline commit and the changed commit back-to-back on the same box** (A/B) rather than
   comparing against old stored numbers. Check `vmstat.log` steal time and JMH `scoreError` before trusting
   small differences.
+- The box is switched off between uses and reactivated when needed. After reactivation, check `uptime` and
+  `top` for stray processes, and let pending `unattended-upgrades` finish before starting a run (`run.sh`
+  waits for running apt/dpkg processes, but a boot-time upgrade can start right after it checked).
+  A changed kernel / JDK / host CPU (check `lscpu` against `meta.txt`) means a fresh baseline run is needed.
 - `-t 1` (single benchmark thread) leaves the second vCPU for JIT/GC. Don't raise `-t` on a 2-vCPU box.
