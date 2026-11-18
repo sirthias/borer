@@ -72,7 +72,7 @@ lazy val commonSettings = Seq(
   Test / console / scalacOptions := (Compile / console / scalacOptions).value,
   Compile / doc / scalacOptions += "-no-link-warnings",
   sourcesInBase := false,
-  Compile / unmanagedResources += baseDirectory.value.getParentFile.getParentFile / "LICENSE",
+  Compile / unmanagedResources += (LocalRootProject / baseDirectory).value / "LICENSE",
 
   // temporary
   resolvers += "Apache Pekko Staging".at("https://repository.apache.org/content/groups/staging"),
