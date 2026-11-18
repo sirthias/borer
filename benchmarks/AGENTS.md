@@ -173,7 +173,8 @@ Its JMH settings are in `JMH_ARGS` at the top. What it does, in order (keep this
    **Always do a smoke run before a long run.**
 8. Targeted re-runs: `--setenv=ONLY='<regex>'` runs a single group `custom` (→ `custom.json`) instead of
    the standard groups, `--setenv=JMH_OPTS='…'` replaces `JMH_ARGS` (may include
-   `-p fileName=a.json,b.json`), and `--setenv=LABEL=<name>` sets the run id suffix (default `custom`).
+   `-p fileName=a.json,b.json`), `--setenv=LIBS='Borer'` restricts the standard groups to a space-separated
+   subset of the libraries, and `--setenv=LABEL=<name>` sets the run id suffix (default `custom`).
 
 Output layout: `/root/bench/results/<YYYY-MM-DDTHHMMZ>_<sha7>[-<label>]/` with `meta.txt`, `run.log`,
 `build.log`, `classpath.txt`, `vmstat.log`, `<group>.{json,log}`, `exit-code`, `DONE`, plus a
