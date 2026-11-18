@@ -209,6 +209,76 @@ class LoggingSpec extends BorerSuite:
     }
   }
 
+  test("transcoding and JSON logging") {
+    val element = ArrayElem.Sized(
+      ArrayElem.Sized(),
+      MapElem.Sized("a" -> ArrayElem.Sized(IntElem(1), ArrayElem.Sized(ArrayElem.Sized(IntElem(2))))),
+      MapElem.Sized.empty)
+    val expected =
+      """    1| [
+        |  1/3|     []
+        |  2/3|     {
+        |  1/1|         "a"
+        |  1/1|         -> [
+        |  1/2|             1
+        |  2/2|             [
+        |  1/1|                 [
+        |  1/1|                     2
+        |  1/1|                 ]
+        |  2/2|             ]
+        |  1/1|         ]
+        |  2/3|     }
+        |  3/3|     {}
+        |    1| ]
+        |    2| END
+        |""".stripMargin
+
+    val encLog = new java.lang.StringBuilder
+    val decLog = new java.lang.StringBuilder
+    Cbor
+      .transEncode[Element](element)
+      .withStringLogging(encLog, mapValueOnNewLine = true, lineSep = "\n")
+      .transDecode
+      .withStringLogging(decLog, mapValueOnNewLine = true, lineSep = "\n")
+      .to[Element]
+      .value ==> element
+    encLog.toString ==> expected
+    decLog.toString ==> expected
+
+    val jsonLog = new java.lang.StringBuilder
+    val json    = """[[],{"a":[1,[[2]]]},{}]"""
+    Json
+      .decode(json.getBytes("UTF8"))
+      .withStringLogging(jsonLog, renderLevelCount = false, lineSep = "\n")
+      .to[Element]
+      .value
+    val jsonEncLog = new java.lang.StringBuilder
+    Json
+      .encode(Json.decode(json.getBytes("UTF8")).to[Element].value)
+      .withStringLogging(jsonEncLog, renderLevelCount = false, lineSep = "\n")
+      .toUtf8String ==> json
+    jsonLog.toString ==> jsonEncLog.toString
+    jsonLog.toString ==>
+    """*[
+      |    *[
+      |    ]
+      |    *{
+      |        "a"-> *[
+      |            1
+      |            *[
+      |                *[
+      |                    2
+      |                ]
+      |            ]
+      |        ]
+      |    }
+      |    *{
+      |    }
+      |]
+      |END
+      |""".stripMargin
+  }
+
   def roundTripLogEquals(element: Element, initialGutterWidth: Int = 5)(expectedLog: String): Unit =
     val log = new java.lang.StringBuilder
 
