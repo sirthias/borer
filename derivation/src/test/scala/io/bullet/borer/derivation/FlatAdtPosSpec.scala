@@ -84,7 +84,7 @@ class FlatAdtPosSpec extends BorerSuite:
     val log = new ListBuffer[String]
     AdtEncodingStrategy.flat("_type", 1024).readAdtEnvelopeOpen(r, "Animal")
     while (!r.hasEndOfInput)
-      log += s"${DataItem.stringify(r.dataItem())}@${Pos.toString(r.dataItemPos)}"
+      log += s"${DataItem.stringify(r.dataItem())}@${Pos.show(r.dataItemPos)}"
       r.skipDataItem()
     log.toList
 

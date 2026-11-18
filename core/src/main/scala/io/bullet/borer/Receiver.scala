@@ -105,7 +105,10 @@ object Receiver:
     inline val MapValue    = 3 // value of a map entry
     inline val StreamChunk = 4 // chunk of an indefinite-length byte or text string
 
-    def toString(pos: Pos): String =
+    /**
+     * A human-readable name for the given position, e.g. for logging or debugging.
+     */
+    def show(pos: Pos): String =
       pos match
         case Root        => "Root"
         case ArrayElem   => "ArrayElem"
@@ -133,7 +136,10 @@ object Receiver:
      */
     inline def isDefinite(kind: BreakKind): Boolean = (kind & ~2) == 0
 
-    def toString(kind: BreakKind): String =
+    /**
+     * A human-readable name for the given break kind, e.g. for logging or debugging.
+     */
+    def show(kind: BreakKind): String =
       kind match
         case ArrayHeader => "ArrayHeader"
         case ArrayStart  => "ArrayStart"

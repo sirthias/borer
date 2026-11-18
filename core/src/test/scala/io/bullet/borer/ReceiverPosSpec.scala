@@ -492,14 +492,34 @@ class ReceiverPosSpec extends BorerSuite with TestUtils:
           "a"))).getMessage ==> "Expected next map data value but got end of input (Output.ToByteArray index 4)"
     intercept[Borer.Error.Unsupported[?]](
       jsonEncode(w =>
-        (0 until 64).foldLeft(w)((w, _) =>
-          w.writeArrayStart()))).getMessage ==> "The JSON renderer doesn't support more than 64 JSON Array/Object nesting levels (Output.ToByteArray index 63)"
+        (0 until 65).foldLeft(w)((w, _) =>
+          w.writeArrayStart()))).getMessage ==> "This JSON encoder does not support more than 64 Array/Object nesting levels (Output.ToByteArray index 64)"
     intercept[Borer.Error.InvalidInputData[?]](
       Json.transEncode(Writer.Script(_.writeArrayHeader(2).writeInt(1).writeBreak())).transDecode.to[Element].value
     ).getMessage ==> "Expected 1 more data items of definite-length array but got BREAK (null)"
     intercept[Borer.Error.ValidationFailure[?]](
       jsonEncode(
         _.writeMapStart().writeInt(1).writeInt(2).writeBreak())).getMessage ==> "JSON does not support integer values as a map key (Output.ToByteArray index 1)"
+  }
+
+  test("JSON: encoder and parser support the same maximum nesting depth") {
+    def nested(levels: Int): Element = (0 until levels).foldLeft[Element](IntElem(1))((e, _) => ArrayElem.Unsized(e))
+
+    // 64 levels can be encoded, decoded and transcoded
+    val json = Json.encode(nested(64)).toUtf8String
+    json ==> "[" * 64 + "1" + "]" * 64
+    Json.decode(json.getBytes(UTF_8)).to[Element].value ==> nested(64)
+    Json.transEncode(nested(64)).transDecode.to[Element].value ==> nested(64)
+
+    // 65 levels are rejected by the encoder, the parser and the transcoder
+    intercept[Borer.Error.Unsupported[?]](Json.encode(nested(65)).toUtf8String).getMessage ==>
+    "This JSON encoder does not support more than 64 Array/Object nesting levels (Output.ToByteArray index 64)"
+    intercept[Borer.Error.Overflow[?]](
+      Json.decode(("[" * 65 + "1" + "]" * 65).getBytes(UTF_8)).to[Element].value
+    ).getMessage ==> "This JSON parser does not support more than 64 Array/Object nesting levels (input position 65)"
+    intercept[Borer.Error.Unsupported[?]](
+      Json.transEncode(nested(65)).transDecode.to[Element].value
+    ).getMessage ==> "This JSON encoder does not support more than 64 Array/Object nesting levels (null)"
   }
 
 object ReceiverPosSpec:
@@ -523,7 +543,7 @@ object ReceiverPosSpec:
    * Text items (String, Chars, Text) are all recorded as `Str(...)`, byte strings and raw values as hex.
    */
   final class Recorder(target: Receiver, log: ListBuffer[String]) extends Receiver:
-    private def rec(event: String, pos: Pos): Unit = log += s"$event@${Pos.toString(pos)}"
+    private def rec(event: String, pos: Pos): Unit = log += s"$event@${Pos.show(pos)}"
 
     private def hex[Bytes](value: Bytes)(using ba: ByteAccess[Bytes]) =
       ba.toByteArray(value).map(x => f"${x & 0xFF}%02x").mkString
@@ -569,7 +589,7 @@ object ReceiverPosSpec:
     def onMapStart(pos: Pos): Unit =
       rec("MapStart", pos); target.onMapStart(pos)
     def onBreak(kind: BreakKind, pos: Pos): Unit =
-      rec(s"Break(${BreakKind.toString(kind)})", pos); target.onBreak(kind, pos)
+      rec(s"Break(${BreakKind.show(kind)})", pos); target.onBreak(kind, pos)
     def onTag(value: Tag, pos: Pos): Unit =
       rec(s"Tag($value)", pos); target.onTag(value, pos)
     def onSimpleValue(value: Int, pos: Pos): Unit =

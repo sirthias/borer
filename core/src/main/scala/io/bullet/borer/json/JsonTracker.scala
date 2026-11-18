@@ -23,12 +23,14 @@ import io.bullet.borer.Receiver.{BreakKind, Pos}
  * text string streams (which can only appear when transcoding) are "special" levels, which are tracked correctly
  * as well, but on a slower path.
  *
- * Supports at most 63 nesting levels.
+ * Supports at most 64 nesting levels, i.e. exactly as many as the [[JsonParser]] accepts.
+ * (On the deepest level the bits of the root level are shifted out of the bitmaps, which is fine, since the
+ * root level has no type and its element count is irrelevant.)
  */
 final private[borer] class JsonTracker(target: Receiver) extends Writer.Sink:
   import JsonTracker.*
 
-  private var level: Int = scala.compiletime.uninitialized // valid range: 0 - 63, 0 = root level
+  private var level: Int = scala.compiletime.uninitialized // valid range: 0 - 64, 0 = root level
 
   // keeps the type of each level as a bit map: 0 -> Array (or stream), 1 -> Map
   private var levelType: Long = scala.compiletime.uninitialized
@@ -257,7 +259,7 @@ final private[borer] class JsonTracker(target: Receiver) extends Writer.Sink:
   private def failNestingOverflow(): Nothing =
     throw new Borer.Error.Unsupported(
       null,
-      "The JSON renderer doesn't support more than 64 JSON Array/Object nesting levels")
+      "This JSON encoder does not support more than 64 Array/Object nesting levels")
 
   private def failMapTooLong(length: Long): Nothing =
     throw new Borer.Error.Unsupported(null, s"Map length $length is greater than the maximum of ${Long.MaxValue / 2}")
@@ -267,4 +269,4 @@ final private[borer] class JsonTracker(target: Receiver) extends Writer.Sink:
 
 private[borer] object JsonTracker:
 
-  inline val MaxLevel = 63
+  inline val MaxLevel = 64
