@@ -58,9 +58,38 @@ final class InputReader[Config <: Reader.Config](
         else parser.pull(receiver)
     _dataItem
 
+  /**
+   * The position context of the current data item (see [[Receiver]]).
+   * Pulls the next data item from the input, if required.
+   */
+  private[borer] def dataItemPos: Receiver.Pos =
+    dataItem()
+    receptacle.pos
+
+  /**
+   * Pushes the current data item into the given [[Receiver]] (with its position context) and consumes it.
+   */
   private[borer] def receiveInto(rcv: Receiver): Int =
     val result = dataItem()
     receptacle.pushInto(rcv, result)
+    clearDataItem()
+    result
+
+  /**
+   * Pushes the current data item into the given [[Receiver]] with the given position context and consumes it.
+   */
+  private[borer] def receiveInto(rcv: Receiver, pos: Receiver.Pos): Int =
+    val result = dataItem()
+    receptacle.pushInto(rcv, result, pos)
+    clearDataItem()
+    result
+
+  /**
+   * Pushes the current data item into the given [[Writer.Sink]] and consumes it.
+   */
+  private[borer] def receiveInto(sink: Writer.Sink): Int =
+    val result = dataItem()
+    receptacle.pushInto(sink, result)
     clearDataItem()
     result
 
@@ -261,7 +290,7 @@ final class InputReader[Config <: Reader.Config](
     if (tryReadBytesStart())
       var result = byteAccess.empty
       while (!tryReadBreak()) result = byteAccess.concat(result, readBytes())
-      receptacle.onBytes(result)
+      receptacle.setBytes(result) // the pos of the terminating BREAK is the pos of the stream
       _dataItem = DI.Bytes
     this
 
@@ -415,7 +444,7 @@ final class InputReader[Config <: Reader.Config](
     if (tryReadTextStart())
       var result = byteAccess.empty
       while (!tryReadBreak()) result = byteAccess.concat(result, readTextBytes())
-      receptacle.onText(result)
+      receptacle.setBytes(result) // the pos of the terminating BREAK is the pos of the stream
       _dataItem = DI.Text
     this
 
@@ -425,7 +454,7 @@ final class InputReader[Config <: Reader.Config](
   @tailrec def decodeTextBytes(): this.type =
     dataItem() match
       case DI.Text =>
-        receptacle.onChars(Utf8.decode(receptacle.getBytes[Array[Byte]]))
+        receptacle.setChars(Utf8.decode(receptacle.getBytes[Array[Byte]]))
         _dataItem = DI.Chars
         this
       case DI.TextStart => bufferUnsizedTextBytes[Array[Byte]]().decodeTextBytes()

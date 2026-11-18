@@ -20,8 +20,8 @@ import scala.annotation.tailrec
  * Facilities for on-the-side logging of either encoding or decoding progress,
  * which can be useful for debugging problems with the input or custom codec logic.
  *
- * Logging can be done either before or after the input validation step, depending on your needs.
- * If unsure, go for after-validation logging, at least initially. (This is also the default.)
+ * Logging happens after the structural validation of the data item stream, i.e. on the encoding side
+ * after the internal structure tracker and on the decoding side after the parser.
  * For example, to log decoding progress to the console you can say:
  *
  * {{{
@@ -277,12 +277,18 @@ object Logging:
   /**
    * A [[Receiver]] which forwards all incoming data item to another [[Receiver]] and,
    * on the side, feeds a custom [[Logger]] with logging events.
+   *
+   * Relies on the [[borer.Receiver]] contract, i.e. on receiving exactly one `onBreak` for every container,
+   * including definite-length ones (whose end event immediately follows the element completing the container).
    */
   final class Receiver(target: borer.Receiver, createLogger: LevelInfo => Logger) extends borer.Receiver with LevelInfo:
 
     private val logger = createLogger(this)
 
     private var _level: Int = 0
+
+    // true if the next definite-length end event belongs to an empty definite-length array or map
+    private var skipNextDefiniteEnd: Boolean = false
 
     // >= 0 if bounded, < 0 if unbounded (the count is then ~x)
     private var _levelCount = new Array[Long](4)
@@ -335,132 +341,135 @@ object Logging:
             case _ => throw new IllegalStateException
       else ElementType.ArrayElement
 
-    def onNull(): Unit =
+    def onNull(pos: borer.Receiver.Pos): Unit =
       logger.onNull()
       count()
-      target.onNull()
+      target.onNull(pos)
 
-    def onUndefined(): Unit =
+    def onUndefined(pos: borer.Receiver.Pos): Unit =
       logger.onUndefined()
       count()
-      target.onUndefined()
+      target.onUndefined(pos)
 
-    def onBoolean(value: Boolean): Unit =
+    def onBoolean(value: Boolean, pos: borer.Receiver.Pos): Unit =
       logger.onBool(value)
       count()
-      target.onBoolean(value)
+      target.onBoolean(value, pos)
 
-    def onInt(value: Int): Unit =
+    def onInt(value: Int, pos: borer.Receiver.Pos): Unit =
       logger.onInt(value)
       count()
-      target.onInt(value)
+      target.onInt(value, pos)
 
-    def onLong(value: Long): Unit =
+    def onLong(value: Long, pos: borer.Receiver.Pos): Unit =
       logger.onLong(value)
       count()
-      target.onLong(value)
+      target.onLong(value, pos)
 
-    def onOverLong(negative: Boolean, value: Long): Unit =
+    def onOverLong(negative: Boolean, value: Long, pos: borer.Receiver.Pos): Unit =
       logger.onOverLong(negative, value)
       count()
-      target.onOverLong(negative, value)
+      target.onOverLong(negative, value, pos)
 
-    def onFloat16(value: Float): Unit =
+    def onFloat16(value: Float, pos: borer.Receiver.Pos): Unit =
       logger.onFloat16(value)
       count()
-      target.onFloat16(value)
+      target.onFloat16(value, pos)
 
-    def onFloat(value: Float): Unit =
+    def onFloat(value: Float, pos: borer.Receiver.Pos): Unit =
       logger.onFloat(value)
       count()
-      target.onFloat(value)
+      target.onFloat(value, pos)
 
-    def onDouble(value: Double): Unit =
+    def onDouble(value: Double, pos: borer.Receiver.Pos): Unit =
       logger.onDouble(value)
       count()
-      target.onDouble(value)
+      target.onDouble(value, pos)
 
-    def onNumberString(value: String): Unit =
+    def onNumberString(value: String, pos: borer.Receiver.Pos): Unit =
       logger.onNumberString(value)
       count()
-      target.onNumberString(value)
+      target.onNumberString(value, pos)
 
-    def onBytes[Bytes: ByteAccess](value: Bytes): Unit =
+    def onBytes[Bytes: ByteAccess](value: Bytes, pos: borer.Receiver.Pos): Unit =
       logger.onBytes(value)
       count()
-      target.onBytes(value)
+      target.onBytes(value, pos)
 
-    def onBytesStart(): Unit =
+    def onBytesStart(pos: borer.Receiver.Pos): Unit =
       logger.onBytesStart()
       enterLevel(count = -1, size = 2)
-      target.onBytesStart()
+      target.onBytesStart(pos)
 
-    def onString(value: String): Unit =
+    def onString(value: String, pos: borer.Receiver.Pos): Unit =
       logger.onString(value)
       count()
-      target.onString(value)
+      target.onString(value, pos)
 
-    def onChars(buffer: Array[Char], length: Int): Unit =
+    def onChars(buffer: Array[Char], length: Int, pos: borer.Receiver.Pos): Unit =
       logger.onChars(buffer, length)
       count()
-      target.onChars(buffer, length)
+      target.onChars(buffer, length, pos)
 
-    def onText[Bytes: ByteAccess](value: Bytes): Unit =
+    def onText[Bytes: ByteAccess](value: Bytes, pos: borer.Receiver.Pos): Unit =
       logger.onText(value)
       count()
-      target.onText(value)
+      target.onText(value, pos)
 
-    def onTextStart(): Unit =
+    def onTextStart(pos: borer.Receiver.Pos): Unit =
       logger.onTextStart()
       enterLevel(count = -1, size = 3)
-      target.onTextStart()
+      target.onTextStart(pos)
 
-    def onArrayHeader(length: Long): Unit =
+    def onArrayHeader(length: Long, pos: borer.Receiver.Pos): Unit =
       logger.onArrayHeader(length)
-      if (length > 0) enterLevel(count = 0, size = length) else count()
-      target.onArrayHeader(length)
+      if (length > 0) enterLevel(count = 0, size = length) else countEmptyDefinite()
+      target.onArrayHeader(length, pos)
 
-    def onArrayStart(): Unit =
+    def onArrayStart(pos: borer.Receiver.Pos): Unit =
       logger.onArrayStart()
       enterLevel(count = -1, size = 0)
-      target.onArrayStart()
+      target.onArrayStart(pos)
 
-    def onMapHeader(length: Long): Unit =
+    def onMapHeader(length: Long, pos: borer.Receiver.Pos): Unit =
       logger.onMapHeader(length)
-      if (length > 0) enterLevel(count = 0, size = ~(length << 1)) else count()
-      target.onMapHeader(length)
+      if (length > 0) enterLevel(count = 0, size = ~(length << 1)) else countEmptyDefinite()
+      target.onMapHeader(length, pos)
 
-    def onMapStart(): Unit =
+    def onMapStart(pos: borer.Receiver.Pos): Unit =
       logger.onMapStart()
       enterLevel(count = -1, size = 1)
-      target.onMapStart()
+      target.onMapStart(pos)
 
-    def onBreak(): Unit =
-      val exitedLevelType = elementType
-      exitLevel()
-      logger.onLevelExited(exitedLevelType, break = true)
-      count() // level-entering items are only counted when the level is exited, not when they are entered
-      target.onBreak()
+    def onBreak(kind: borer.Receiver.BreakKind, pos: borer.Receiver.Pos): Unit =
+      val definite = borer.Receiver.BreakKind.isDefinite(kind)
+      if (definite && skipNextDefiniteEnd) skipNextDefiniteEnd = false // the end of an empty definite container
+      else
+        val exitedLevelType = elementType
+        exitLevel()
+        logger.onLevelExited(exitedLevelType, break = !definite)
+        count() // level-entering items are only counted when the level is exited, not when they are entered
+      target.onBreak(kind, pos)
 
-    def onTag(value: Tag): Unit =
+    def onTag(value: Tag, pos: borer.Receiver.Pos): Unit =
       logger.onTag(value)
-      target.onTag(value)
+      target.onTag(value, pos)
 
-    def onSimpleValue(value: Int): Unit =
+    def onSimpleValue(value: Int, pos: borer.Receiver.Pos): Unit =
       logger.onSimpleValue(value)
       count()
-      target.onSimpleValue(value)
+      target.onSimpleValue(value, pos)
 
-    def onRawValue[Bytes: ByteAccess](value: Bytes): Unit =
+    def onRawValue[Bytes: ByteAccess](value: Bytes, pos: borer.Receiver.Pos): Unit =
       logger.onRawValue(value)
       count()
-      target.onRawValue(value)
+      target.onRawValue(value, pos)
 
     def onEndOfInput(): Unit =
       logger.onEndOfInput()
       target.onEndOfInput()
 
-    @tailrec private def count(): Unit =
+    private def count(): Unit =
       if (_level >= 0)
         val cnt = _levelCount(_level)
         if (cnt >= 0)
@@ -468,13 +477,16 @@ object Logging:
           val newCount = cnt + 1
           val rawSize  = _levelSize(_level)
           val size     = if (rawSize >= 0) rawSize else ~rawSize
-          if (newCount == size)
-            val exitedLevelType = elementType
-            exitLevel()
-            logger.onLevelExited(exitedLevelType, break = false)
-            count() // level-entering items are only counted when the level is exited, not when they are entered
-          else _levelCount(_level) = newCount
+          // if the level is now complete we leave the count as is, since the level's (synthetic) end event,
+          // which exits the level, is guaranteed to follow right away
+          if (newCount < size) _levelCount(_level) = newCount
         else _levelCount(_level) = cnt - 1 // unbounded something
+
+    // empty definite-length arrays and maps are rendered and counted as a single element,
+    // so we need to skip their (synthetic) end event, which is guaranteed to follow right away
+    private def countEmptyDefinite(): Unit =
+      count()
+      skipNextDefiniteEnd = true
 
     private def enterLevel(count: Long, size: Long): Unit =
       val newLevel = _level + 1

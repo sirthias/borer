@@ -27,8 +27,14 @@ abstract private[borer] class Parser[Bytes] extends Input.PaddingProvider[Bytes]
 
   /**
    * Sends the next data item to the given [[Receiver]].
-   * The given [[Receiver]] receives exactly one call to one of its methods.
-   * The returned `Int` is the [[io.bullet.borer.DataItem]] code for the value the [[Receiver]] received.
+   *
+   * One call produces exactly one data-item call on the given [[Receiver]] (with the correct position context),
+   * followed by zero or more `onBreak` calls for the definite-length arrays and maps that are completed by this
+   * data item (cascading outwards, if several levels are completed at once).
+   * An indefinite-length BREAK is a data item itself (`DataItem.Break`), which can also be followed by
+   * cascaded definite-length ends.
+   *
+   * The returned `Int` is the [[io.bullet.borer.DataItem]] code of the data item the [[Receiver]] received.
    */
   def pull(receiver: Receiver): Int
 
@@ -36,20 +42,20 @@ private[borer] object Parser:
 
   type Creator[Bytes, Config] = (Input[Bytes], ByteAccess[Bytes], Config) => Parser[Bytes]
 
-  type Wrapper[Config] = (Receiver, Config) => Receiver
-  private val _nopWrapper: Wrapper[Any] = (receiver, _) => receiver
-
-  def nopWrapper[Config]: Wrapper[Config] = _nopWrapper.asInstanceOf[Wrapper[Config]]
-
   final class DequeParser(deque: ElementDeque) extends Parser[Array[Byte]]:
     val input      = Input.FromByteArrayProvider(Array.emptyByteArray)
     def valueIndex = 0
 
-    def pull(receiver: Receiver) =
-      if (deque.isEmpty)
+    def pull(receiver: Receiver): Int =
+      if (deque.nonEmpty)
+        val result = deque.pull(receiver)
+        // honor the `pull` contract: the end events of definite-length containers completed by this element
+        // are delivered with this element
+        while (deque.nextIsDefiniteEnd) deque.pull(receiver)
+        result
+      else
         receiver.onEndOfInput()
         DataItem.EndOfInput
-      else deque.pull(receiver)
 
     def padByte()                                  = ???
     def padDoubleByte(remaining: Int)              = ???

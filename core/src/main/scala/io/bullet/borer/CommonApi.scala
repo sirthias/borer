@@ -59,6 +59,11 @@ trait CommonApi[Config]:
   /**
    * Allows for injecting additional custom logic into the encoding/decoding process.
    * Used, for example, for on-the-side [[Logging]].
+   *
+   * The injected [[Receiver]] stages always see a structurally validated data item stream with correct position
+   * context and end events (see the [[Receiver]] contract): on the encoding side they sit between the internal
+   * structure tracker and the renderer, on the decoding side between the parser and the [[Reader]].
+   * Transformers added later wrap the ones added earlier, i.e. sit further upstream.
    */
   def withTransformerAdded(transformer: Receiver.Transformer[Config]): this.type
 

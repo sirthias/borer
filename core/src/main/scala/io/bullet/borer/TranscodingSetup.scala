@@ -92,10 +92,11 @@ object TranscodingSetup:
         else
           new ElementDeque(encConfig.maxBufferSize)
       try
-        val writer = new Writer(null, encWrapper(deque.appendReceiver, encConfig), target, encConfig)
+        val tracker = Writer.Sink.tracker(target, encWrapper(deque.appendReceiver, encConfig), encConfig)
+        val writer  = new Writer(null, tracker, target, encConfig)
         writer
           .write(valueToEncode)
-          .writeEndOfInput() // doesn't actually write anything but triggers certain validation checks (if configured)
+          .writeEndOfInput() // doesn't actually write anything but triggers the final structure validation checks
 
         val reader = new InputReader(new Parser.DequeParser(deque), null, receiverTransformer, config, target)
         val value  = decoder.read(reader)

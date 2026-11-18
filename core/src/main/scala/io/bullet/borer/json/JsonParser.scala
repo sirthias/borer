@@ -9,6 +9,7 @@
 package io.bullet.borer.json
 
 import io.bullet.borer.*
+import io.bullet.borer.Receiver.{BreakKind, Pos}
 import io.bullet.borer.internal.{CharArrayCache, Parser, Util}
 
 import java.lang.Long as JLong
@@ -81,6 +82,7 @@ final private[borer] class JsonParser[Bytes](val input: Input[Bytes], val config
   /**
    * Reads the next data item from the input and sends it to the given [[Receiver]].
    * The given [[Receiver]] receives exactly one call to one of its methods.
+   * (JSON only has indefinite-length arrays and maps, so there are never any synthetic end events.)
    * The returned `Int` is the [[DataItem]] code for the value the [[Receiver]] received.
    */
   def pull(receiver: Receiver): Int =
@@ -91,30 +93,30 @@ final private[borer] class JsonParser[Bytes](val input: Input[Bytes], val config
       chars(charCursor) = c
       newCursor
 
-    def parseNull(): Int =
+    def parseNull(pos: Pos): Int =
       val quad = input.readQuadByteBigEndianPadded(this)
       if ((quad >>> 8) == 0x00756C6C) // "ull"
         nextChar = nextCharAfterWhitespace(quad & 0xFF)
-        receiver.onNull()
+        receiver.onNull(pos)
         DataItem.Null
       else failSyntaxError(-5, "`null`")
 
-    def parseFalse(): Int =
+    def parseFalse(pos: Pos): Int =
       if (input.readQuadByteBigEndianPadded(this) == 0x616C7365) // "alse"
         fetchNextChar()
-        receiver.onBoolean(value = false)
+        receiver.onBoolean(false, pos)
         DataItem.Boolean
       else failSyntaxError(-6, "`false`")
 
-    def parseTrue(): Int =
+    def parseTrue(pos: Pos): Int =
       val quad = input.readQuadByteBigEndianPadded(this)
       if ((quad >>> 8) == 0x00727565) // "rue"
         nextChar = nextCharAfterWhitespace(quad & 0xFF)
-        receiver.onBoolean(value = true)
+        receiver.onBoolean(true, pos)
         DataItem.Boolean
       else failSyntaxError(-5, "`true`")
 
-    def parseNumberStringExponentPart(len: Int): Int =
+    def parseNumberStringExponentPart(len: Int, pos: Pos): Int =
       val c      = input.readBytePadded(this).toInt
       var newLen = len
       if (c != '-' && c != '+') unread(1) else newLen += 1
@@ -124,7 +126,7 @@ final private[borer] class JsonParser[Bytes](val input: Input[Bytes], val config
       if (exp < 0 || config.maxNumberAbsExponent < exp) failNumberExponentTooLarge(newLen)
       val numberString = antePrecedingBytesAsAsciiString(newLen)
       nextChar = nextCharAfterWhitespace(nextChar)
-      receiver.onNumberString(numberString)
+      receiver.onNumberString(numberString, pos)
       DataItem.NumberString
 
     // produces the new number string length as a return value, in `nextChar` the first non-digit character (stopchar)
@@ -249,23 +251,24 @@ final private[borer] class JsonParser[Bytes](val input: Input[Bytes], val config
      * @param firstDigit the initial value to start parsing with (as the negative of the actual number)
      * @param strLen the number of already parsed characters belonging to the number string
      * @param negative true if the JSON number is negative
+     * @param pos the position context of the number
      * @return DataItem code for the value the Receiver received
      */
-    def parseNumber(firstDigit: Long, strLen: Int, negative: Boolean): Int =
+    def parseNumber(firstDigit: Long, strLen: Int, negative: Boolean, pos: Pos): Int =
       def dispatchNumberString(len: Int) =
-        receiver.onNumberString(antePrecedingBytesAsAsciiString(len))
+        receiver.onNumberString(antePrecedingBytesAsAsciiString(len), pos)
         DataItem.NumberString
       def dispatchDouble(d: Double) =
-        receiver.onDouble(if (negative || d == 0.0) d else -d)
+        receiver.onDouble(if (negative || d == 0.0) d else -d, pos)
         DataItem.Double
       def dispatchIntOrLong(len: Int, negValue: Long) =
         var long = negValue
         if (negative || negValue != Long.MinValue && { long = -negValue; true })
           if (Util.isInt(long))
-            receiver.onInt(long.toInt)
+            receiver.onInt(long.toInt, pos)
             DataItem.Int
           else
-            receiver.onLong(long)
+            receiver.onLong(long, pos)
             DataItem.Long
         else dispatchNumberString(len)
       def parseNumberStringExponentPartOrDispatchNumberString(len: Int, stopChar: Int) =
@@ -273,7 +276,7 @@ final private[borer] class JsonParser[Bytes](val input: Input[Bytes], val config
           val result = dispatchNumberString(len)
           nextChar = nextCharAfterWhitespace(stopChar)
           result
-        else parseNumberStringExponentPart(len + 1)
+        else parseNumberStringExponentPart(len + 1, pos)
 
       var len               = strLen
       var stopChar          = 0
@@ -346,13 +349,13 @@ final private[borer] class JsonParser[Bytes](val input: Input[Bytes], val config
           failNumberMantissaTooLong(-len)
         else parseNumberStringExponentPartOrDispatchNumberString(len, stopChar)
 
-    def parseNegNumber(): Int =
+    def parseNegNumber(pos: Pos): Int =
       val c = input.readBytePadded(this) & 0xFF
       val x = c ^ 0x30L
       if (x > 9)
         nextChar = c
         failSyntaxError("DIGIT")
-      else parseNumber(x, strLen = 2, negative = true)
+      else parseNumber(x, strLen = 2, negative = true, pos)
 
     def parseEscapeSeq(charCursor: Int): Int =
       var cc = charCursor
@@ -426,6 +429,7 @@ final private[borer] class JsonParser[Bytes](val input: Input[Bytes], val config
         parseMultiByteUtf8Char(nextByte, cc)
 
     // SWAR (SIMD Within A Register) implementation for fast parsing of JSON strings with minimal branching.
+    // Returns the number of chars of the parsed string in `chars`. Dispatching to the receiver is left to the caller.
     @tailrec def parseUtf8String(charCursor: Int): Int =
       // fetch 8 bytes (chars) at the same time with the first becoming the (left-most) MSB of the `octa` long
       val octa = input.readOctaByteBigEndianPadded(this)
@@ -472,8 +476,7 @@ final private[borer] class JsonParser[Bytes](val input: Input[Bytes], val config
           else
             unread(unreadCount)
             c.toInt // we already have c and it isn't whitespace
-          receiver.onChars(chars, newCursor)
-          DataItem.Chars
+          newCursor
         else if (stopChar == '\\')
           unread(unreadCount + 1) // move the cursor to the char after the backslash
           parseUtf8String(parseEscapeSeq(newCursor))
@@ -484,53 +487,60 @@ final private[borer] class JsonParser[Bytes](val input: Input[Bytes], val config
           failSyntaxError(-2 - unreadCount, "JSON string character")
       else parseUtf8String(newCursor) // we have written 8 normal chars, so recurse
 
-    def pushMap(): Int =
+    def pushMap(pos: Pos): Int =
       if (level < 64)
         levelType = (levelType << 1) | 1
         level += 1
         fetchNextChar()
         state = if (nextChar == '}') EXPECT_MAP_BREAK else EXPECT_MAP_KEY
-        receiver.onMapStart()
+        receiver.onMapStart(pos)
         DataItem.MapStart
       else failOverflow(0, "This JSON parser does not support more than 64 Array/Object nesting levels")
 
-    def pushArray(): Int =
+    def pushArray(pos: Pos): Int =
       if (level < 64)
         levelType <<= 1
         level += 1
         fetchNextChar()
         state = if (nextChar == ']') EXPECT_ARRAY_BREAK else EXPECT_ARRAY_VALUE
-        receiver.onArrayStart()
+        receiver.onArrayStart(pos)
         DataItem.ArrayStart
       else failOverflow(0, "This JSON parser does not support more than 64 Array/Object nesting levels")
 
     def popLevel(): Int =
+      val kind = BreakKind.ArrayStart | ((levelType.toInt & 1) << 1) // ArrayStart or MapStart
       level -= 1
       levelType >>>= 1
       fetchNextChar()
+      // JSON arrays and maps can never be map keys, so their position can only be `Root`, `ArrayElem` or `MapValue`
+      var pos = Pos.Root
       state = if (level > 0)
         val tpe = levelType.toInt & 1
+        pos = Pos.ArrayElem | (tpe << 1) // ArrayElem or MapValue
         if (nextChar == ',')
           fetchNextChar()
           tpe
         else 2 | tpe
       else EXPECT_END_OF_INPUT
-      receiver.onBreak()
+      receiver.onBreak(kind, pos)
       DataItem.Break
 
     // parses the next data item and dispatches it to the receiver,
     // returns the data item code,
     // consumes the subsequent character and leaves it in `nextChar`
-    def parseValue(nextStateAfterComma: Int, nextStateNoComma: Int): Int =
+    def parseValue(nextStateAfterComma: Int, nextStateNoComma: Int, pos: Pos): Int =
       val result = (TokenTable(nextChar): @switch) match
-        case DQUOTE      => parseUtf8String(0)
-        case MAP_START   => return pushMap()
-        case ARRAY_START => return pushArray()
-        case LOWER_N     => parseNull()
-        case LOWER_F     => parseFalse()
-        case LOWER_T     => parseTrue()
-        case MINUS       => parseNegNumber()
-        case DIGIT       => parseNumber(nextChar ^ 0x30L, 1, negative = false)
+        case DQUOTE =>
+          val len = parseUtf8String(0)
+          receiver.onChars(chars, len, pos)
+          DataItem.Chars
+        case MAP_START   => return pushMap(pos)
+        case ARRAY_START => return pushArray(pos)
+        case LOWER_N     => parseNull(pos)
+        case LOWER_F     => parseFalse(pos)
+        case LOWER_T     => parseTrue(pos)
+        case MINUS       => parseNegNumber(pos)
+        case DIGIT       => parseNumber(nextChar ^ 0x30L, 1, negative = false, pos)
         case _           => failSyntaxError("JSON value")
 
       state = if (nextChar == ',')
@@ -541,11 +551,12 @@ final private[borer] class JsonParser[Bytes](val input: Input[Bytes], val config
 
     def parseMapKey(): Int =
       if (nextChar == '"')
-        val result = parseUtf8String(0)
+        val len = parseUtf8String(0)
+        receiver.onChars(chars, len, Pos.MapKey)
         if (nextChar == ':')
           fetchNextChar()
           state = EXPECT_MAP_VALUE
-          result
+          DataItem.Chars
         else failSyntaxError("':'")
       else failSyntaxError("'\"'")
 
@@ -565,12 +576,12 @@ final private[borer] class JsonParser[Bytes](val input: Input[Bytes], val config
 
     _valueIndex = input.cursor + cursorExtra // account for padding (at the end of the input)
     (state: @switch) match
-      case EXPECT_ARRAY_VALUE  => parseValue(EXPECT_ARRAY_VALUE, EXPECT_ARRAY_BREAK)
+      case EXPECT_ARRAY_VALUE  => parseValue(EXPECT_ARRAY_VALUE, EXPECT_ARRAY_BREAK, Pos.ArrayElem)
       case EXPECT_MAP_KEY      => parseMapKey()
       case EXPECT_ARRAY_BREAK  => parseArrayBreak()
       case EXPECT_MAP_BREAK    => parseMapBreak()
-      case EXPECT_MAP_VALUE    => parseValue(EXPECT_MAP_KEY, EXPECT_MAP_BREAK)
-      case EXPECT_VALUE        => parseValue(ILLEGAL_CHAR, EXPECT_END_OF_INPUT)
+      case EXPECT_MAP_VALUE    => parseValue(EXPECT_MAP_KEY, EXPECT_MAP_BREAK, Pos.MapValue)
+      case EXPECT_VALUE        => parseValue(ILLEGAL_CHAR, EXPECT_END_OF_INPUT, Pos.Root)
       case EXPECT_END_OF_INPUT => parseEndOfInput()
       case _                   => failSyntaxError(-2, "End of Input")
 

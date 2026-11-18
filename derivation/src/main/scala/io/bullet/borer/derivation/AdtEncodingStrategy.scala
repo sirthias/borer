@@ -127,8 +127,8 @@ private[derivation] object AdtEncodingStrategy:
       private lazy val typeMemberNameBytes = typeMemberName.getBytes(StandardCharsets.UTF_8)
 
       def writeAdtEnvelopeOpen(w: Writer, typeName: String): w.type =
-        val originalReceiver = w.receiver
-        w.receiver = new borer.Receiver.WithDefault {
+        val originalSink = w.currentSink
+        w.installSink(new Writer.Sink.WithDefault {
           private var longTypeId: Long     = scala.compiletime.uninitialized
           private var stringTypeId: String = scala.compiletime.uninitialized
           private var state: Int           =
@@ -153,12 +153,12 @@ private[derivation] object AdtEncodingStrategy:
             else default("a String")
 
           override def onMapHeader(length: Long): Unit =
-            w.receiver = originalReceiver
+            w.installSink(originalSink)
             w.writeMapHeader(length + 1)
             writeTypeIdMember()
 
           override def onMapStart(): Unit =
-            w.receiver = originalReceiver
+            w.installSink(originalSink)
             w.writeMapStart()
             writeTypeIdMember()
 
@@ -173,7 +173,7 @@ private[derivation] object AdtEncodingStrategy:
             throw new Borer.Error.Unsupported(
               w.output,
               s"Flat ADT encoding requires all sub-types of `$typeName` be serialized as a Map but here it was $t")
-        }
+        })
         w
 
       def writeAdtEnvelopeClose(w: Writer, typeName: String): w.type = w
@@ -191,6 +191,10 @@ private[derivation] object AdtEncodingStrategy:
 
         val stash = new ElementDeque(maxBufferSize, r.stash)
 
+        // the position of the ADT value, i.e. of the original map
+        // (also the position of the artificial elements we inject at the beginning of the stash)
+        val pos = r.dataItemPos
+
         @tailrec def rec(remaining: Long, mapSize: Long): Boolean =
           if (remaining != 0)
             def finish(): Boolean =
@@ -199,8 +203,9 @@ private[derivation] object AdtEncodingStrategy:
               // making up the "regular" ADT envelope at the _beginning_ of the stash, in reverse order.
               val unsized = mapSize < 0
               // the start of ADT value
-              if (unsized) stash.prependReceiver.onMapStart() else stash.prependReceiver.onMapHeader(mapSize - 1)
-              r.receiveInto(stash.prependReceiver) // the type id
+              if (unsized) stash.prependReceiver.onMapStart(pos)
+              else stash.prependReceiver.onMapHeader(mapSize - 1, pos)
+              r.receiveInto(stash.prependReceiver, pos) // the type id
               r.stash = stash // inject all our stashed elements before the next element from the parser
               unsized
 

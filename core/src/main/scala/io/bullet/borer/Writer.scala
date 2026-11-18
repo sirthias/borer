@@ -15,12 +15,19 @@ import scala.collection.LinearSeq
 
 /**
  * Stateful, mutable abstraction for writing a stream of CBOR or JSON data to the given [[Output]].
+ *
+ * Internally all data items are first fed into a structure tracker, which validates the structure of the stream,
+ * computes the position context of each data item (see [[Receiver]]) and then forwards everything to the chain
+ * of [[Receiver]] transformers and finally the renderer.
  */
-final class Writer(
-    val output: Output, // CAUTION: `null` in case of transcoding!
-    private[borer] var receiver: Receiver,
+final class Writer private[borer] (
+    val output: Output,   // CAUTION: `null` in case of transcoding!
+    tracker: Writer.Sink, // the structure tracker, which is called directly if no interceptor is installed
     val target: Target,
     val config: Writer.Config):
+
+  // the currently installed interceptor (see `currentSink` / `installSink`), `null` if none
+  private var sink: Writer.Sink = scala.compiletime.uninitialized
 
   inline def writingJson: Boolean = target eq Json
   inline def writingCbor: Boolean = target eq Cbor
@@ -37,54 +44,138 @@ final class Writer(
 
   inline def ~[T: Encoder](value: T): this.type = write(value)
 
-  def writeNull(): this.type      = { receiver.onNull(); this }
-  def writeUndefined(): this.type = { receiver.onUndefined(); this }
+  // All `writeXXX` methods call the tracker directly if no interceptor is installed, otherwise the interceptor.
+  // (We spell this pattern out explicitly in every method in order to get the leanest possible bytecode.)
 
-  def writeBoolean(value: Boolean): this.type                  = { receiver.onBoolean(value); this }
-  def writeChar(value: Char): this.type                        = writeInt(value.toInt)
-  def writeByte(value: Byte): this.type                        = writeInt(value.toInt)
-  def writeShort(value: Short): this.type                      = writeInt(value.toInt)
-  def writeInt(value: Int): this.type                          = { receiver.onInt(value); this }
-  def writeLong(value: Long): this.type                        = { receiver.onLong(value); this }
-  def writeOverLong(negative: Boolean, value: Long): this.type = { receiver.onOverLong(negative, value); this }
-  def writeFloat16(value: Float): this.type                    = { receiver.onFloat16(value); this }
+  def writeNull(): this.type =
+    val s = sink
+    if (s eq null) tracker.onNull() else s.onNull()
+    this
+
+  def writeUndefined(): this.type =
+    val s = sink
+    if (s eq null) tracker.onUndefined() else s.onUndefined()
+    this
+
+  def writeBoolean(value: Boolean): this.type =
+    val s = sink
+    if (s eq null) tracker.onBoolean(value) else s.onBoolean(value)
+    this
+
+  def writeChar(value: Char): this.type   = writeInt(value.toInt)
+  def writeByte(value: Byte): this.type   = writeInt(value.toInt)
+  def writeShort(value: Short): this.type = writeInt(value.toInt)
+  def writeInt(value: Int): this.type     =
+    val s = sink
+    if (s eq null) tracker.onInt(value) else s.onInt(value)
+    this
+
+  def writeLong(value: Long): this.type =
+    val s = sink
+    if (s eq null) tracker.onLong(value) else s.onLong(value)
+    this
+
+  def writeOverLong(negative: Boolean, value: Long): this.type =
+    val s = sink
+    if (s eq null) tracker.onOverLong(negative, value) else s.onOverLong(negative, value)
+    this
+
+  def writeFloat16(value: Float): this.type =
+    val s = sink
+    if (s eq null) tracker.onFloat16(value) else s.onFloat16(value)
+    this
 
   def writeFloat(value: Float): this.type =
+    val s = sink
     if (config.compressFloatingPointValues && Util.canBeRepresentedAsFloat16(value))
-      receiver.onFloat16(value)
-    else receiver.onFloat(value)
+      if (s eq null) tracker.onFloat16(value) else s.onFloat16(value)
+    else if (s eq null) tracker.onFloat(value)
+    else s.onFloat(value)
     this
 
   def writeDouble(value: Double): this.type =
-    if (config.compressFloatingPointValues && Util.canBeRepresentedAsFloat(value))
-      writeFloat(value.toFloat)
-    else receiver.onDouble(value)
+    if (config.compressFloatingPointValues && Util.canBeRepresentedAsFloat(value)) writeFloat(value.toFloat)
+    else
+      val s = sink
+      if (s eq null) tracker.onDouble(value) else s.onDouble(value)
+      this
+
+  def writeNumberString(value: String): this.type =
+    val s = sink
+    if (s eq null) tracker.onNumberString(value) else s.onNumberString(value)
     this
 
-  def writeNumberString(value: String): this.type = { receiver.onNumberString(value); this }
+  def writeString(value: String): this.type =
+    val s = sink
+    if (s eq null) tracker.onString(value) else s.onString(value)
+    this
 
-  def writeString(value: String): this.type     = { receiver.onString(value); this }
-  def writeChars(value: Array[Char]): this.type = { receiver.onChars(value, value.length); this }
+  def writeChars(value: Array[Char]): this.type =
+    val s = sink
+    if (s eq null) tracker.onChars(value, value.length) else s.onChars(value, value.length)
+    this
 
-  def writeBytes[Bytes: ByteAccess](value: Bytes): this.type = { receiver.onBytes(value); this }
-  def writeText[Bytes: ByteAccess](value: Bytes): this.type  = { receiver.onText(value); this }
-  def writeTag(value: Tag): this.type                        = { receiver.onTag(value); this }
-  def writeSimpleValue(value: Int): this.type                = { receiver.onSimpleValue(value); this }
+  def writeBytes[Bytes: ByteAccess](value: Bytes): this.type =
+    val s = sink
+    if (s eq null) tracker.onBytes(value) else s.onBytes(value)
+    this
 
-  def writeBytesStart(): this.type = { receiver.onBytesStart(); this }
-  def writeTextStart(): this.type  = { receiver.onTextStart(); this }
+  def writeText[Bytes: ByteAccess](value: Bytes): this.type =
+    val s = sink
+    if (s eq null) tracker.onText(value) else s.onText(value)
+    this
+
+  def writeTag(value: Tag): this.type =
+    val s = sink
+    if (s eq null) tracker.onTag(value) else s.onTag(value)
+    this
+
+  def writeSimpleValue(value: Int): this.type =
+    val s = sink
+    if (s eq null) tracker.onSimpleValue(value) else s.onSimpleValue(value)
+    this
+
+  def writeBytesStart(): this.type =
+    val s = sink
+    if (s eq null) tracker.onBytesStart() else s.onBytesStart()
+    this
+
+  def writeTextStart(): this.type =
+    val s = sink
+    if (s eq null) tracker.onTextStart() else s.onTextStart()
+    this
 
   def writeArrayHeader(length: Int): this.type  = writeArrayHeader(length.toLong)
-  def writeArrayHeader(length: Long): this.type = { receiver.onArrayHeader(length); this }
-  def writeArrayStart(): this.type              = { receiver.onArrayStart(); this }
+  def writeArrayHeader(length: Long): this.type =
+    val s = sink
+    if (s eq null) tracker.onArrayHeader(length) else s.onArrayHeader(length)
+    this
+
+  def writeArrayStart(): this.type =
+    val s = sink
+    if (s eq null) tracker.onArrayStart() else s.onArrayStart()
+    this
 
   def writeMapHeader(length: Int): this.type  = writeMapHeader(length.toLong)
-  def writeMapHeader(length: Long): this.type = { receiver.onMapHeader(length); this }
-  def writeMapStart(): this.type              = { receiver.onMapStart(); this }
+  def writeMapHeader(length: Long): this.type =
+    val s = sink
+    if (s eq null) tracker.onMapHeader(length) else s.onMapHeader(length)
+    this
 
-  def writeBreak(): this.type = { receiver.onBreak(); this }
+  def writeMapStart(): this.type =
+    val s = sink
+    if (s eq null) tracker.onMapStart() else s.onMapStart()
+    this
 
-  def writeEndOfInput(): this.type = { receiver.onEndOfInput(); this }
+  def writeBreak(): this.type =
+    val s = sink
+    if (s eq null) tracker.onBreak() else s.onBreak()
+    this
+
+  def writeEndOfInput(): this.type =
+    val s = sink
+    if (s eq null) tracker.onEndOfInput() else s.onEndOfInput()
+    this
 
   /**
    * Writes the given bytes, which must be the complete, already encoded representation of exactly one element
@@ -101,7 +192,9 @@ final class Writer(
   def writeValueAsRawBytes[Bytes](value: Bytes)(using ba: ByteAccess[Bytes]): this.type =
     if (ba.isEmpty(value))
       throw new Borer.Error.InvalidInputData(output, "Raw value bytes must not be empty")
-    if (output ne null) receiver.onRawValue(value)
+    if (output ne null)
+      val s = sink
+      if (s eq null) tracker.onRawValue(value) else s.onRawValue(value)
     else transcodeRawValue(ba.toByteArray(value))
     this
 
@@ -200,6 +293,24 @@ final class Writer(
   def writeMapClose(): this.type =
     if (target eq Json) writeBreak() else this
 
+  /**
+   * The head of the current sink chain, i.e. the currently installed interceptor, or the structure tracker,
+   * if no interceptor is installed.
+   * Interceptors save the current head (with this method), install themselves (with `installSink`), forward into
+   * the saved head and restore it (with `installSink`) when done.
+   */
+  private[borer] def currentSink: Writer.Sink =
+    val s = sink
+    if (s eq null) tracker else s
+
+  /**
+   * Installs the given [[Writer.Sink]] as the head of the sink chain.
+   * Installing the structure tracker itself (as returned by `currentSink` if no interceptor is installed)
+   * removes all interceptors and re-enables the direct fast path.
+   */
+  private[borer] def installSink(s: Writer.Sink): Unit =
+    sink = if (s eq tracker) null else s
+
   // when transcoding we have no actual output to write the raw bytes to,
   // so we decode them and forward the resulting data items instead
   private def transcodeRawValue(bytes: Array[Byte]): Unit =
@@ -213,7 +324,7 @@ final class Writer(
           copyN(remaining - 1)
 
       @tailrec def copyUntilBreak(): Unit =
-        if (r.hasBreak) r.receiveInto(receiver)
+        if (r.hasBreak) r.receiveInto(currentSink)
         else
           copyElement(level + 1)
           copyUntilBreak()
@@ -222,20 +333,20 @@ final class Writer(
         r.dataItem() match
           case DI.ArrayHeader =>
             val len = r.readArrayHeader()
-            receiver.onArrayHeader(len)
+            currentSink.onArrayHeader(len)
             copyN(len)
           case DI.MapHeader =>
             val len = r.readMapHeader()
-            receiver.onMapHeader(len)
+            currentSink.onMapHeader(len)
             copyN(len << 1)
           case DI.ArrayStart | DI.MapStart | DI.BytesStart | DI.TextStart =>
-            r.receiveInto(receiver)
+            r.receiveInto(currentSink)
             copyUntilBreak()
           case DI.Tag =>
-            r.receiveInto(receiver)
+            r.receiveInto(currentSink)
             copyElement(level) // a tag is only a prefix to the actual element
           case DI.EndOfInput => r.unexpectedDataItem(expected = "raw value element")
-          case _             => r.receiveInto(receiver)
+          case _             => r.receiveInto(currentSink)
       else r.overflow("Raw values more than 100 levels deep cannot be transcoded")
 
     copyElement(0)
@@ -245,6 +356,88 @@ object Writer:
 
   trait Config extends CommonConfig:
     def compressFloatingPointValues: Boolean
+
+  /**
+   * The internal, position-less interface consuming the data items written by a [[Writer]].
+   * Implemented by the structure trackers (which compute the position context and forward to the [[Receiver]]
+   * chain) and by the internal interceptors (e.g. `Encoder.ConcatEncoder` or the flat ADT encoding), which sit
+   * upstream of the tracker and are installed via `Writer.installSink`.
+   */
+  abstract private[borer] class Sink:
+    def onNull(): Unit
+    def onUndefined(): Unit
+    def onBoolean(value: Boolean): Unit
+    def onInt(value: Int): Unit
+    def onLong(value: Long): Unit
+    def onOverLong(negative: Boolean, value: Long): Unit
+    def onFloat16(value: Float): Unit
+    def onFloat(value: Float): Unit
+    def onDouble(value: Double): Unit
+    def onNumberString(value: String): Unit
+    def onBytes[Bytes: ByteAccess](value: Bytes): Unit
+    def onBytesStart(): Unit
+    def onString(value: String): Unit
+    def onChars(buffer: Array[Char], length: Int): Unit
+    def onText[Bytes: ByteAccess](value: Bytes): Unit
+    def onTextStart(): Unit
+    def onArrayHeader(length: Long): Unit
+    def onArrayStart(): Unit
+    def onMapHeader(length: Long): Unit
+    def onMapStart(): Unit
+    def onBreak(): Unit
+    def onTag(value: Tag): Unit
+    def onSimpleValue(value: Int): Unit
+    def onRawValue[Bytes: ByteAccess](value: Bytes): Unit
+    def onEndOfInput(): Unit
+
+  private[borer] object Sink:
+
+    /**
+     * Creates the structure tracker for the given target, which forwards to the given [[Receiver]].
+     */
+    def tracker(target: Target, receiver: Receiver, config: Writer.Config): Sink =
+      if (target eq Json) new json.JsonTracker(receiver)
+      else
+        config match
+          case c: cbor.CborTracker.Config => new cbor.CborTracker(receiver, c)
+          case _                          => new cbor.CborTracker(receiver, cbor.CborTracker.Config.default)
+
+    abstract class WithDefault extends Sink:
+      def onNull(): Unit                                   = default("`null`")
+      def onUndefined(): Unit                              = default("`undefined`")
+      def onBoolean(value: Boolean): Unit                  = default(s"the Boolean `$value`")
+      def onInt(value: Int): Unit                          = default(s"the Int `$value`")
+      def onLong(value: Long): Unit                        = default(s"the Long `$value`")
+      def onOverLong(negative: Boolean, value: Long): Unit = default(s"the OverLong `$value`")
+      def onFloat16(value: Float): Unit                    = default(s"the Float16 `$value`")
+      def onFloat(value: Float): Unit                      = default(s"the Float `$value`")
+      def onDouble(value: Double): Unit                    = default(s"the Double `$value`")
+      def onNumberString(value: String): Unit              = default(s"the NumberString `$value`")
+
+      def onBytes[Bytes: ByteAccess](value: Bytes): Unit =
+        default(s"a `Bytes` value of length ${summon[ByteAccess[Bytes]].sizeOf(value)}")
+      def onBytesStart(): Unit = default("`BytesStart`")
+
+      def onString(value: String): Unit =
+        default(s"the String `${if (value.length > 20) value.take(20) + "..." else value}`")
+      def onChars(buffer: Array[Char], length: Int): Unit = default(s"Chars with length $length")
+
+      def onText[Bytes: ByteAccess](value: Bytes): Unit =
+        default(s"a `Text` value of length ${summon[ByteAccess[Bytes]].sizeOf(value)}")
+      def onTextStart(): Unit               = default("`TextStart`")
+      def onArrayHeader(length: Long): Unit = default(s"`ArrayHeader($length)")
+      def onArrayStart(): Unit              = default("`ArrayStart`")
+      def onMapHeader(length: Long): Unit   = default(s"`MapHeader($length)")
+      def onMapStart(): Unit                = default("`MapStart`")
+      def onBreak(): Unit                   = default("`Break`")
+      def onTag(value: Tag): Unit           = default(s"`$value`")
+      def onSimpleValue(value: Int): Unit   = default(s"`SimpleValue($value)")
+
+      def onRawValue[Bytes: ByteAccess](value: Bytes): Unit =
+        default(s"a raw value of length ${summon[ByteAccess[Bytes]].sizeOf(value)}")
+      def onEndOfInput(): Unit = default("`End Of Input`")
+
+      protected def default(tpe: String): Unit
 
   /**
    * Simple encapsulation of encoding logic in a stand-alone object.

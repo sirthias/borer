@@ -17,6 +17,10 @@ import scala.annotation.tailrec
  * Encapsulates the basic JSON rendering logic.
  * Also performs inline UTF-8 encoding to raw bytes.
  *
+ * Relies on the position context (`pos`) and break kinds of the incoming data items for deciding on separators,
+ * rejecting non-string map keys and closing arrays and maps. The structural validity of the stream (incl. the
+ * maximum nesting depth of 64 levels) is ensured upstream by the [[JsonTracker]].
+ *
  * This [[Receiver]] only renders data items that can be directly represented in JSON, specifically
  * - null
  * - Boolean
@@ -45,46 +49,43 @@ import scala.annotation.tailrec
  * @see https://tools.ietf.org/html/rfc8259
  */
 final private[borer] class JsonRenderer(var out: Output, indent: Int) extends Renderer:
+  import Receiver.{BreakKind, Pos}
 
-  private var level: Int             = scala.compiletime.uninitialized // valid range: 0 - 63
-  private var levelType: Long        =
-    scala.compiletime.uninitialized // keeps the type of each level as a bit map: 0 -> Array, 1 -> Map
-  private var levelCount: Long       = scala.compiletime.uninitialized // for each level: last bit of element count
-  private var sepRequired: Boolean   =
+  private var sepRequired: Boolean =
     scala.compiletime.uninitialized // whether a separator is required before the next element
-  private var currentIndent: Int     =
+  private var currentIndent: Int =
     scala.compiletime.uninitialized // the number of space chars to indent with at the current level
   private var indentPending: Boolean =
     scala.compiletime.uninitialized // true if the next array or map element must be prefixed with an indent
 
-  def onNull(): Unit =
-    if (isNotMapKey)
-      out = out.writeSep().writeAsBytes('n', 'u', 'l', 'l').count()
+  def onNull(pos: Pos): Unit =
+    if (pos != Pos.MapKey)
+      out = out.writeSep(pos).writeAsBytes('n', 'u', 'l', 'l').count()
     else out.failCannotBeMapKey("null")
 
-  def onUndefined(): Unit =
+  def onUndefined(pos: Pos): Unit =
     out.failUnsupported("the `undefined` value")
 
-  def onBoolean(value: Boolean): Unit =
-    if (isNotMapKey)
-      var o = out.writeSep()
+  def onBoolean(value: Boolean, pos: Pos): Unit =
+    if (pos != Pos.MapKey)
+      var o = out.writeSep(pos)
       o =
         if (value) o.writeAsBytes('t', 'r', 'u', 'e')
         else o.writeAsByte('f').writeAsBytes('a', 'l', 's', 'e')
       out = o.count()
     else out.failCannotBeMapKey("boolean values")
 
-  def onInt(value: Int): Unit =
-    onLong(value.toLong)
+  def onInt(value: Int, pos: Pos): Unit =
+    onLong(value.toLong, pos)
 
-  def onLong(value: Long): Unit =
-    if (isNotMapKey)
-      out = out.writeSep().writeLongStr(value).count()
+  def onLong(value: Long, pos: Pos): Unit =
+    if (pos != Pos.MapKey)
+      out = out.writeSep(pos).writeLongStr(value).count()
     else out.failCannotBeMapKey("integer values")
 
-  def onOverLong(negative: Boolean, value: Long): Unit =
-    if (isNotMapKey)
-      var o = out.writeSep()
+  def onOverLong(negative: Boolean, value: Long, pos: Pos): Unit =
+    if (pos != Pos.MapKey)
+      var o = out.writeSep(pos)
       o = if (negative)
         val v = value + 1
         if (v == 0) o.writeStringAsAsciiBytes("-18446744073709551616")
@@ -93,39 +94,39 @@ final private[borer] class JsonRenderer(var out: Output, indent: Int) extends Re
       out = o.count()
     else out.failCannotBeMapKey("an Overlong")
 
-  def onFloat16(value: Float): Unit =
+  def onFloat16(value: Float, pos: Pos): Unit =
     out.failUnsupported("Float16 values")
 
-  def onFloat(value: Float): Unit =
-    if (isNotMapKey)
+  def onFloat(value: Float, pos: Pos): Unit =
+    if (pos != Pos.MapKey)
       if (!value.isNaN)
         if (!value.isInfinity)
-          out = out.writeSep().writeStringAsAsciiBytes(Util.floatToString(value)).count()
+          out = out.writeSep(pos).writeStringAsAsciiBytes(Util.floatToString(value)).count()
         else out.failUnsupported("`Infinity` floating point values")
       else out.failUnsupported("`NaN` floating point values")
     else out.failCannotBeMapKey("floating point values")
 
-  def onDouble(value: Double): Unit =
-    if (isNotMapKey)
+  def onDouble(value: Double, pos: Pos): Unit =
+    if (pos != Pos.MapKey)
       if (!value.isNaN)
         if (!value.isInfinity)
-          out = out.writeSep().writeStringAsAsciiBytes(Util.doubleToString(value)).count()
+          out = out.writeSep(pos).writeStringAsAsciiBytes(Util.doubleToString(value)).count()
         else out.failUnsupported("`Infinity` floating point values")
       else out.failUnsupported("`NaN` floating point values")
     else out.failCannotBeMapKey("floating point values")
 
-  def onNumberString(value: String): Unit =
-    if (isNotMapKey)
-      out = out.writeSep().writeStringAsAsciiBytes(value).count()
+  def onNumberString(value: String, pos: Pos): Unit =
+    if (pos != Pos.MapKey)
+      out = out.writeSep(pos).writeStringAsAsciiBytes(value).count()
     else out.failCannotBeMapKey("number strings")
 
-  def onBytes[Bytes: ByteAccess](value: Bytes): Unit =
+  def onBytes[Bytes: ByteAccess](value: Bytes, pos: Pos): Unit =
     out.failUnsupported("byte strings")
 
-  def onBytesStart(): Unit =
+  def onBytesStart(pos: Pos): Unit =
     out.failUnsupported("byte string streams")
 
-  def onString(value: String): Unit =
+  def onString(value: String, pos: Pos): Unit =
     @tailrec def rec(out: Output, ix: Int): Output =
       if (ix < value.length)
         var index  = ix
@@ -160,9 +161,9 @@ final private[borer] class JsonRenderer(var out: Output, indent: Int) extends Re
         rec(newOut, index + 1)
       else out
 
-    out = rec(out.writeSep().writeAsByte('"'), 0).writeAsByte('"').count()
+    out = rec(out.writeSep(pos).writeAsByte('"'), 0).writeAsByte('"').count()
 
-  def onChars(buffer: Array[Char], length: Int): Unit =
+  def onChars(buffer: Array[Char], length: Int, pos: Pos): Unit =
     @tailrec def rec(out: Output, ix: Int): Output =
       if (ix < length)
         var index  = ix
@@ -197,66 +198,50 @@ final private[borer] class JsonRenderer(var out: Output, indent: Int) extends Re
         rec(newOut, index + 1)
       else out
 
-    out = rec(out.writeSep().writeAsByte('"'), 0).writeAsByte('"').count()
+    out = rec(out.writeSep(pos).writeAsByte('"'), 0).writeAsByte('"').count()
 
-  def onText[Bytes: ByteAccess](value: Bytes): Unit =
+  def onText[Bytes: ByteAccess](value: Bytes, pos: Pos): Unit =
     out.failUnsupported("text byte strings")
 
-  def onTextStart(): Unit =
+  def onTextStart(pos: Pos): Unit =
     out.failUnsupported("text byte string streams")
 
-  def onArrayHeader(length: Long): Unit =
+  def onArrayHeader(length: Long, pos: Pos): Unit =
     out.failUnsupported("definite-length arrays")
 
-  def onArrayStart(): Unit =
-    if (isNotMapKey)
-      val o = out.writeSep()
-      level += 1
-      if (level < 64)
-        levelType <<= 1
-        levelCount <<= 1
-        sepRequired = false
-      else o.failUnsupported("more than 64 JSON Array/Object nesting levels")
+  def onArrayStart(pos: Pos): Unit =
+    if (pos != Pos.MapKey)
+      val o = out.writeSep(pos)
+      sepRequired = false
       currentIndent += indent
-      if (currentIndent > 0) o.writeAndMarkIndentPending('[') else o.writeAsByte('[')
+      out = if (currentIndent > 0) o.writeAndMarkIndentPending('[') else o.writeAsByte('[')
     else out.failCannotBeMapKey("arrays")
 
-  def onMapHeader(length: Long): Unit =
+  def onMapHeader(length: Long, pos: Pos): Unit =
     out.failUnsupported("definite-length maps")
 
-  def onMapStart(): Unit =
-    if (isNotMapKey)
-      val o = out.writeSep()
-      level += 1
-      if (level < 64)
-        levelType = (levelType << 1) | 1
-        levelCount <<= 1
-        sepRequired = false
-      else o.failUnsupported("more than 64 JSON Array/Object nesting levels")
+  def onMapStart(pos: Pos): Unit =
+    if (pos != Pos.MapKey)
+      val o = out.writeSep(pos)
+      sepRequired = false
       currentIndent += indent
-      if (currentIndent > 0) o.writeAndMarkIndentPending('{') else o.writeAsByte('{')
+      out = if (currentIndent > 0) o.writeAndMarkIndentPending('{') else o.writeAsByte('{')
     else out.failCannotBeMapKey("maps")
 
-  def onBreak(): Unit =
-    val c = if ((levelType & 1) == 0) ']' else '}'
-    if (level > 0)
-      level -= 1
-      levelType >>>= 1
-      levelCount >>>= 1
-      currentIndent -= indent
-    else out.failValidation("Received BREAK without corresponding ArrayStart or MapStart")
+  // we only ever receive ends of indefinite-length arrays and maps, since we don't support any other containers
+  def onBreak(kind: BreakKind, pos: Pos): Unit =
+    val c = if (kind == BreakKind.MapStart) '}' else ']'
+    currentIndent -= indent
     val o = if (indent > 0 && !indentPending) out.writeAsByte('\n').writeIndent() else { indentPending = false; out }
     out = o.writeAsByte(c).count() // level-entering items are only counted when the level is exited, not when entered
 
-  def onTag(value: Tag): Unit         = out.failUnsupported("CBOR tags")
-  def onSimpleValue(value: Int): Unit = out.failUnsupported("CBOR Simple Values")
+  def onTag(value: Tag, pos: Pos): Unit         = out.failUnsupported("CBOR tags")
+  def onSimpleValue(value: Int, pos: Pos): Unit = out.failUnsupported("CBOR Simple Values")
 
-  def onRawValue[Bytes: ByteAccess](value: Bytes): Unit =
-    out = out.writeSep().writeBytes(value).count()
+  def onRawValue[Bytes: ByteAccess](value: Bytes, pos: Pos): Unit =
+    out = out.writeSep(pos).writeBytes(value).count()
 
   def onEndOfInput(): Unit = ()
-
-  private inline def isNotMapKey: Boolean = (levelType & ~levelCount & 1) == 0
 
   extension (out: Output)
 
@@ -267,19 +252,17 @@ final private[borer] class JsonRenderer(var out: Output, indent: Int) extends Re
         .writeAsBytes('\\', 'u', '0', '0')
         .writeBytes(lowerHexDigit(c.toInt >> 4).toByte, lowerHexDigit(c.toInt).toByte)
 
-    private def writeSep(): Output =
+    private inline def writeSep(pos: Pos): Output =
       if (sepRequired) {
         if (indent == 0) {
-          out.writeByte(
-            // if ((levelType & levelCount & 1) == 0) ',' else ':'
-            (','.toInt + ((':'.toInt - ','.toInt) & ~((levelType.toInt & levelCount.toInt & 1) - 1))).toByte
-          )
-        } else writeSepIndented()
+          // if (pos != Pos.MapValue) ',' else ':'
+          out.writeByte((','.toInt + ((':'.toInt - ','.toInt) & (((pos ^ Pos.MapValue) - 1) >> 31))).toByte)
+        } else writeSepIndented(pos)
       } else if (indent > 0 && indentPending) writePendingIndent()
       else out
 
-    private def writeSepIndented(): Output =
-      if ((levelType & levelCount & 1) == 0) {
+    private def writeSepIndented(pos: Pos): Output =
+      if (pos != Pos.MapValue) {
         out.writeAsBytes(',', '\n').writeIndent()
       } else out.writeAsBytes(':', ' ')
 
@@ -310,7 +293,6 @@ final private[borer] class JsonRenderer(var out: Output, indent: Int) extends Re
       out.writeLongStr(q).writeAsByte('0' + r.toInt)
 
     private inline def count(): Output =
-      levelCount ^= 1
       sepRequired = true
       out
 

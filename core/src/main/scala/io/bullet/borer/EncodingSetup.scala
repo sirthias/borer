@@ -160,8 +160,9 @@ object EncodingSetup:
         case NonFatal(e)       => Left(new Borer.Error.General(renderer.out, e))
 
     private def render(renderer: Renderer): Renderer =
-      val writer = new Writer(_output, receiverTransformer(renderer, config), target, config)
+      val tracker = Writer.Sink.tracker(target, receiverTransformer(renderer, config), config)
+      val writer  = new Writer(_output, tracker, target, config)
       writer
         .write(value)
-        .writeEndOfInput() // doesn't actually write anything but triggers certain validation checks (if configured)
+        .writeEndOfInput() // doesn't actually write anything but triggers the final structure validation checks
       renderer

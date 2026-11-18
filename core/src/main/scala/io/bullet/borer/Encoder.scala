@@ -371,80 +371,80 @@ object Encoder extends LowPrioEncoders:
 
     def write(w: Writer, value: T): Writer =
       val stash                    = new ElementDeque(maxBufferSize)
-      val originalReceiver         = w.receiver
+      val originalSink             = w.currentSink
       var arrayOrMap               = 0             // 1 => array, 2 => map
       var len0                     = Long.MinValue // -1 => unbounded
       var len1                     = Long.MinValue // -1 => unbounded
       def unsupported(msg: String) = throw new Borer.Error.Unsupported(w.output, msg)
 
-      w.receiver = new Receiver.WithDefault {
+      w.installSink(new Writer.Sink.WithDefault {
 
         override def onArrayHeader(length: Long): Unit =
           arrayOrMap = 1
           len0 = length
-          w.receiver = stash.appendReceiver
+          w.installSink(stash.appendSink)
 
         override def onArrayStart(): Unit =
           arrayOrMap = 1
           len0 = -1
-          w.receiver = stash.appendReceiver
+          w.installSink(stash.appendSink)
 
         override def onMapHeader(length: Long): Unit =
           arrayOrMap = 2
           len0 = length
-          w.receiver = stash.appendReceiver
+          w.installSink(stash.appendSink)
 
         override def onMapStart(): Unit =
           arrayOrMap = 2
           len0 = -1
-          w.receiver = stash.appendReceiver
+          w.installSink(stash.appendSink)
 
         protected def default(t: String): Unit =
           unsupported(s"First Encoder produced $t but Encoder merging only supports 'to-Array' and 'to-Map' Encoders")
-      }
+      })
 
       encoder0.write(w, value)
 
       // stash now contains the complete first encoding, except for the Header/Start element
       if (len0 < 0) stash.dropLastBreakDataItem()
 
-      w.receiver = new Receiver.WithDefault {
+      w.installSink(new Writer.Sink.WithDefault {
 
         override def onArrayHeader(length: Long): Unit =
           if (arrayOrMap == 1)
-            w.receiver = originalReceiver
+            w.installSink(originalSink)
             len1 = length
             if (len0 >= 0 && len1 >= 0 && len0 + len1 >= 0) w.writeArrayHeader(len0 + len1) else w.writeArrayStart()
-            stash.pullAll(originalReceiver)
+            stash.pullAll(originalSink)
           else unsupported("Cannot merge a 'to-Map' Encoder with a 'to-Array' Encoder")
 
         override def onArrayStart(): Unit =
           if (arrayOrMap == 1)
-            w.receiver = originalReceiver
+            w.installSink(originalSink)
             len1 = -1
             w.writeArrayStart()
-            stash.pullAll(originalReceiver)
+            stash.pullAll(originalSink)
           else unsupported("Cannot merge a 'to-Map' Encoder with a 'to-Array' Encoder")
 
         override def onMapHeader(length: Long): Unit =
           if (arrayOrMap == 2)
-            w.receiver = originalReceiver
+            w.installSink(originalSink)
             len1 = length
             if (len0 >= 0 && len1 >= 0 && len0 + len1 >= 0) w.writeMapHeader(len0 + len1) else w.writeMapStart()
-            stash.pullAll(originalReceiver)
+            stash.pullAll(originalSink)
           else unsupported("Cannot merge a 'to-Array' Encoder with a 'to-Map' Encoder")
 
         override def onMapStart(): Unit =
           if (arrayOrMap == 2)
-            w.receiver = originalReceiver
+            w.installSink(originalSink)
             len1 = -1
             w.writeMapStart()
-            stash.pullAll(originalReceiver)
+            stash.pullAll(originalSink)
           else unsupported("Cannot merge a 'to-Array' Encoder with a 'to-Map' Encoder")
 
         protected def default(t: String): Unit =
           unsupported(s"Second Encoder produced $t but Encoder merging only supports 'to-Array' and 'to-Map' Encoders")
-      }
+      })
 
       encoder1.write(w, value)
 

@@ -20,7 +20,7 @@ case object Cbor extends Target:
    * Entry point into the CBOR encoding mini-DSL.
    */
   def encode[T: Encoder](value: T): EncodingSetup.Api[EncodingConfig] =
-    new EncodingSetup.Impl(value, this, EncodingConfig.default, CborValidation.wrapper, CborRenderer)
+    new EncodingSetup.Impl(value, this, EncodingConfig.default, Receiver.nopTransformer, CborRenderer)
 
   /**
    * Entry point into the CBOR decoding mini-DSL.
@@ -29,7 +29,7 @@ case object Cbor extends Target:
     new DecodingSetup.Impl[T, p.Bytes, DecodingConfig](
       value,
       DecodingConfig.default,
-      CborValidation.wrapper,
+      Receiver.nopTransformer,
       CborParser.creator[p.Bytes, DecodingConfig],
       this)
 
@@ -41,28 +41,36 @@ case object Cbor extends Target:
       value,
       this,
       TransEncodingConfig.default,
-      CborValidation.wrapper,
+      Receiver.nopTransformer,
       TransDecodingConfig.default,
-      CborValidation.wrapper)
+      Receiver.nopTransformer)
 
   /**
    * Constructs a new [[Writer]] that writes CBOR to the given [[Output]].
+   *
+   * @param receiverWrapper a transformer for injecting custom [[Receiver]] stages (e.g. logging) between the internal
+   *                        structure tracker (which validates the structure of the written data item stream) and
+   *                        the CBOR renderer
    */
   def writer(
       output: Output,
       config: EncodingConfig = EncodingConfig.default,
-      receiverWrapper: Receiver.Transformer[EncodingConfig] = CborValidation.wrapper): Writer =
-    new Writer(output, receiverWrapper(CborRenderer(output, config), config), this, config)
+      receiverWrapper: Receiver.Transformer[EncodingConfig] = Receiver.nopTransformer): Writer =
+    val receiver = receiverWrapper(CborRenderer(output, config), config)
+    new Writer(output, new CborTracker(receiver, config), this, config)
 
   /**
    * Constructs a new [[Reader]] that reads CBOR from the given [[Input]].
+   *
+   * @param receiverWrapper a transformer for injecting custom [[Receiver]] stages (e.g. logging) between the
+   *                        parser (which also validates the structure of the input) and the [[Reader]]
    */
   def reader[T](
       value: T,
       config: DecodingConfig = DecodingConfig.default,
-      receiverWrapper: Receiver.Transformer[DecodingConfig] = CborValidation.wrapper)(
+      receiverWrapper: Receiver.Transformer[DecodingConfig] = Receiver.nopTransformer)(
       using p: Input.Provider[T]): Reader =
-    new InputReader(new CborParser(p(value))(using p.byteAccess), null, receiverWrapper, config, this)
+    new InputReader(new CborParser(p(value), config)(using p.byteAccess), null, receiverWrapper, config, this)
 
   /**
    * @param bufferSize                  the buffer size used for configuring the respective [[Output]]
@@ -82,7 +90,7 @@ case object Cbor extends Target:
       maxMapLength: Long = Int.MaxValue,
       maxNestingLevels: Int = 1000,
       rawContext: AnyRef = null)
-      extends Borer.EncodingConfig with CborValidation.Config:
+      extends Borer.EncodingConfig with CborTracker.Config:
 
     Util.requireNonNegative(maxArrayLength, "maxArrayLength")
     Util.requireNonNegative(maxMapLength, "maxMapLength")
@@ -113,7 +121,7 @@ case object Cbor extends Target:
       maxMapLength: Long = Int.MaxValue,
       maxNestingLevels: Int = 1000,
       rawContext: AnyRef = null)
-      extends Borer.DecodingConfig with CborValidation.Config with CborParser.Config:
+      extends Borer.DecodingConfig with CborParser.Config:
 
     Util.requireNonNegative(maxTextStringLength, "maxTextStringLength")
     Util.requireNonNegative(maxByteStringLength, "maxByteStringLength")
@@ -145,7 +153,7 @@ case object Cbor extends Target:
       maxMapLength: Long = Int.MaxValue,
       maxNestingLevels: Int = 1000,
       rawContext: AnyRef = null
-  ) extends Borer.TransEncodingConfig with CborValidation.Config:
+  ) extends Borer.TransEncodingConfig with CborTracker.Config:
 
     Util.requireNonNegative(maxArrayLength, "maxArrayLength")
     Util.requireNonNegative(maxMapLength, "maxMapLength")
@@ -158,29 +166,19 @@ case object Cbor extends Target:
     val default = TransEncodingConfig()
 
   /**
+   * NOTE: There are no structural limits (like a maximum array length) on the transcoding decoding side, since the
+   * data item stream has already been validated by the encoding side (see [[TransEncodingConfig]]).
+   *
    * @param readIntegersAlsoAsFloatingPoint set to false to disable automatic conversion of integer to floating point values
    * @param readDoubleAlsoAsFloat set to false to disable automatic conversion of [[Double]] to [[Float]] values
-   * @param maxArrayLength the maximum array length to accept
-   * @param maxMapLength the maximum map length to accept
-   * @param maxNestingLevels the maximum number of nesting levels to accept
    * @param rawContext custom context object, accessible via `config.rawContext` / `config.contextAs[A]` on
    *                   [[Writer]] and [[Reader]] instances. Usually set via `withContext` rather than directly.
    */
   final case class TransDecodingConfig(
       readIntegersAlsoAsFloatingPoint: Boolean = true,
       readDoubleAlsoAsFloat: Boolean = false,
-      maxArrayLength: Long = Int.MaxValue,
-      maxMapLength: Long = Int.MaxValue,
-      maxNestingLevels: Int = 1000,
       rawContext: AnyRef = null)
-      extends Reader.Config with CborValidation.Config:
-
-    Util.requireNonNegative(maxArrayLength, "maxArrayLength")
-    Util.requireNonNegative(maxMapLength, "maxMapLength")
-    Util.requireNonNegative(maxNestingLevels, "maxNestingLevels")
-
-    if (maxMapLength > Long.MaxValue / 2)
-      throw new IllegalArgumentException(s"maxMapLength must be <= ${Long.MaxValue / 2}, but was $maxMapLength")
+      extends Reader.Config
 
   object TransDecodingConfig:
     val default = TransDecodingConfig()
@@ -218,15 +216,22 @@ case object Json extends Target:
 
   /**
    * Constructs a new [[Writer]] that writes JSON to the given [[Output]].
+   *
+   * @param receiverWrapper a transformer for injecting custom [[Receiver]] stages (e.g. logging) between the internal
+   *                        structure tracker (which validates the structure of the written data item stream) and
+   *                        the JSON renderer
    */
   def writer(
       output: Output,
       config: EncodingConfig = EncodingConfig.default,
       receiverWrapper: Receiver.Transformer[EncodingConfig] = Receiver.nopTransformer): Writer =
-    new Writer(output, receiverWrapper(JsonRenderer(output, config), config), Json, config)
+    new Writer(output, new JsonTracker(receiverWrapper(JsonRenderer(output, config), config)), Json, config)
 
   /**
    * Constructs a new [[Reader]] that reads JSON from the given [[Input]].
+   *
+   * @param receiverWrapper a transformer for injecting custom [[Receiver]] stages (e.g. logging) between the
+   *                        parser and the [[Reader]]
    */
   def reader[T](
       value: T,

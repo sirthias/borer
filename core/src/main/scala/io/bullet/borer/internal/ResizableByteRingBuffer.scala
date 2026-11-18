@@ -247,6 +247,12 @@ final private[borer] class ResizableByteRingBuffer(initialCapacity: Int, val max
         | (array((r + 7) & mask) & 0xFFL) << 0
       )
 
+  /**
+   * Returns the byte at the given offset from the current read position without consuming it.
+   * No buffer underrun protection, the caller must ensure that `offset < count`.
+   */
+  def unsafePeekByte(offset: Int): Byte = array((readIx + offset) & mask)
+
   def peekLastOctaByte(): Long =
     if (count >= 8)
       val w  = writeIx - 8

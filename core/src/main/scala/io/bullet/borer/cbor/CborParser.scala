@@ -17,75 +17,91 @@ import scala.annotation.switch
 
 /**
  * Encapsulates the basic CBOR decoding logic.
+ *
+ * Also performs the complete structural validation of the input (via a [[CborTracker]]), i.e. it
+ * - ensures that BREAKs only appear where allowed,
+ * - ensures that the input doesn't end in the middle of an array, map or byte/text string stream,
+ * - restricts the data items allowed in byte/text string streams and as the targets of certain tags,
+ * - enforces the configured maximum array/map lengths and nesting depth,
+ *
+ * computes the position context of all data items and emits the synthetic end events of definite-length
+ * arrays and maps.
  */
-final private[borer] class CborParser[Bytes: ByteAccess](val input: Input[Bytes]) extends Parser[Bytes]:
+final private[borer] class CborParser[Bytes: ByteAccess](val input: Input[Bytes], config: CborParser.Config)
+    extends Parser[Bytes]:
 
   private var _valueIndex: Long = scala.compiletime.uninitialized
+
+  // performs all structural validation, computes the `pos` of all data items and emits definite-length ends
+  private val tracker =
+    new CborTracker(null, config.maxArrayLength, config.maxMapLength, config.maxNestingLevels, this)
 
   def valueIndex: Long = _valueIndex
 
   /**
    * Reads the next data item from the input and sends it to the given [[Receiver]].
-   * The given [[Receiver]] receives exactly one call to one of its methods.
-   * The returned `Int` is the [[DataItem]] code for the value the [[Receiver]] received.
+   * The given [[Receiver]] receives exactly one data-item call, followed by zero or more `onBreak` calls for
+   * the definite-length arrays and maps completed by the data item.
+   * The returned `Int` is the [[DataItem]] code for the data item the [[Receiver]] received.
    */
   def pull(receiver: Receiver): Int =
+    tracker.target = receiver
 
     def decodePositiveInteger(uLong: Long): Int =
       if (Util.isUnsignedInt(uLong))
-        receiver.onInt(uLong.toInt)
+        tracker.onInt(uLong.toInt)
         DataItem.Int
       else if (Util.isUnsignedLong(uLong))
-        receiver.onLong(uLong)
+        tracker.onLong(uLong)
         DataItem.Long
       else
-        receiver.onOverLong(negative = false, uLong)
+        tracker.onOverLong(negative = false, uLong)
         DataItem.OverLong
 
     def decodeNegativeInteger(uLong: Long): Int =
       if (Util.isUnsignedInt(uLong))
-        receiver.onInt((~uLong).toInt)
+        tracker.onInt((~uLong).toInt)
         DataItem.Int
       else if (Util.isUnsignedLong(uLong))
-        receiver.onLong(~uLong)
+        tracker.onLong(~uLong)
         DataItem.Long
       else
-        receiver.onOverLong(negative = true, uLong)
+        tracker.onOverLong(negative = true, uLong)
         DataItem.OverLong
 
     def decodeByteString(uLong: Long, indefiniteLength: Boolean): Int =
       if (indefiniteLength)
-        receiver.onBytesStart()
+        tracker.onBytesStart()
         DataItem.BytesStart
       else if (Util.isUnsignedLong(uLong))
-        receiver.onBytes(input.readBytes(uLong, this))
+        tracker.onBytes(input.readBytes(uLong, this))
         DataItem.Bytes
       else failOverflow("This decoder does not support byte strings with size >= 2^63")
 
     def decodeTextString(uLong: Long, indefiniteLength: Boolean): Int =
       if (indefiniteLength)
-        receiver.onTextStart()
+        tracker.onTextStart()
         DataItem.TextStart
       else if (Util.isUnsignedLong(uLong))
-        receiver.onText(input.readBytes(uLong, this))
+        tracker.onText(input.readBytes(uLong, this))
         DataItem.Text
       else failOverflow("This decoder does not support text strings with size >= 2^63")
 
     def decodeArray(uLong: Long, indefiniteLength: Boolean): Int =
       if (indefiniteLength)
-        receiver.onArrayStart()
+        tracker.onArrayStart()
         DataItem.ArrayStart
       else if (Util.isUnsignedLong(uLong))
-        receiver.onArrayHeader(uLong)
+        tracker.onArrayHeader(uLong)
         DataItem.ArrayHeader
       else failOverflow("This decoder does not support arrays with size >= 2^63")
 
     def decodeMap(uLong: Long, indefiniteLength: Boolean): Int =
       if (indefiniteLength)
-        receiver.onMapStart()
+        tracker.onMapStart()
         DataItem.MapStart
       else if (Util.isUnsignedLong(uLong))
-        receiver.onMapHeader(uLong)
+        tracker.onMapHeader(uLong)
         DataItem.MapHeader
       else failOverflow("This decoder does not support maps with size >= 2^63")
 
@@ -109,40 +125,40 @@ final private[borer] class CborParser[Bytes: ByteAccess](val input: Input[Bytes]
           case 36    => Tag.TextMime
           case 55799 => Tag.MagicHeader
           case x     => Tag.Other(x)
-      receiver.onTag(tag)
+      tracker.onTag(tag)
       DataItem.Tag
 
     def decodeExtra(info: Int, uLong: Long): Int =
       (info: @switch) match
         case 20 | 21 =>
-          receiver.onBoolean(info == 21)
+          tracker.onBoolean(info == 21)
           DataItem.Boolean
         case 22 =>
-          receiver.onNull()
+          tracker.onNull()
           DataItem.Null
         case 23 =>
-          receiver.onUndefined()
+          tracker.onUndefined()
           DataItem.Undefined
         case 24 =>
           uLong.toInt match
-            case x if SimpleValue.isLegal(x) => receiver.onSimpleValue(x)
+            case x if SimpleValue.isLegal(x) => tracker.onSimpleValue(x)
             case x => failInvalidInput(s"Simple value must be in the range ${SimpleValue.legalRange}, but was $x")
           DataItem.SimpleValue
         case 25 =>
-          receiver.onFloat16(Float16.shortToFloat(uLong.toInt))
+          tracker.onFloat16(Float16.shortToFloat(uLong.toInt))
           DataItem.Float16
         case 26 =>
-          receiver.onFloat(JFloat.intBitsToFloat(uLong.toInt))
+          tracker.onFloat(JFloat.intBitsToFloat(uLong.toInt))
           DataItem.Float
         case 27 =>
-          receiver.onDouble(JDouble.longBitsToDouble(uLong))
+          tracker.onDouble(JDouble.longBitsToDouble(uLong))
           DataItem.Double
         case 31 =>
-          receiver.onBreak()
+          tracker.onBreak()
           DataItem.Break
         case x =>
           if (SimpleValue.isLegal(x))
-            receiver.onSimpleValue(x)
+            tracker.onSimpleValue(x)
             DataItem.SimpleValue
           else failUnsupported(s"CBOR major type 7 code $x is unsupported by this decoder")
 
@@ -175,7 +191,7 @@ final private[borer] class CborParser[Bytes: ByteAccess](val input: Input[Bytes]
         case 6 => decodeTag(uLong)
         case 7 => decodeExtra(info, uLong)
     else
-      receiver.onEndOfInput()
+      tracker.onEndOfInput()
       DataItem.EndOfInput
 
   def padByte(): Byte =
@@ -194,7 +210,7 @@ final private[borer] class CborParser[Bytes: ByteAccess](val input: Input[Bytes]
   private def failOverflow(msg: String)           = throw new Borer.Error.Overflow(lastPos, msg)
   private def failUnsupported(msg: String)        = throw new Borer.Error.Unsupported(lastPos, msg)
 
-  private def lastPos = input.position(_valueIndex)
+  private[cbor] def lastPos = input.position(_valueIndex)
 
 object CborParser:
 
@@ -202,8 +218,23 @@ object CborParser:
     def maxByteStringLength: Int
     def maxTextStringLength: Int
 
+    /**
+     * @return the maximum array length to accept
+     */
+    def maxArrayLength: Long
+
+    /**
+     * @return the maximum map length to accept
+     */
+    def maxMapLength: Long
+
+    /**
+     * @return the maximum number of nesting levels to accept
+     */
+    def maxNestingLevels: Int
+
   private val _creator: Parser.Creator[Any, CborParser.Config] =
-    (input, byteAccess, _) => new CborParser(input)(using byteAccess)
+    (input, byteAccess, config) => new CborParser(input, config)(using byteAccess)
 
   def creator[Bytes, Conf <: CborParser.Config]: Parser.Creator[Bytes, Conf] =
     _creator.asInstanceOf[Parser.Creator[Bytes, Conf]]
