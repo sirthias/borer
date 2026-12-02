@@ -374,6 +374,11 @@ object Borer:
 
     final def io: IO = _io
 
+    /**
+     * The error message without the appended IO (e.g. input position) information.
+     */
+    private[borer] def rawMessage: String = super.getMessage
+
     private[borer] def withPosOf(reader: Reader): Error[Input.Position] =
       val thiz = this.asInstanceOf[Error[Input.Position]]
       if (thiz._io.asInstanceOf[AnyRef] eq null) thiz._io = reader.position

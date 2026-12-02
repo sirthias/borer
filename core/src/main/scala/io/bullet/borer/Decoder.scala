@@ -403,6 +403,50 @@ object Decoder extends LowPrioDecoders:
   inline given forTuple[T <: Tuple: Mirror.ProductOf]: Decoder[T] = Decoder.forProduct[T]
 
   /**
+   * [[Decoder]] for Scala 3 union types `A | B`.
+   *
+   * Since the input carries no information about which member type it was encoded from, this decoder first reads
+   * the next value into a [[Dom.Element]] and then tries to decode this element as an `A` and, if that fails,
+   * as a `B`. The first successful decoding result is returned.
+   * If none of the member types can be decoded an [[Borer.Error.InvalidInputData]] is thrown,
+   * which contains the error messages of all failed attempts.
+   *
+   * Unions with more than two members (e.g. `A | B | C`) are supported. They are flattened internally,
+   * so the input is still read into a [[Dom.Element]] only once.
+   *
+   * NOTE: The decoding attempts run with the default configuration of the respective [[Target]],
+   * not the configuration of the outer decoding run.
+   *
+   * NOTE: This is not a `given` itself, because the compiler cannot infer `A` and `B` from a union type.
+   * The respective `given` is provided (via a macro) by [[LowPrioDecoders.forUnionType]].
+   */
+  def forUnion[A: Decoder, B: Decoder]: Decoder[A | B] = new UnionDecoder[A, B]
+
+  final private class UnionDecoder[A, B](using da: Decoder[A], db: Decoder[B]) extends Decoder[A | B]:
+
+    def read(r: Reader): A | B =
+      r.dataItem() // make sure the reader has pulled the next data item, so `r.position` points to its start
+      val pos = r.position
+      val dom = Dom.elementDecoder.read(r)
+      decodeFrom(dom, r.target) match
+        case Right(x)     => x
+        case Left(errors) =>
+          val details = errors.iterator.zipWithIndex.map((e, ix) => s"[${ix + 1}] ${e.rawMessage}").mkString(", ")
+          throw new Borer.Error.InvalidInputData(pos, s"Could not decode any member type of union: $details")
+
+    def decodeFrom(dom: Dom.Element, target: Target): Either[List[Borer.Error[Any]], A | B] =
+      def attempt[T](d: Decoder[T]): Either[List[Borer.Error[Any]], T] =
+        d match
+          case u: UnionDecoder[?, ?] => u.decodeFrom(dom, target).asInstanceOf[Either[List[Borer.Error[Any]], T]]
+          case _ => target.transEncode(dom).transDecode.to[T](using d).valueEither.left.map(_ :: Nil)
+      attempt(da) match
+        case x @ Right(_)  => x
+        case Left(errorsA) =>
+          attempt(db) match
+            case x @ Right(_)  => x
+            case Left(errorsB) => Left(errorsA ::: errorsB)
+
+  /**
    * The default [[Decoder]] for [[Either]] is not automatically in scope,
    * because there is no clear "standard" way of encoding instances of [[Either]].
    */
@@ -464,6 +508,12 @@ object Decoder extends LowPrioDecoders:
     }
 
 sealed abstract class LowPrioDecoders:
+
+  /**
+   * The `given` [[Decoder]] for Scala 3 union types, see [[Decoder.forUnion]].
+   * Only applies to union types, for all other types the macro expansion fails, which disqualifies this `given`.
+   */
+  transparent inline given forUnionType[T]: Decoder[T] = ${ internal.UnionMacros.decoder[T] }
 
   given forMap[A: Decoder, B: Decoder]: Decoder[Map[A, B]] =
     constructForMap[A, B, Map[A, B]](Map.empty)

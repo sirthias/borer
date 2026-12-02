@@ -120,6 +120,13 @@ class MiscSpec extends AbstractBorerSpec {
     roundTrip("""{"bar":"yeah"}""", Bar("yeah"))
   }
 
+  test("Union type members") {
+    case class Foo(x: Int | String, y: List[Boolean | Null])
+    given Codec[Foo] = MapBasedCodecs.deriveCodec
+    roundTrip("""{"x":42,"y":[true,null]}""", Foo(42, List(true, null)))
+    roundTrip("""{"x":"yes","y":[]}""", Foo("yes", Nil))
+  }
+
   test("Dom Renderer") {
     import MapBasedCodecs.*
     case class Bar(stringSeq: Seq[String], double: Double) derives Encoder

@@ -23,6 +23,7 @@ import java.math.{BigDecimal as JBigDecimal, BigInteger as JBigInteger}
 import scala.annotation.{tailrec, threadUnsafe}
 import scala.collection.LinearSeq
 import scala.deriving.Mirror
+import scala.reflect.Typeable
 
 /**
  * Type class responsible for writing an instance of type [[T]] to a [[Writer]].
@@ -283,6 +284,27 @@ object Encoder extends LowPrioEncoders:
   inline given forTuple[T <: Tuple: Mirror.ProductOf]: Encoder[T] = Encoder.forProduct[T]
 
   /**
+   * [[Encoder]] for Scala 3 union types `A | B`.
+   *
+   * Checks the runtime type of the value against `A` (via the given [[Typeable]]) and delegates to the
+   * [[Encoder]] for `A` if it matches and the [[Encoder]] for `B` otherwise.
+   * No additional type information is written.
+   *
+   * Unions with more than two members (e.g. `A | B | C`) are supported, since they are simply nested binary unions.
+   *
+   * NOTE: This is not a `given` itself, because the compiler cannot infer `A` and `B` from a union type.
+   * The respective `given` is provided (via a macro) by [[LowPrioEncoders.forUnionType]].
+   * It uses the left member type of the union as `A` if a [[Typeable]] for it is available
+   * (i.e. the left member is checked first), otherwise the right one.
+   */
+  def forUnion[A: {Encoder, Typeable}, B: Encoder]: Encoder[A | B] =
+    Encoder { (w, x) =>
+      x match
+        case a: A => w.write(a)
+        case b    => w.write(b.asInstanceOf[B])
+    }
+
+  /**
    * The default [[Encoder]] for [[Either]] is not automatically in scope,
    * because there is no clear "standard" way of encoding instances of [[Either]].
    */
@@ -454,6 +476,12 @@ sealed abstract class LowPrioEncoders:
     }
 
   given forIterator[T: Encoder]: Encoder[Iterator[T]] = Encoder(_.writeIterator(_))
+
+  /**
+   * The `given` [[Encoder]] for Scala 3 union types, see [[Encoder.forUnion]].
+   * Only applies to union types, for all other types the macro expansion fails, which disqualifies this `given`.
+   */
+  transparent inline given forUnionType[T]: Encoder[T] = ${ internal.UnionMacros.encoder[T] }
 
 /**
  * An [[AdtEncoder]] is an [[Encoder]] which encodes its values with an envelope holding the value's type id.
