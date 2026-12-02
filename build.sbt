@@ -137,8 +137,8 @@ val munit           = Def.setting("org.scalameta"     %%  "munit"             % 
 val macrolizer      = Def.setting("io.bullet"         %%  "macrolizer"        % "0.6.2" % "compile-internal, test-internal")
 
 // only used by the `benchmarks` module
-val `jsoniter-scala-core`        = Def.setting("com.github.plokhotnyuk.jsoniter-scala" %% "jsoniter-scala-core"        % "2.43.0")
-val `jsoniter-scala-macros`      = Def.setting("com.github.plokhotnyuk.jsoniter-scala" %% "jsoniter-scala-macros"      % "2.43.0" % Provided)
+val `jsoniter-scala-core`        = Def.setting("com.github.plokhotnyuk.jsoniter-scala" %% "jsoniter-scala-core"        % "2.44.0")
+val `jsoniter-scala-macros`      = Def.setting("com.github.plokhotnyuk.jsoniter-scala" %% "jsoniter-scala-macros"      % "2.44.0" % Provided)
 val `jackson-module-scala`       = Def.setting("tools.jackson.module"                  %% "jackson-module-scala"       % "3.3.0")
 val `jackson-module-afterburner` = Def.setting("tools.jackson.module"                   % "jackson-module-afterburner" % "3.3.0")
 val upickle                      = Def.setting("com.lihaoyi"                           %% "upickle"                    % "4.4.3")
@@ -178,13 +178,13 @@ lazy val core          = crossProject(JSPlatform, NativePlatform, JVMPlatform)
   )
   .jvmSettings(
     // `JsonTestSuite` lists the test resources directory, which doesn't work from a jar (sbt 2 default)
-    Test / exportJars := false,
+    Test / exportJars                                := false,
     Compile / specializeJsonParser / sourceDirectory := baseDirectory.value.getParentFile / "src" / "main"
   )
   .nativeSettings(
     Compile / specializeJsonParser / sourceDirectory := baseDirectory.value.getParentFile / "src" / "main"
   )
-  .jsSettings(scalajsSettings*)
+  .jsSettings(scalajsSettings *)
 
 lazy val `compat-akka` = project
   .enablePlugins(AutomateHeaderPlugin)
@@ -235,7 +235,7 @@ lazy val `compat-cats` = crossProject(JSPlatform, NativePlatform, JVMPlatform)
     moduleName := "borer-compat-cats",
     libraryDependencies ++= Seq(`cats-core`.value, munit.value)
   )
-  .jsSettings(scalajsSettings*)
+  .jsSettings(scalajsSettings *)
 
 lazy val `compat-circe-jvm` = `compat-circe`.jvm
   .dependsOn(`core-jvm` % "compile->compile;test->test")
@@ -261,7 +261,7 @@ lazy val `compat-circe` = crossProject(JSPlatform, NativePlatform, JVMPlatform)
       munit.value
     )
   )
-  .jsSettings(scalajsSettings*)
+  .jsSettings(scalajsSettings *)
 
 lazy val `compat-scodec-jvm` = `compat-scodec`.jvm
   .dependsOn(`core-jvm` % "compile->compile;test->test")
@@ -285,7 +285,7 @@ lazy val `compat-scodec` = crossProject(JSPlatform, NativePlatform, JVMPlatform)
       munit.value
     )
   )
-  .jsSettings(scalajsSettings*)
+  .jsSettings(scalajsSettings *)
 
 lazy val `derivation-jvm` = derivation.jvm
   .dependsOn(`core-jvm` % "compile->compile;test->test")
@@ -303,7 +303,7 @@ lazy val derivation = crossProject(JSPlatform, NativePlatform, JVMPlatform)
     moduleName := "borer-derivation",
     libraryDependencies ++= Seq( /* macrolizer.value, */ munit.value), // TODO port macrolizer to scala native
   )
-  .jsSettings(scalajsSettings*)
+  .jsSettings(scalajsSettings *)
 
 lazy val benchmarks = project
   .enablePlugins(AutomateHeaderPlugin, JmhPlugin, BenchmarkResultsPlugin)
@@ -353,7 +353,7 @@ lazy val site = project
     ),
     com.github.sbt.git.SbtGit.GitKeys.gitRemoteRepo := scmInfo.value.get.connection.drop("scm:git:".length),
     ghpagesNoJekyll                                 := true,
-    Compile / paradoxMaterialTheme := {
+    Compile / paradoxMaterialTheme                  := {
       ParadoxMaterialTheme()
         .withFavicon("assets/images/favicon.ico")
         .withColor("indigo", "orange")
@@ -401,6 +401,7 @@ def welcomeMessage = Def.setting {
       |${item("project `coreJS`")} - Descend into the JS core module
       |${item("project `coreNative`")} - Descend into the native core module
       |${item("test")} - Run all tests
-      |${item("project benchmarks;benchmarkResults [<glob>];project /")} - Show results of latest (or selected) benchmark runs
+      |${item(
+       "project benchmarks;benchmarkResults [<glob>];project /")} - Show results of latest (or selected) benchmark runs
       """.stripMargin
 }
