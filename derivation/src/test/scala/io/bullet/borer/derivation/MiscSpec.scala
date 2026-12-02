@@ -127,6 +127,56 @@ class MiscSpec extends AbstractBorerSpec {
     roundTrip("""{"x":"yes","y":[]}""", Foo("yes", Nil))
   }
 
+  def decodingError[T: Decoder](encoded: String): String =
+    intercept[Borer.Error.InvalidInputData[?]](decode[T](encoded)).getMessage
+
+  test("Literal type members (map-based)") {
+    case class Msg(version: 1, kind: "ping" | "pong", flag: true, id: Long)
+    given Codec[Msg] = MapBasedCodecs.deriveCodec
+    roundTrip("""{"version":1,"kind":"ping","flag":true,"id":42}""", Msg(1, "ping", true, 42))
+    roundTrip("""{"version":1,"kind":"pong","flag":true,"id":42}""", Msg(1, "pong", true, 42))
+
+    decodingError[Msg]("""{"version":2,"kind":"ping","flag":true,"id":42}""") ==>
+    "Expected literal 1 but got 2 (input position 11)"
+    decodingError[Msg]("""{"version":1,"kind":"pang","flag":true,"id":42}""") ==>
+    "Could not decode any member type of union: " +
+    "[1] Expected literal \"ping\" but got \"pang\", " +
+    "[2] Expected literal \"pong\" but got \"pang\" (input position 20)"
+  }
+
+  test("Literal type members (array-based)") {
+    case class Msg(version: 1, kind: "ping" | "pong", id: Long)
+    given Codec[Msg] = ArrayBasedCodecs.deriveCodec
+    roundTrip("""[1,"ping",42]""", Msg(1, "ping", 42))
+    roundTrip("""[1,"pong",42]""", Msg(1, "pong", 42))
+    decodingError[Msg]("""[2,"ping",42]""") ==> "Expected literal 1 but got 2 (input position 1)"
+  }
+
+  test("Literal type members with default value") {
+    case class Msg(id: Long, version: 1 = 1)
+
+    locally {
+      // the member value always equals its default value, so map-based encoding never writes it
+      given Codec[Msg] = MapBasedCodecs.deriveCodec
+      roundTrip("""{"id":42}""", Msg(42))
+      verifyDecoding("""{"id":42,"version":1}""", Msg(42))
+      decodingError[Msg]("""{"id":42,"version":2}""") ==> "Expected literal 1 but got 2 (input position 19)"
+    }
+
+    locally {
+      inline given DerivationConfig = DerivationConfig(encodeCaseClassMemberDefaultValues = true)
+      given Codec[Msg]              = MapBasedCodecs.deriveCodec
+      roundTrip("""{"id":42,"version":1}""", Msg(42))
+      verifyDecoding("""{"id":42}""", Msg(42))
+    }
+
+    locally {
+      // array-based codecs always write all members
+      given Codec[Msg] = ArrayBasedCodecs.deriveCodec
+      roundTrip("""[42,1]""", Msg(42))
+    }
+  }
+
   test("Dom Renderer") {
     import MapBasedCodecs.*
     case class Bar(stringSeq: Seq[String], double: Double) derives Encoder

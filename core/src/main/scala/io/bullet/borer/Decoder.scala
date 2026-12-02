@@ -447,6 +447,35 @@ object Decoder extends LowPrioDecoders:
             case Left(errorsB) => Left(errorsA ::: errorsB)
 
   /**
+   * [[Decoder]] for Scala 3 literal types like `1`, `true` or `"foo"`, with `T` being the literal's base type
+   * (e.g. `Int` for `1`).
+   *
+   * Reads a value with the given [[Decoder]] for `T` and checks that it equals the given literal value.
+   * Otherwise an [[Borer.Error.InvalidInputData]] is thrown. Since union decoding tries the member types
+   * from left to right, this makes literal types usable as discriminators in union types, e.g. `"ping" | "pong"`.
+   *
+   * The comparison uses `equals` (rather than `==`), so for `Float` and `Double` literals `NaN` matches `NaN`
+   * and `0.0` does not match `-0.0`, which corresponds to how the compiler distinguishes literal types.
+   *
+   * NOTE: This is not a `given` itself, because it requires the literal value.
+   * The respective `given` is provided (via a macro) by [[LowPrioDecoders.forLiteralType]].
+   */
+  def forLiteral[T: Decoder](value: T): Decoder[T] = new LiteralDecoder[T](value)
+
+  final private class LiteralDecoder[T](expected: T)(using baseDecoder: Decoder[T]) extends Decoder[T]:
+
+    def read(r: Reader): T =
+      val value = baseDecoder.read(r)
+      if (expected.equals(value)) expected
+      else r.unexpectedDataItem(expected = s"literal ${show(expected)}", actual = show(value))
+
+    private def show(x: Any): String =
+      x match
+        case s: String => s"\"$s\""
+        case c: Char   => s"'$c'"
+        case _         => x.toString
+
+  /**
    * The default [[Decoder]] for [[Either]] is not automatically in scope,
    * because there is no clear "standard" way of encoding instances of [[Either]].
    */
@@ -514,6 +543,18 @@ sealed abstract class LowPrioDecoders:
    * Only applies to union types, for all other types the macro expansion fails, which disqualifies this `given`.
    */
   transparent inline given forUnionType[T]: Decoder[T] = ${ internal.UnionMacros.decoder[T] }
+
+  /**
+   * The `given` [[Decoder]] for Scala 3 literal types of `Boolean`, `Char`, `Int`, `Long`, `Float`, `Double` and
+   * `String`, e.g. `1`, `true` or `"foo"` (as well as the singleton types of `final val`s with such a literal type).
+   *
+   * Decodes a value with the given [[Decoder]] for the literal's base type (e.g. `Int` for `1`) and fails with an
+   * [[Borer.Error.InvalidInputData]] if the value doesn't equal the literal, see [[Decoder.forLiteral]].
+   *
+   * Only applies to literal types, for all other singleton types the macro expansion fails,
+   * which disqualifies this `given`.
+   */
+  transparent inline given forLiteralType[T <: Singleton]: Decoder[T] = ${ internal.LiteralMacros.decoder[T] }
 
   given forMap[A: Decoder, B: Decoder]: Decoder[Map[A, B]] =
     constructForMap[A, B, Map[A, B]](Map.empty)

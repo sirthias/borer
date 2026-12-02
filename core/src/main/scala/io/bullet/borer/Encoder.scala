@@ -483,6 +483,18 @@ sealed abstract class LowPrioEncoders:
    */
   transparent inline given forUnionType[T]: Encoder[T] = ${ internal.UnionMacros.encoder[T] }
 
+  /**
+   * The `given` [[Encoder]] for Scala 3 literal types of `Boolean`, `Char`, `Int`, `Long`, `Float`, `Double` and
+   * `String`, e.g. `1`, `true` or `"foo"` (as well as the singleton types of `final val`s with such a literal type).
+   *
+   * Simply is the given [[Encoder]] for the literal's base type (e.g. `Int` for `1`), so literal values are encoded
+   * exactly like any other value of their base type and no extra instance is created.
+   *
+   * Only applies to literal types, for all other singleton types the macro expansion fails,
+   * which disqualifies this `given`.
+   */
+  transparent inline given forLiteralType[T <: Singleton]: Encoder[T] = ${ internal.LiteralMacros.encoder[T] }
+
 /**
  * An [[AdtEncoder]] is an [[Encoder]] which encodes its values with an envelope holding the value's type id.
  *
