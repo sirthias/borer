@@ -28,14 +28,15 @@ object Derive {
 
       new Deriver[F, T, quotes.type](config):
 
-        private val msg =
-          s"The `$macroName` macro can only be used on sealed traits or sealed abstract " +
-            s"classes, not on case objects. Use `$altMacroName` instead!"
+        private def failNotAnAdt(kind: String) =
+          fail(
+            s"The `$macroName` macro can only be used on sealed traits or sealed abstract " +
+              s"classes, not on $kind. Use `$altMacroName` instead!")
 
-        def deriveForCaseObject(moduleTermSymbol: Symbol): Expr[F[T]] = fail(msg)
+        def deriveForCaseObject(moduleTermSymbol: Symbol): Expr[F[T]] = failNotAnAdt("case objects")
 
         def deriveForCaseClass(tpe: TypeRepr, classSym: Symbol, companion: Symbol, fields: IArray[Field]): Expr[F[T]] =
-          fail(msg)
+          failNotAnAdt("case classes")
 
         def deriveForSealedTrait(rootNode: AdtTypeNode): Expr[F[T]] =
           val (regularSubtypes, cycleBreakers) = subtypesNeedingTypeclassDerivation(rootNode)

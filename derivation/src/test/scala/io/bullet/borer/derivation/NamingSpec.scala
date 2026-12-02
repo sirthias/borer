@@ -206,9 +206,7 @@ class NamingSpec extends AbstractBorerSpec:
     @unused case class Foo(fooBar: Int, foo_bar: Int)
     inline given DerivationConfig = DerivationConfig().withNaming(Naming.snake_case)
     val errors                    = compileErrors("MapBasedCodecs.deriveDecoder[Foo]")
-    assert(
-      errors.contains("share the same type id `foo_bar` (after applying the configured `snake_case` naming)"),
-      errors)
+    assert(errors.contains("share the same key `foo_bar` (after applying the configured `snake_case` naming)"), errors)
   }
 
   test("non-inline given") {

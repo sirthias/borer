@@ -190,6 +190,45 @@ class MiscSpec extends AbstractBorerSpec {
       "Do you maybe have a `sealed trait` somewhere, which has no subclasses?"
     )
   }
+
+  test("`deriveAll...` macros on non-ADT types") {
+    @unused final case class Foo(x: Int)
+    @unused case object Bar
+
+    def notAnAdt(macroName: String, kind: String, altMacroName: String) =
+      s"error: The `$macroName` macro can only be used on sealed traits or sealed abstract classes, " +
+        s"not on $kind. Use `$altMacroName` instead!"
+
+    def firstLine(errors: String) = errors.linesIterator.next()
+
+    firstLine(compileErrors("MapBasedCodecs.deriveAllEncoders[Foo]")) ==>
+    notAnAdt("deriveAllEncoders", "case classes", "deriveEncoder")
+    firstLine(compileErrors("MapBasedCodecs.deriveAllDecoders[Foo]")) ==>
+    notAnAdt("deriveAllDecoders", "case classes", "deriveDecoder")
+    firstLine(compileErrors("MapBasedCodecs.deriveAllCodecs[Foo]")) ==>
+    notAnAdt("deriveAllCodecs", "case classes", "deriveCodec")
+
+    firstLine(compileErrors("MapBasedCodecs.deriveAllEncoders[Bar.type]")) ==>
+    notAnAdt("deriveAllEncoders", "case objects", "deriveEncoder")
+    firstLine(compileErrors("MapBasedCodecs.deriveAllDecoders[Bar.type]")) ==>
+    notAnAdt("deriveAllDecoders", "case objects", "deriveDecoder")
+    firstLine(compileErrors("MapBasedCodecs.deriveAllCodecs[Bar.type]")) ==>
+    notAnAdt("deriveAllCodecs", "case objects", "deriveCodec")
+
+    firstLine(compileErrors("ArrayBasedCodecs.deriveAllEncoders[Foo]")) ==>
+    notAnAdt("deriveAllEncoders", "case classes", "deriveEncoder")
+    firstLine(compileErrors("ArrayBasedCodecs.deriveAllDecoders[Bar.type]")) ==>
+    notAnAdt("deriveAllDecoders", "case objects", "deriveDecoder")
+    firstLine(compileErrors("ArrayBasedCodecs.deriveAllCodecs[Foo]")) ==>
+    notAnAdt("deriveAllCodecs", "case classes", "deriveCodec")
+
+    firstLine(compileErrors("CompactMapBasedCodecs.deriveAllEncoders[Bar.type]")) ==>
+    notAnAdt("deriveAllEncoders", "case objects", "deriveEncoder")
+    firstLine(compileErrors("CompactMapBasedCodecs.deriveAllDecoders[Foo]")) ==>
+    notAnAdt("deriveAllDecoders", "case classes", "deriveDecoder")
+    firstLine(compileErrors("CompactMapBasedCodecs.deriveAllCodecs[Bar.type]")) ==>
+    notAnAdt("deriveAllCodecs", "case objects", "deriveCodec")
+  }
 }
 
 sealed trait BadAdt

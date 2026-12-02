@@ -105,8 +105,7 @@ object ArrayBasedCodecs extends DerivationApi {
    * Macro that creates an [[Encoder]] and [[Decoder]] pair for [[T]] and all direct and indirect sub-types of [[T]].
    * Convenience shortcut for `Codec(deriveAllEncoders[T], deriveAllDecoders[T])`.
    */
-  inline def deriveAllCodecs[T](using inline config: DerivationConfig): Codec[T] =
-    Codec(deriveAllEncoders[T](using config), deriveAllDecoders[T](using config))
+  inline def deriveAllCodecs[T](using inline config: DerivationConfig): Codec[T] = ${ Macros.allCodecs[T]('config) }
 
   /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -310,14 +309,27 @@ object ArrayBasedCodecs extends DerivationApi {
       }
 
     def allEncoders[T: Type](configExpr: Expr[DerivationConfig])(using Quotes): Expr[Encoder[T]] =
-      Derive.deriveAll[Encoder, T]("allEncoders", "deriveEncoder", configExpr) {
+      allEncoders[T]("deriveAllEncoders", "deriveEncoder", configExpr)
+
+    def allDecoders[T: Type](configExpr: Expr[DerivationConfig])(using Quotes): Expr[Decoder[T]] =
+      allDecoders[T]("deriveAllDecoders", "deriveDecoder", configExpr)
+
+    def allCodecs[T: Type](configExpr: Expr[DerivationConfig])(using Quotes): Expr[Codec[T]] =
+      val encoder = allEncoders[T]("deriveAllCodecs", "deriveCodec", configExpr)
+      val decoder = allDecoders[T]("deriveAllCodecs", "deriveCodec", configExpr)
+      '{ Codec($encoder, $decoder) }
+
+    private def allEncoders[T: Type](macroName: String, altMacroName: String, configExpr: Expr[DerivationConfig])(
+        using Quotes): Expr[Encoder[T]] =
+      Derive.deriveAll[Encoder, T](macroName, altMacroName, configExpr) {
         new Derive.MacroCall[Encoder] {
           def apply[A: Type](using Quotes) = '{ deriveEncoder[A](using $configExpr) }
         }
       }
 
-    def allDecoders[T: Type](configExpr: Expr[DerivationConfig])(using Quotes): Expr[Decoder[T]] =
-      Derive.deriveAll[Decoder, T]("allDecoders", "deriveDecoder", configExpr) {
+    private def allDecoders[T: Type](macroName: String, altMacroName: String, configExpr: Expr[DerivationConfig])(
+        using Quotes): Expr[Decoder[T]] =
+      Derive.deriveAll[Decoder, T](macroName, altMacroName, configExpr) {
         new Derive.MacroCall[Decoder] {
           def apply[A: Type](using Quotes) = '{ deriveDecoder[A](using $configExpr) }
         }
