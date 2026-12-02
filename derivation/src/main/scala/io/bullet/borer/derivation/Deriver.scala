@@ -205,9 +205,13 @@ abstract private[derivation] class Deriver[F[_]: Type, T: Type, Q <: Quotes](con
   ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
   final def derive: Expr[F[T]] =
-    val widened = theT.dealias.widen
-    val flags   = widened.typeSymbol.flags
+    val dealiased = theT.dealias
+    val widened   = dealiased.widen
+    val flags     = widened.typeSymbol.flags
     widened match {
+      // the singleton type of a parameterless enum case (e.g. `E.X.type`) widens to the enum type itself,
+      // so we have to catch it before looking at the widened type and treat it like a case object
+      case _ if isEnumSingletonCaseType(dealiased) => deriveForCaseObject(dealiased.termSymbol)
       case x if flags.is(Flags.Module) && flags.is(Flags.Case) =>
         deriveForCaseObject(if (x.isSingleton) x.termSymbol else x.typeSymbol.companionModule)
       case x if flags.is(Flags.Case) =>
@@ -219,6 +223,12 @@ abstract private[derivation] class Deriver[F[_]: Type, T: Type, Q <: Quotes](con
         fail(
           s"Cannot derive ${Type.show[F[T]]}. Macro-based derivation only works for case objects, " +
             s"case classes, sealed traits and sealed abstract classes.")
+    }
+
+  private def isEnumSingletonCaseType(tpe: TypeRepr): Boolean =
+    tpe.isSingleton && {
+      val termFlags = tpe.termSymbol.flags
+      termFlags.is(Flags.Enum) && termFlags.is(Flags.Case)
     }
 
   private def forCaseClass(tpe: TypeRepr, classSym: Symbol): Expr[F[T]] = {

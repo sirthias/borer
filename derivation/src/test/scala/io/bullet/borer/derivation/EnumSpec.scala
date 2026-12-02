@@ -67,6 +67,13 @@ object SuperBody5:
 
 ///////////////////////////
 
+enum Body6 derives Codec:
+  case Earth, Moon
+
+final case class Landing(at: Body6.Moon.type, crew: Int)
+
+///////////////////////////
+
 class EnumSpec extends AbstractBorerSpec {
 
   def encode[T: Encoder](value: T): String   = Json.encode(value).toUtf8String
@@ -112,5 +119,46 @@ class EnumSpec extends AbstractBorerSpec {
     roundTrip(""""Moon"""", SuperBody5.Body5.Moon: SuperBody5)
     roundTrip("""{"Asteroid":{"mass":18.3}}""", SuperBody5.Body5.Asteroid(18.3): SuperBody5)
     roundTrip(""""Sun"""", SuperBody5.Body5.Sun: SuperBody5)
+  }
+
+  test("Enum singleton case type with map-based codec") {
+    given Codec[Body6.Moon.type] = MapBasedCodecs.deriveCodec[Body6.Moon.type]
+    roundTrip[Body6.Moon.type]("{}", Body6.Moon)
+    roundTrip(""""Moon"""", Body6.Moon: Body6)
+  }
+
+  test("Enum singleton case type with map-based encoder and decoder") {
+    given Encoder[Body6.Moon.type] = MapBasedCodecs.deriveEncoder[Body6.Moon.type]
+    given Decoder[Body6.Moon.type] = MapBasedCodecs.deriveDecoder[Body6.Moon.type]
+    roundTrip[Body6.Moon.type]("{}", Body6.Moon)
+  }
+
+  test("Enum singleton case type with compact map-based codec") {
+    given Codec[Body6.Moon.type] = CompactMapBasedCodecs.deriveCodec[Body6.Moon.type]
+    roundTrip[Body6.Moon.type]("{}", Body6.Moon)
+  }
+
+  test("Enum singleton case type with array-based codec") {
+    given Codec[Body6.Moon.type] = ArrayBasedCodecs.deriveCodec[Body6.Moon.type]
+    roundTrip[Body6.Moon.type]("[]", Body6.Moon)
+    roundTrip(""""Moon"""", Body6.Moon: Body6)
+  }
+
+  test("Enum singleton case type with array-based encoder and decoder") {
+    given Encoder[Body6.Moon.type] = ArrayBasedCodecs.deriveEncoder[Body6.Moon.type]
+    given Decoder[Body6.Moon.type] = ArrayBasedCodecs.deriveDecoder[Body6.Moon.type]
+    roundTrip[Body6.Moon.type]("[]", Body6.Moon)
+  }
+
+  test("Case class with enum singleton case member (map-based)") {
+    given Codec[Body6.Moon.type] = MapBasedCodecs.deriveCodec[Body6.Moon.type]
+    given Codec[Landing]         = MapBasedCodecs.deriveCodec[Landing]
+    roundTrip("""{"at":{},"crew":3}""", Landing(Body6.Moon, 3))
+  }
+
+  test("Case class with enum singleton case member (array-based)") {
+    given Codec[Body6.Moon.type] = ArrayBasedCodecs.deriveCodec[Body6.Moon.type]
+    given Codec[Landing]         = ArrayBasedCodecs.deriveCodec[Landing]
+    roundTrip("""[[],3]""", Landing(Body6.Moon, 3))
   }
 }
