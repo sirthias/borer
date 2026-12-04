@@ -41,8 +41,12 @@ final private[borer] class CborRenderer(var out: Output) extends Renderer:
     out = writeHead9(if (negative) 0x3B else 0x1B, value)
 
   def onFloat16(value: Float, pos: Pos): Unit =
-    out = out.writeAsByte(0xF9).writeShort(Float16.floatToShort(value).toShort)
+    val bits = Float16.floatToShort(value)
+    out = out.writeBytes(0xF9.toByte, (bits >> 8).toByte, bits.toByte)
 
+  // Floats and Doubles are deliberately written with a single-byte write followed by `writeInt` or `writeLong`
+  // (i.e. one or two 4-byte writes): in local runs encoding arrays of uncompressed values, assembling them in `scratch`
+  // and writing them with a single bulk `writeBytes` call was slower (about 5% for Floats, 10-15% for Doubles)
   def onFloat(value: Float, pos: Pos): Unit =
     out = out.writeAsByte(0xFA).writeInt(java.lang.Float.floatToIntBits(value))
 
