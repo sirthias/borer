@@ -73,7 +73,8 @@ case object Cbor extends Target:
     new InputReader(new CborParser(p(value), config)(using p.byteAccess), null, receiverWrapper, config, this)
 
   /**
-   * @param bufferSize                  the buffer size used for configuring the respective [[Output]]
+   * @param bufferSize                  the buffer size used for configuring the respective [[Output]], e.g. the size
+   *                                    of the first chunk of an [[Output.ToByteArray]] (subsequent chunks grow)
    * @param compressFloatingPointValues set to false in order to always write floats as 32-bit values and doubles
    *                                    as 64-bit values, even if they could safely be represented with fewer bits
    * @param maxArrayLength the maximum array length to accept
@@ -83,7 +84,7 @@ case object Cbor extends Target:
    *                   [[Writer]] and [[Reader]] instances. Usually set via `withContext` rather than directly.
    */
   final case class EncodingConfig(
-      bufferSize: Int = 1024,
+      bufferSize: Int = 4096,
       allowBufferCaching: Boolean = true,
       compressFloatingPointValues: Boolean = true,
       maxArrayLength: Long = Int.MaxValue,
@@ -243,13 +244,14 @@ case object Json extends Target:
     new InputReader(parser, directParser, receiverWrapper, config, Json)
 
   /**
-   * @param bufferSize the buffer size used for configuring the respective [[Output]]
+   * @param bufferSize the buffer size used for configuring the respective [[Output]], e.g. the size of the first chunk
+   *                   of an [[Output.ToByteArray]] (subsequent chunks grow)
    * @param indent the number of spaces to indent nested structures with, 0 for compact rendering
    * @param rawContext custom context object, accessible via `config.rawContext` / `config.contextAs[A]` on
    *                   [[Writer]] and [[Reader]] instances. Usually set via `withContext` rather than directly.
    */
   final case class EncodingConfig(
-      bufferSize: Int = 1024,
+      bufferSize: Int = 4096,
       allowBufferCaching: Boolean = true,
       indent: Int = 0,
       rawContext: AnyRef = null
