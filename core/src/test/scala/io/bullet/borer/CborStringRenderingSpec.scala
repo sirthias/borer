@@ -126,3 +126,94 @@ class CborStringRenderingSpec extends AbstractCborRenderingSpec:
     hex(encodeChars("\ud800\ud800".toCharArray)) ==> "64" + bogus('\ud800', '\ud800')
     hex(encodeChars("x\ud800\u00fcy".toCharArray)) ==> "66" + "78" + bogus('\ud800', '\u00fc') + "79"
   }
+
+  /*
+   * Strings of up to `CborRenderer.MaxFastPathStringChars` (currently 32) and char arrays of up to
+   * `CborRenderer.MaxFastPathChars` chars (currently 254) are UTF-8 encoded directly
+   * into the renderer's scratch buffer (if their bytes are guaranteed to fit), longer ones via `String.getBytes` or
+   * `Utf8.encode`. The following tests verify that both paths produce identical results for all lengths around (and
+   * well below) that limit, with random mixes of all kinds of chars, incl. unpaired surrogates.
+   */
+
+  val maxRandomLength = 300
+
+  // the building blocks of the random strings: chars of all UTF-8 encoding lengths, surrogate pairs and unpaired
+  // surrogates (single as well as in pairs of the wrong order)
+  val randomParts: Vector[String] =
+    Vector(
+      "a",
+      "z",
+      "\u0000",
+      "\u007f",
+      "\u0080",
+      "\u00fc",
+      "\u07ff",
+      "\u0800",
+      "\u6c34",
+      "\ud7ff",
+      "\ue000",
+      "\uffff",
+      "\ud800\udc00",
+      "\ud83d\ude00",
+      "\udbff\udfff",
+      "\ud800",
+      "\udbff",
+      "\udc00",
+      "\udfff",
+      "\udc00\ud800")
+
+  // `Utf8.encode` rejects (unpaired) low surrogates, so char arrays without them are needed for testing successful
+  // encodings of longer char arrays
+  val randomPartsWithoutLowSurrogates: Vector[String] = randomParts.filterNot(s => Character.isLowSurrogate(s.head))
+
+  def randomStrings(len: Int, parts: Vector[String], random: scala.util.Random): Seq[String] =
+    def build(part: () => String): String =
+      val sb = new java.lang.StringBuilder
+      while (sb.length < len) sb.append(part())
+      sb.substring(0, len) // may cut a surrogate pair in half, which is fine, since it yields another unpaired one
+    def anyPart()    = parts(random.nextInt(parts.size))
+    def mostlyAscii  = () => if (random.nextInt(20) == 0) anyPart() else ('a' + random.nextInt(26)).toChar.toString
+    def mostly3Bytes = () => if (random.nextInt(4) == 0) anyPart() else "\u6c34"
+    Seq(build(() => anyPart()), build(() => anyPart()), build(mostlyAscii), build(mostlyAscii), build(mostly3Bytes))
+
+  // strings consisting of an ASCII prefix followed by 3-byte chars, whose (worst-case) UTF-8 sizes straddle the
+  // capacity of the scratch buffer
+  def boundaryStrings(len: Int): Seq[String] =
+    (-3 to 3).map(_ + (254 - len) / 2).filter(k => 0 <= k && k <= len).map(k => ("a" * (len - k)) + ("\u6c34" * k))
+
+  val randomTestStrings: Seq[String] =
+    val random = new scala.util.Random(271828)
+    (0 to maxRandomLength).flatMap(len => randomStrings(len, randomParts, random) ++ boundaryStrings(len))
+
+  test("Random Strings around the fast path limit") {
+    for (s <- randomTestStrings) encode(s) ==> textString(s) // compares against `String.getBytes(UTF_8)`
+    for (Seq(a, b) <- randomTestStrings.sliding(2))
+      encode(Vector(a, b)) ==> head(4, 2) ++ textString(a) ++ textString(b)
+  }
+
+  test("Random char arrays around the fast path limit") {
+    def failure(chars: Array[Char]): String =
+      intercept[Borer.Error.General[?]](Cbor.encode(Writer.Script(_.writeChars(chars))).toByteArray).getCause.getMessage
+
+    val random      = new scala.util.Random(314159)
+    val testStrings = randomTestStrings ++
+      (0 to maxRandomLength).flatMap(randomStrings(_, randomPartsWithoutLowSurrogates, random))
+    var successCount = 0
+    for (s <- testStrings)
+      val chars = s.toCharArray
+      // char buffers that are longer than the actual string, starting with a low surrogate, which must not be paired
+      // with a high surrogate at the very end of the string
+      val longerChars = (s + "\udc00garbage").toCharArray
+      scala.util.Try(Utf8.encode(chars)) match
+        case scala.util.Success(utf8) =>
+          val expected = head(3, utf8.length) ++ utf8
+          successCount += 1
+          encodeChars(chars) ==> expected
+          render(_.onChars(longerChars, chars.length, Pos.Root)) ==> expected
+        case scala.util.Failure(e) =>
+          failure(chars) ==> e.getMessage
+          intercept[RuntimeException](
+            render(_.onChars(longerChars, chars.length, Pos.Root))).getMessage ==> e.getMessage
+    // make sure that both, successful and failing encodings, are sufficiently covered
+    assert(successCount > testStrings.size / 4 && successCount < testStrings.size * 3 / 4)
+  }

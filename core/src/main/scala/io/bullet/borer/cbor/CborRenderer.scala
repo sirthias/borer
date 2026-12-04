@@ -19,7 +19,7 @@ import java.nio.charset.StandardCharsets.UTF_8
 final private[borer] class CborRenderer(var out: Output) extends Renderer:
   import Receiver.{BreakKind, Pos}
 
-  // reusable buffer for assembling 9-byte data item heads before writing them to `out` in bulk
+  // reusable buffer for assembling 9-byte data item heads and (short) text strings before writing them to `out` in bulk
   private val scratch = new Array[Byte](CborRenderer.ScratchBufferSize)
 
   def onNull(pos: Pos): Unit =
@@ -63,10 +63,89 @@ final private[borer] class CborRenderer(var out: Output) extends Renderer:
     out = out.writeAsByte(0x5F)
 
   def onString(value: String, pos: Pos): Unit =
-    onText(value.getBytes(UTF_8), pos)
+    val len       = value.length
+    val byteCount = if (len <= CborRenderer.MaxFastPathStringChars) putUtf8(len, ix => value.charAt(ix), false) else -1
+    if (byteCount >= 0) out = writeTextFromScratch(byteCount)
+    else onText(value.getBytes(UTF_8), pos)
 
   def onChars(buffer: Array[Char], length: Int, pos: Pos): Unit =
-    onText(Utf8.encode(if (length == buffer.length) buffer else java.util.Arrays.copyOfRange(buffer, 0, length)), pos)
+    val byteCount = if (length <= CborRenderer.MaxFastPathChars) putUtf8(length, ix => buffer(ix), true) else -1
+    if (byteCount >= 0) out = writeTextFromScratch(byteCount)
+    else
+      onText(Utf8.encode(if (length == buffer.length) buffer else java.util.Arrays.copyOfRange(buffer, 0, length)), pos)
+
+  /**
+   * Encodes the `len` chars provided by `charAt` (with `len <= CborRenderer.MaxFastPathChars`) as UTF-8 into
+   * `scratch`, starting at index `CborRenderer.TextStart`, i.e. right after the space reserved for the text string
+   * head, and returns the number of bytes written or -1 if the bytes are not guaranteed to fit into `scratch`
+   * (each char requires at most 3 bytes, a surrogate pair 4), in which case the caller must use the regular path.
+   *
+   * Unpaired surrogates are treated exactly like by the respective regular path:
+   * - for Strings (`String.getBytes(UTF_8)`) every unpaired surrogate becomes a '?' and a high surrogate followed by
+   *   something other than a low surrogate doesn't affect the encoding of the following char
+   * - for char arrays (`Utf8.encode`) a low surrogate without a preceding high surrogate as well as a high surrogate
+   *   at the very end throw, a high surrogate followed by any other char is combined with it into a 4-byte sequence
+   */
+  private inline def putUtf8(len: Int, inline charAt: Int => Char, inline fromCharArray: Boolean): Int =
+    val buf = scratch
+    var n   = CborRenderer.TextStart
+    var ix  = 0
+    var c   = 0
+    // ASCII fast path, which never runs out of space since `len <= CborRenderer.MaxFastPathChars`
+    while (ix < len && { c = charAt(ix).toInt; c < 0x80 })
+      buf(n) = c.toByte
+      n += 1
+      ix += 1
+    if (n + 3 * (len - ix) > buf.length) -1
+    else
+      while (ix < len)
+        c = charAt(ix).toInt
+        if (c < 0x80)
+          buf(n) = c.toByte
+          n += 1
+        else if (c < 0x800) // 2-byte UTF-8 codepoint
+          buf(n) = (0xC0 | (c >> 6)).toByte
+          buf(n + 1) = (0x80 | (c & 0x3F)).toByte
+          n += 2
+        else if (c < 0xD800 || c >= 0xE000) // 3-byte UTF-8 codepoint
+          buf(n) = (0xE0 | (c >> 12)).toByte
+          buf(n + 1) = (0x80 | ((c >> 6) & 0x3F)).toByte
+          buf(n + 2) = (0x80 | (c & 0x3F)).toByte
+          n += 3
+        else if (c < 0xDC00 && ix + 1 < len && (fromCharArray || Character.isLowSurrogate(charAt(ix + 1))))
+          // UTF-16 high surrogate (i.e. first of pair) followed by a low surrogate (or, for char arrays, any char)
+          val codePoint = Character.toCodePoint(c.toChar, charAt(ix + 1))
+          buf(n) = (0xF0 | (codePoint >> 18)).toByte
+          buf(n + 1) = (0x80 | ((codePoint >> 12) & 0x3F)).toByte
+          buf(n + 2) = (0x80 | ((codePoint >> 6) & 0x3F)).toByte
+          buf(n + 3) = (0x80 | (codePoint & 0x3F)).toByte
+          n += 4
+          ix += 1
+        else
+          // unpaired surrogate
+          inline if (fromCharArray)
+            if (c >= 0xDC00) sys.error(s"Invalid surrogate pair at index $ix")
+            else sys.error("Truncated UTF-16 surrogate pair at end of char array")
+          else
+            buf(n) = '?'.toByte
+            n += 1
+        ix += 1
+      n - CborRenderer.TextStart
+
+  // writes the head of a text string with the given number of UTF-8 bytes (which are already in `scratch`, starting at
+  // index `CborRenderer.TextStart`) backwards directly in front of the bytes, so head and bytes can be written to
+  // `out` with a single bulk write
+  private def writeTextFromScratch(byteCount: Int): Output =
+    val buf   = scratch
+    val start =
+      if (byteCount <= 23)
+        buf(1) = (0x60 + byteCount).toByte
+        1
+      else // `byteCount` is < 256, since `scratch` is not larger than that
+        buf(0) = 0x78.toByte
+        buf(1) = byteCount.toByte
+        0
+    out.writeBytes(buf, start, CborRenderer.TextStart + byteCount - start)
 
   def onText[Bytes](value: Bytes, pos: Pos)(using byteAccess: ByteAccess[Bytes]): Unit =
     out = writeInteger(byteAccess.sizeOf(value), 0x60).writeBytes(value)
@@ -129,5 +208,21 @@ final private[borer] class CborRenderer(var out: Output) extends Renderer:
 object CborRenderer extends ((Output, Borer.EncodingConfig) => CborRenderer):
   def apply(out: Output, config: Borer.EncodingConfig) = new CborRenderer(out)
 
-  // the size of the scratch buffer, which must be able to hold a 9-byte head
-  private inline val ScratchBufferSize = 16
+  // the size of the scratch buffer, which must be able to hold a 9-byte head and must not exceed 257,
+  // so that the UTF-8 bytes of the strings assembled in it never require a text string head longer than 2 bytes
+  private inline val ScratchBufferSize = 256
+
+  // the index in `scratch` at which the UTF-8 bytes of strings are assembled, the space before is reserved for the head
+  private inline val TextStart = 2
+
+  // the maximum length (in chars) of char arrays that are UTF-8 encoded directly into `scratch`,
+  // longer ones are encoded into a new byte array with `Utf8.encode`
+  private inline val MaxFastPathChars = ScratchBufferSize - TextStart
+
+  // the maximum length (in chars) of Strings that are UTF-8 encoded directly into `scratch`, longer ones are encoded
+  // into a new byte array with `String.getBytes(UTF_8)`, which (on the JVM) is vectorized for pure ASCII strings
+  // and thereby faster than our char-by-char loop for all but short ones: in local runs encoding 500 random ASCII
+  // strings the fast path was 75% faster for 4 chars and 30% faster for 16 chars, but 6% slower for 40 chars and
+  // about 2x slower for 128 and 253 chars (non-ASCII Latin-1 strings were faster up to 84 chars, equal beyond).
+  // 32 is a cutoff between the measured points, which still needs to be confirmed by a proper A/B benchmark run.
+  private inline val MaxFastPathStringChars = 32
