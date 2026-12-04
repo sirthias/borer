@@ -1,0 +1,6938 @@
+[
+  {
+    "jmhVersion": "1.37",
+    "benchmark": "io.bullet.borer.benchmarks.BorerDecodingBenchmark.decodeEmptyArray",
+    "mode": "thrpt",
+    "threads": 1,
+    "forks": 3,
+    "jvm": "/root/.sdkman/candidates/java/26.0.2.1+1-tem/bin/java",
+    "jvmArgs": [
+      "-server",
+      "-Xms2g",
+      "-Xmx2g",
+      "-XX:NewSize=1g",
+      "-XX:MaxNewSize=1g",
+      "-XX:MaxInlineLevel=18",
+      "-XX:InitialCodeCacheSize=512m",
+      "-XX:ReservedCodeCacheSize=512m",
+      "-XX:+UseParallelGC",
+      "-XX:+AlwaysPreTouch",
+      "--add-opens=java.base/java.lang=ALL-UNNAMED"
+    ],
+    "jdkVersion": "26.0.2.1",
+    "vmName": "OpenJDK 64-Bit Server VM",
+    "vmVersion": "26.0.2.1+1",
+    "warmupIterations": 15,
+    "warmupTime": "2 s",
+    "warmupBatchSize": 1,
+    "measurementIterations": 8,
+    "measurementTime": "2 s",
+    "measurementBatchSize": 1,
+    "primaryMetric": {
+      "score": 34304076.96868219,
+      "scoreError": 934603.3060459847,
+      "scoreConfidence": [
+        33369473.66263621,
+        35238680.27472818
+      ],
+      "scorePercentiles": {
+        "0.0": 33026739.98206824,
+        "50.0": 33662406.92246597,
+        "90.0": 35998807.32253748,
+        "95.0": 36016221.754065365,
+        "99.0": 36018511.75120923,
+        "99.9": 36018511.75120923,
+        "99.99": 36018511.75120923,
+        "99.999": 36018511.75120923,
+        "99.9999": 36018511.75120923,
+        "100.0": 36018511.75120923
+      },
+      "scoreUnit": "ops/s",
+      "rawData": [
+        [
+          33708498.2537823,
+          33693469.212070845,
+          33614354.58460751,
+          33616185.422367156,
+          33661636.90169179,
+          33674995.79340064,
+          33663176.94324016,
+          33640499.15165794
+        ],
+        [
+          33310301.92602232,
+          33332043.430017564,
+          33294546.179384656,
+          33344114.096080378,
+          33305290.631791823,
+          33332817.826005224,
+          33320878.132106468,
+          33026739.98206824
+        ],
+        [
+          35837787.126353435,
+          35966644.58733068,
+          35976814.09751479,
+          35979252.05313563,
+          35988262.882441185,
+          35981674.52145885,
+          36009351.76263378,
+          36018511.75120923
+        ]
+      ]
+    },
+    "secondaryMetrics": {}
+  },
+  {
+    "jmhVersion": "1.37",
+    "benchmark": "io.bullet.borer.benchmarks.BorerDecodingBenchmark.decodeFoosD",
+    "mode": "thrpt",
+    "threads": 1,
+    "forks": 3,
+    "jvm": "/root/.sdkman/candidates/java/26.0.2.1+1-tem/bin/java",
+    "jvmArgs": [
+      "-server",
+      "-Xms2g",
+      "-Xmx2g",
+      "-XX:NewSize=1g",
+      "-XX:MaxNewSize=1g",
+      "-XX:MaxInlineLevel=18",
+      "-XX:InitialCodeCacheSize=512m",
+      "-XX:ReservedCodeCacheSize=512m",
+      "-XX:+UseParallelGC",
+      "-XX:+AlwaysPreTouch",
+      "--add-opens=java.base/java.lang=ALL-UNNAMED"
+    ],
+    "jdkVersion": "26.0.2.1",
+    "vmName": "OpenJDK 64-Bit Server VM",
+    "vmVersion": "26.0.2.1+1",
+    "warmupIterations": 15,
+    "warmupTime": "2 s",
+    "warmupBatchSize": 1,
+    "measurementIterations": 8,
+    "measurementTime": "2 s",
+    "measurementBatchSize": 1,
+    "primaryMetric": {
+      "score": 10851.321051150799,
+      "scoreError": 89.98069154496037,
+      "scoreConfidence": [
+        10761.340359605838,
+        10941.30174269576
+      ],
+      "scorePercentiles": {
+        "0.0": 10692.143756242222,
+        "50.0": 10808.430121256999,
+        "90.0": 11016.56536425848,
+        "95.0": 11019.137982023314,
+        "99.0": 11019.214523613095,
+        "99.9": 11019.214523613095,
+        "99.99": 11019.214523613095,
+        "99.999": 11019.214523613095,
+        "99.9999": 11019.214523613095,
+        "100.0": 11019.214523613095
+      },
+      "scoreUnit": "ops/s",
+      "rawData": [
+        [
+          10798.691587332512,
+          10816.288056555839,
+          10763.1589319234,
+          10755.069172484966,
+          10800.57218595816,
+          10836.35714359385,
+          10835.068225569388,
+          10841.04119155362
+        ],
+        [
+          10745.41486326291,
+          10742.26408093524,
+          10734.741874217256,
+          10750.655252062677,
+          10692.143756242222,
+          10752.69449805531,
+          10759.707335880488,
+          10760.351811279801
+        ],
+        [
+          11005.082841898498,
+          11003.12777792856,
+          10995.051847494455,
+          11002.751292672065,
+          10989.126248587896,
+          11018.908357253973,
+          11014.222371262988,
+          11019.214523613095
+        ]
+      ]
+    },
+    "secondaryMetrics": {}
+  },
+  {
+    "jmhVersion": "1.37",
+    "benchmark": "io.bullet.borer.benchmarks.BorerDecodingBenchmark.decodeFoosM",
+    "mode": "thrpt",
+    "threads": 1,
+    "forks": 3,
+    "jvm": "/root/.sdkman/candidates/java/26.0.2.1+1-tem/bin/java",
+    "jvmArgs": [
+      "-server",
+      "-Xms2g",
+      "-Xmx2g",
+      "-XX:NewSize=1g",
+      "-XX:MaxNewSize=1g",
+      "-XX:MaxInlineLevel=18",
+      "-XX:InitialCodeCacheSize=512m",
+      "-XX:ReservedCodeCacheSize=512m",
+      "-XX:+UseParallelGC",
+      "-XX:+AlwaysPreTouch",
+      "--add-opens=java.base/java.lang=ALL-UNNAMED"
+    ],
+    "jdkVersion": "26.0.2.1",
+    "vmName": "OpenJDK 64-Bit Server VM",
+    "vmVersion": "26.0.2.1+1",
+    "warmupIterations": 15,
+    "warmupTime": "2 s",
+    "warmupBatchSize": 1,
+    "measurementIterations": 8,
+    "measurementTime": "2 s",
+    "measurementBatchSize": 1,
+    "primaryMetric": {
+      "score": 10591.144375395053,
+      "scoreError": 264.7143459409431,
+      "scoreConfidence": [
+        10326.43002945411,
+        10855.858721335997
+      ],
+      "scorePercentiles": {
+        "0.0": 9778.855414310321,
+        "50.0": 10610.85589266517,
+        "90.0": 10981.672808209518,
+        "95.0": 10986.5924328845,
+        "99.0": 10988.041563050787,
+        "99.9": 10988.041563050787,
+        "99.99": 10988.041563050787,
+        "99.999": 10988.041563050787,
+        "99.9999": 10988.041563050787,
+        "100.0": 10988.041563050787
+      },
+      "scoreUnit": "ops/s",
+      "rawData": [
+        [
+          10988.041563050787,
+          10980.975910258585,
+          10979.26513641974,
+          10961.581198699128,
+          10956.932389378777,
+          10980.85916010885,
+          10981.100574033395,
+          10982.245042385639
+        ],
+        [
+          10616.734479941624,
+          10604.320152735487,
+          10591.573702062273,
+          10610.85731726243,
+          10621.393046960353,
+          10615.104026837063,
+          10610.85446806791,
+          10589.590100890273
+        ],
+        [
+          10319.53295656664,
+          10315.605508057382,
+          10250.62161428746,
+          10307.114010786747,
+          10306.045348076323,
+          10099.403305795024,
+          9778.855414310321,
+          10138.858582509069
+        ]
+      ]
+    },
+    "secondaryMetrics": {}
+  },
+  {
+    "jmhVersion": "1.37",
+    "benchmark": "io.bullet.borer.benchmarks.BorerDecodingBenchmark.decodeInts",
+    "mode": "thrpt",
+    "threads": 1,
+    "forks": 3,
+    "jvm": "/root/.sdkman/candidates/java/26.0.2.1+1-tem/bin/java",
+    "jvmArgs": [
+      "-server",
+      "-Xms2g",
+      "-Xmx2g",
+      "-XX:NewSize=1g",
+      "-XX:MaxNewSize=1g",
+      "-XX:MaxInlineLevel=18",
+      "-XX:InitialCodeCacheSize=512m",
+      "-XX:ReservedCodeCacheSize=512m",
+      "-XX:+UseParallelGC",
+      "-XX:+AlwaysPreTouch",
+      "--add-opens=java.base/java.lang=ALL-UNNAMED"
+    ],
+    "jdkVersion": "26.0.2.1",
+    "vmName": "OpenJDK 64-Bit Server VM",
+    "vmVersion": "26.0.2.1+1",
+    "warmupIterations": 15,
+    "warmupTime": "2 s",
+    "warmupBatchSize": 1,
+    "measurementIterations": 8,
+    "measurementTime": "2 s",
+    "measurementBatchSize": 1,
+    "primaryMetric": {
+      "score": 5869.146037336276,
+      "scoreError": 46.787609449069386,
+      "scoreConfidence": [
+        5822.358427887207,
+        5915.933646785345
+      ],
+      "scorePercentiles": {
+        "0.0": 5777.922048902254,
+        "50.0": 5906.889890922981,
+        "90.0": 5919.7587868938335,
+        "95.0": 5922.330636645479,
+        "99.0": 5923.104839309072,
+        "99.9": 5923.104839309072,
+        "99.99": 5923.104839309072,
+        "99.999": 5923.104839309072,
+        "99.9999": 5923.104839309072,
+        "100.0": 5923.104839309072
+      },
+      "scoreUnit": "ops/s",
+      "rawData": [
+        [
+          5906.662255139023,
+          5911.469794362673,
+          5923.104839309072,
+          5920.008028654698,
+          5919.509545132969,
+          5911.41160466177,
+          5915.858646974435,
+          5901.56893582537
+        ],
+        [
+          5785.143020731195,
+          5777.922048902254,
+          5785.718436225043,
+          5788.265914751893,
+          5784.231198751254,
+          5796.982865651013,
+          5788.157307965691,
+          5777.980039576239
+        ],
+        [
+          5910.636713088915,
+          5896.02509172606,
+          5894.5458568333825,
+          5912.793418230125,
+          5917.414646384473,
+          5915.24183753844,
+          5911.735322947712,
+          5907.11752670694
+        ]
+      ]
+    },
+    "secondaryMetrics": {}
+  },
+  {
+    "jmhVersion": "1.37",
+    "benchmark": "io.bullet.borer.benchmarks.BorerDomBenchmark.decodeDom",
+    "mode": "thrpt",
+    "threads": 1,
+    "forks": 3,
+    "jvm": "/root/.sdkman/candidates/java/26.0.2.1+1-tem/bin/java",
+    "jvmArgs": [
+      "-server",
+      "-Xms2g",
+      "-Xmx2g",
+      "-XX:NewSize=1g",
+      "-XX:MaxNewSize=1g",
+      "-XX:MaxInlineLevel=18",
+      "-XX:InitialCodeCacheSize=512m",
+      "-XX:ReservedCodeCacheSize=512m",
+      "-XX:+UseParallelGC",
+      "-XX:+AlwaysPreTouch",
+      "--add-opens=java.base/java.lang=ALL-UNNAMED"
+    ],
+    "jdkVersion": "26.0.2.1",
+    "vmName": "OpenJDK 64-Bit Server VM",
+    "vmVersion": "26.0.2.1+1",
+    "warmupIterations": 15,
+    "warmupTime": "2 s",
+    "warmupBatchSize": 1,
+    "measurementIterations": 8,
+    "measurementTime": "2 s",
+    "measurementBatchSize": 1,
+    "params": {
+      "fileName": "australia-abc.json"
+    },
+    "primaryMetric": {
+      "score": 18209.043759094006,
+      "scoreError": 162.17878613347236,
+      "scoreConfidence": [
+        18046.864972960535,
+        18371.222545227476
+      ],
+      "scorePercentiles": {
+        "0.0": 17885.113849781657,
+        "50.0": 18310.53849421691,
+        "90.0": 18391.070404127804,
+        "95.0": 18411.640312782387,
+        "99.0": 18418.47654616664,
+        "99.9": 18418.47654616664,
+        "99.99": 18418.47654616664,
+        "99.999": 18418.47654616664,
+        "99.9999": 18418.47654616664,
+        "100.0": 18418.47654616664
+      },
+      "scoreUnit": "ops/s",
+      "rawData": [
+        [
+          17933.75337192519,
+          17920.267441663338,
+          17917.816871436924,
+          17916.670627303934,
+          17940.162308444014,
+          17906.77953732733,
+          17953.713874775167,
+          17885.113849781657
+        ],
+        [
+          18323.449642736592,
+          18346.190755796473,
+          18289.675619994483,
+          18294.80563572345,
+          18352.97176535469,
+          18363.337221232094,
+          18270.73349431832,
+          18297.627345697234
+        ],
+        [
+          18391.00919562597,
+          18378.973424116415,
+          18391.131612629637,
+          18418.47654616664,
+          18390.414058090253,
+          18383.73782625306,
+          18370.92097471394,
+          18379.31721714934
+        ]
+      ]
+    },
+    "secondaryMetrics": {}
+  },
+  {
+    "jmhVersion": "1.37",
+    "benchmark": "io.bullet.borer.benchmarks.BorerDomBenchmark.decodeDom",
+    "mode": "thrpt",
+    "threads": 1,
+    "forks": 3,
+    "jvm": "/root/.sdkman/candidates/java/26.0.2.1+1-tem/bin/java",
+    "jvmArgs": [
+      "-server",
+      "-Xms2g",
+      "-Xmx2g",
+      "-XX:NewSize=1g",
+      "-XX:MaxNewSize=1g",
+      "-XX:MaxInlineLevel=18",
+      "-XX:InitialCodeCacheSize=512m",
+      "-XX:ReservedCodeCacheSize=512m",
+      "-XX:+UseParallelGC",
+      "-XX:+AlwaysPreTouch",
+      "--add-opens=java.base/java.lang=ALL-UNNAMED"
+    ],
+    "jdkVersion": "26.0.2.1",
+    "vmName": "OpenJDK 64-Bit Server VM",
+    "vmVersion": "26.0.2.1+1",
+    "warmupIterations": 15,
+    "warmupTime": "2 s",
+    "warmupBatchSize": 1,
+    "measurementIterations": 8,
+    "measurementTime": "2 s",
+    "measurementBatchSize": 1,
+    "params": {
+      "fileName": "bitcoin.json"
+    },
+    "primaryMetric": {
+      "score": 26677.206370485,
+      "scoreError": 68.72875265795649,
+      "scoreConfidence": [
+        26608.477617827044,
+        26745.935123142957
+      ],
+      "scorePercentiles": {
+        "0.0": 26475.818476153097,
+        "50.0": 26673.87527071649,
+        "90.0": 26799.04143127805,
+        "95.0": 26803.63063487114,
+        "99.0": 26804.355736904377,
+        "99.9": 26804.355736904377,
+        "99.99": 26804.355736904377,
+        "99.999": 26804.355736904377,
+        "99.9999": 26804.355736904377,
+        "100.0": 26804.355736904377
+      },
+      "scoreUnit": "ops/s",
+      "rawData": [
+        [
+          26604.962058134148,
+          26601.541562758182,
+          26562.071500558835,
+          26588.589214195777,
+          26475.818476153097,
+          26612.584734953503,
+          26604.587948646655,
+          26601.961085072504
+        ],
+        [
+          26670.14592024283,
+          26678.466892907752,
+          26686.810070391126,
+          26677.604621190145,
+          26651.26020378091,
+          26626.037337091137,
+          26661.14035959687,
+          26683.160644875778
+        ],
+        [
+          26796.627533784667,
+          26783.837349742535,
+          26804.355736904377,
+          26790.663090644597,
+          26762.86171736636,
+          26763.398637797505,
+          26801.455328771426,
+          26763.010866079378
+        ]
+      ]
+    },
+    "secondaryMetrics": {}
+  },
+  {
+    "jmhVersion": "1.37",
+    "benchmark": "io.bullet.borer.benchmarks.BorerDomBenchmark.decodeDom",
+    "mode": "thrpt",
+    "threads": 1,
+    "forks": 3,
+    "jvm": "/root/.sdkman/candidates/java/26.0.2.1+1-tem/bin/java",
+    "jvmArgs": [
+      "-server",
+      "-Xms2g",
+      "-Xmx2g",
+      "-XX:NewSize=1g",
+      "-XX:MaxNewSize=1g",
+      "-XX:MaxInlineLevel=18",
+      "-XX:InitialCodeCacheSize=512m",
+      "-XX:ReservedCodeCacheSize=512m",
+      "-XX:+UseParallelGC",
+      "-XX:+AlwaysPreTouch",
+      "--add-opens=java.base/java.lang=ALL-UNNAMED"
+    ],
+    "jdkVersion": "26.0.2.1",
+    "vmName": "OpenJDK 64-Bit Server VM",
+    "vmVersion": "26.0.2.1+1",
+    "warmupIterations": 15,
+    "warmupTime": "2 s",
+    "warmupBatchSize": 1,
+    "measurementIterations": 8,
+    "measurementTime": "2 s",
+    "measurementBatchSize": 1,
+    "params": {
+      "fileName": "doj-blog.json"
+    },
+    "primaryMetric": {
+      "score": 5548.897498095887,
+      "scoreError": 14.96993557694381,
+      "scoreConfidence": [
+        5533.927562518944,
+        5563.867433672831
+      ],
+      "scorePercentiles": {
+        "0.0": 5499.094609816609,
+        "50.0": 5548.397638191673,
+        "90.0": 5576.645145947403,
+        "95.0": 5580.2379080068895,
+        "99.0": 5581.321194266505,
+        "99.9": 5581.321194266505,
+        "99.99": 5581.321194266505,
+        "99.999": 5581.321194266505,
+        "99.9999": 5581.321194266505,
+        "100.0": 5581.321194266505
+      },
+      "scoreUnit": "ops/s",
+      "rawData": [
+        [
+          5534.989051323199,
+          5524.290751644274,
+          5546.3107660984615,
+          5576.988049228045,
+          5546.783449873595,
+          5581.321194266505,
+          5555.137109442516,
+          5569.048447321573
+        ],
+        [
+          5557.664954397649,
+          5551.697101085166,
+          5539.729518193938,
+          5499.094609816609,
+          5526.666561528213,
+          5537.652406922596,
+          5532.154911854732,
+          5542.265098419082
+        ],
+        [
+          5550.53252245905,
+          5533.491474127183,
+          5576.30224266676,
+          5571.402191412297,
+          5567.463741892381,
+          5542.043878277053,
+          5560.498095540651,
+          5550.011826509752
+        ]
+      ]
+    },
+    "secondaryMetrics": {}
+  },
+  {
+    "jmhVersion": "1.37",
+    "benchmark": "io.bullet.borer.benchmarks.BorerDomBenchmark.decodeDom",
+    "mode": "thrpt",
+    "threads": 1,
+    "forks": 3,
+    "jvm": "/root/.sdkman/candidates/java/26.0.2.1+1-tem/bin/java",
+    "jvmArgs": [
+      "-server",
+      "-Xms2g",
+      "-Xmx2g",
+      "-XX:NewSize=1g",
+      "-XX:MaxNewSize=1g",
+      "-XX:MaxInlineLevel=18",
+      "-XX:InitialCodeCacheSize=512m",
+      "-XX:ReservedCodeCacheSize=512m",
+      "-XX:+UseParallelGC",
+      "-XX:+AlwaysPreTouch",
+      "--add-opens=java.base/java.lang=ALL-UNNAMED"
+    ],
+    "jdkVersion": "26.0.2.1",
+    "vmName": "OpenJDK 64-Bit Server VM",
+    "vmVersion": "26.0.2.1+1",
+    "warmupIterations": 15,
+    "warmupTime": "2 s",
+    "warmupBatchSize": 1,
+    "measurementIterations": 8,
+    "measurementTime": "2 s",
+    "measurementBatchSize": 1,
+    "params": {
+      "fileName": "eu-lobby-country.json"
+    },
+    "primaryMetric": {
+      "score": 37515.59104416339,
+      "scoreError": 1400.3238567168664,
+      "scoreConfidence": [
+        36115.26718744652,
+        38915.914900880256
+      ],
+      "scorePercentiles": {
+        "0.0": 35855.38045312633,
+        "50.0": 36654.91930841549,
+        "90.0": 40045.38749357111,
+        "95.0": 40065.20802626819,
+        "99.0": 40071.477598764126,
+        "99.9": 40071.477598764126,
+        "99.99": 40071.477598764126,
+        "99.999": 40071.477598764126,
+        "99.9999": 40071.477598764126,
+        "100.0": 40071.477598764126
+      },
+      "scoreUnit": "ops/s",
+      "rawData": [
+        [
+          40022.22771416347,
+          40046.39930878038,
+          40071.477598764126,
+          40028.87982739937,
+          40044.37567836183,
+          39992.871646719854,
+          39885.58435241295,
+          39931.40963897318
+        ],
+        [
+          35939.80076472522,
+          35927.05129049252,
+          35933.143708916876,
+          35908.48078934024,
+          35962.26548631687,
+          35963.34337148059,
+          35958.94487327279,
+          35855.38045312633
+        ],
+        [
+          36661.17076868474,
+          36679.24906637911,
+          36648.667848146244,
+          36317.139966791976,
+          36583.952373847496,
+          36739.3090114212,
+          36674.056705242096,
+          36599.002816161876
+        ]
+      ]
+    },
+    "secondaryMetrics": {}
+  },
+  {
+    "jmhVersion": "1.37",
+    "benchmark": "io.bullet.borer.benchmarks.BorerDomBenchmark.decodeDom",
+    "mode": "thrpt",
+    "threads": 1,
+    "forks": 3,
+    "jvm": "/root/.sdkman/candidates/java/26.0.2.1+1-tem/bin/java",
+    "jvmArgs": [
+      "-server",
+      "-Xms2g",
+      "-Xmx2g",
+      "-XX:NewSize=1g",
+      "-XX:MaxNewSize=1g",
+      "-XX:MaxInlineLevel=18",
+      "-XX:InitialCodeCacheSize=512m",
+      "-XX:ReservedCodeCacheSize=512m",
+      "-XX:+UseParallelGC",
+      "-XX:+AlwaysPreTouch",
+      "--add-opens=java.base/java.lang=ALL-UNNAMED"
+    ],
+    "jdkVersion": "26.0.2.1",
+    "vmName": "OpenJDK 64-Bit Server VM",
+    "vmVersion": "26.0.2.1+1",
+    "warmupIterations": 15,
+    "warmupTime": "2 s",
+    "warmupBatchSize": 1,
+    "measurementIterations": 8,
+    "measurementTime": "2 s",
+    "measurementBatchSize": 1,
+    "params": {
+      "fileName": "eu-lobby-financial.json"
+    },
+    "primaryMetric": {
+      "score": 7914.855134746534,
+      "scoreError": 92.96318866391077,
+      "scoreConfidence": [
+        7821.891946082623,
+        8007.8183234104445
+      ],
+      "scorePercentiles": {
+        "0.0": 7819.335284340037,
+        "50.0": 7835.238103139745,
+        "90.0": 8084.602729125543,
+        "95.0": 8086.079680157013,
+        "99.0": 8086.353698715554,
+        "99.9": 8086.353698715554,
+        "99.99": 8086.353698715554,
+        "99.999": 8086.353698715554,
+        "99.9999": 8086.353698715554,
+        "100.0": 8086.353698715554
+      },
+      "scoreUnit": "ops/s",
+      "rawData": [
+        [
+          7833.306176788821,
+          7829.036969734945,
+          7829.1840294992735,
+          7833.356384801314,
+          7832.321834736493,
+          7823.312100078696,
+          7835.760504020313,
+          7828.735552509575
+        ],
+        [
+          7834.715702259178,
+          7840.123360526504,
+          7819.335284340037,
+          7832.283611109919,
+          7839.033082705864,
+          7819.879477739815,
+          7840.486656302106,
+          7829.400192410872
+        ],
+        [
+          8085.257624481391,
+          8078.21205833869,
+          8082.02501683007,
+          8081.094451201555,
+          8083.9478337696955,
+          8086.353698715554,
+          8077.348303408181,
+          8082.013327607932
+        ]
+      ]
+    },
+    "secondaryMetrics": {}
+  },
+  {
+    "jmhVersion": "1.37",
+    "benchmark": "io.bullet.borer.benchmarks.BorerDomBenchmark.decodeDom",
+    "mode": "thrpt",
+    "threads": 1,
+    "forks": 3,
+    "jvm": "/root/.sdkman/candidates/java/26.0.2.1+1-tem/bin/java",
+    "jvmArgs": [
+      "-server",
+      "-Xms2g",
+      "-Xmx2g",
+      "-XX:NewSize=1g",
+      "-XX:MaxNewSize=1g",
+      "-XX:MaxInlineLevel=18",
+      "-XX:InitialCodeCacheSize=512m",
+      "-XX:ReservedCodeCacheSize=512m",
+      "-XX:+UseParallelGC",
+      "-XX:+AlwaysPreTouch",
+      "--add-opens=java.base/java.lang=ALL-UNNAMED"
+    ],
+    "jdkVersion": "26.0.2.1",
+    "vmName": "OpenJDK 64-Bit Server VM",
+    "vmVersion": "26.0.2.1+1",
+    "warmupIterations": 15,
+    "warmupTime": "2 s",
+    "warmupBatchSize": 1,
+    "measurementIterations": 8,
+    "measurementTime": "2 s",
+    "measurementBatchSize": 1,
+    "params": {
+      "fileName": "eu-lobby-repr.json"
+    },
+    "primaryMetric": {
+      "score": 3511.0913224992855,
+      "scoreError": 29.7900305211642,
+      "scoreConfidence": [
+        3481.3012919781213,
+        3540.8813530204498
+      ],
+      "scorePercentiles": {
+        "0.0": 3440.3895837175246,
+        "50.0": 3500.1245906305016,
+        "90.0": 3563.8899676779442,
+        "95.0": 3568.064173171062,
+        "99.0": 3569.0928414577393,
+        "99.9": 3569.0928414577393,
+        "99.99": 3569.0928414577393,
+        "99.999": 3569.0928414577393,
+        "99.9999": 3569.0928414577393,
+        "100.0": 3569.0928414577393
+      },
+      "scoreUnit": "ops/s",
+      "rawData": [
+        [
+          3558.620498034228,
+          3564.9781683110295,
+          3569.0928414577393,
+          3559.515754577958,
+          3540.3629545950603,
+          3556.0945527397375,
+          3562.801767044859,
+          3561.659119133075
+        ],
+        [
+          3477.1753813379246,
+          3494.8926139964206,
+          3493.240122462641,
+          3486.3549389206037,
+          3472.409093199792,
+          3472.7465268679316,
+          3505.3565672645827,
+          3491.834466299783
+        ],
+        [
+          3483.6907515317666,
+          3517.076645967048,
+          3509.492877319503,
+          3491.548300142185,
+          3485.8514068009194,
+          3440.3895837175246,
+          3514.614784161197,
+          3456.392024099353
+        ]
+      ]
+    },
+    "secondaryMetrics": {}
+  },
+  {
+    "jmhVersion": "1.37",
+    "benchmark": "io.bullet.borer.benchmarks.BorerDomBenchmark.decodeDom",
+    "mode": "thrpt",
+    "threads": 1,
+    "forks": 3,
+    "jvm": "/root/.sdkman/candidates/java/26.0.2.1+1-tem/bin/java",
+    "jvmArgs": [
+      "-server",
+      "-Xms2g",
+      "-Xmx2g",
+      "-XX:NewSize=1g",
+      "-XX:MaxNewSize=1g",
+      "-XX:MaxInlineLevel=18",
+      "-XX:InitialCodeCacheSize=512m",
+      "-XX:ReservedCodeCacheSize=512m",
+      "-XX:+UseParallelGC",
+      "-XX:+AlwaysPreTouch",
+      "--add-opens=java.base/java.lang=ALL-UNNAMED"
+    ],
+    "jdkVersion": "26.0.2.1",
+    "vmName": "OpenJDK 64-Bit Server VM",
+    "vmVersion": "26.0.2.1+1",
+    "warmupIterations": 15,
+    "warmupTime": "2 s",
+    "warmupBatchSize": 1,
+    "measurementIterations": 8,
+    "measurementTime": "2 s",
+    "measurementBatchSize": 1,
+    "params": {
+      "fileName": "github-events.json"
+    },
+    "primaryMetric": {
+      "score": 5194.862124356375,
+      "scoreError": 50.96367615819373,
+      "scoreConfidence": [
+        5143.898448198181,
+        5245.825800514569
+      ],
+      "scorePercentiles": {
+        "0.0": 4971.88684425444,
+        "50.0": 5210.917644732788,
+        "90.0": 5257.7032389692795,
+        "95.0": 5261.027172140864,
+        "99.0": 5261.369345963346,
+        "99.9": 5261.369345963346,
+        "99.99": 5261.369345963346,
+        "99.999": 5261.369345963346,
+        "99.9999": 5261.369345963346,
+        "100.0": 5261.369345963346
+      },
+      "scoreUnit": "ops/s",
+      "rawData": [
+        [
+          4971.88684425444,
+          5146.511067019406,
+          5090.544865205009,
+          5177.781650107209,
+          5108.0510247060765,
+          5250.217743807261,
+          5161.196172082777,
+          5141.8485477306585
+        ],
+        [
+          5207.525672524118,
+          5212.492263156667,
+          5202.934922245432,
+          5209.3430263089085,
+          5212.655739487278,
+          5221.056505186752,
+          5199.163301249511,
+          5204.755376137753
+        ],
+        [
+          5236.643560037365,
+          5253.149142398327,
+          5234.941766749761,
+          5229.821310399086,
+          5261.369345963346,
+          5255.405827265139,
+          5260.000650673421,
+          5227.394659857297
+        ]
+      ]
+    },
+    "secondaryMetrics": {}
+  },
+  {
+    "jmhVersion": "1.37",
+    "benchmark": "io.bullet.borer.benchmarks.BorerDomBenchmark.decodeDom",
+    "mode": "thrpt",
+    "threads": 1,
+    "forks": 3,
+    "jvm": "/root/.sdkman/candidates/java/26.0.2.1+1-tem/bin/java",
+    "jvmArgs": [
+      "-server",
+      "-Xms2g",
+      "-Xmx2g",
+      "-XX:NewSize=1g",
+      "-XX:MaxNewSize=1g",
+      "-XX:MaxInlineLevel=18",
+      "-XX:InitialCodeCacheSize=512m",
+      "-XX:ReservedCodeCacheSize=512m",
+      "-XX:+UseParallelGC",
+      "-XX:+AlwaysPreTouch",
+      "--add-opens=java.base/java.lang=ALL-UNNAMED"
+    ],
+    "jdkVersion": "26.0.2.1",
+    "vmName": "OpenJDK 64-Bit Server VM",
+    "vmVersion": "26.0.2.1+1",
+    "warmupIterations": 15,
+    "warmupTime": "2 s",
+    "warmupBatchSize": 1,
+    "measurementIterations": 8,
+    "measurementTime": "2 s",
+    "measurementBatchSize": 1,
+    "params": {
+      "fileName": "github-gists.json"
+    },
+    "primaryMetric": {
+      "score": 9146.63168855189,
+      "scoreError": 102.41333775449957,
+      "scoreConfidence": [
+        9044.21835079739,
+        9249.04502630639
+      ],
+      "scorePercentiles": {
+        "0.0": 8959.165863733733,
+        "50.0": 9156.582701537447,
+        "90.0": 9310.42320436537,
+        "95.0": 9311.01594784255,
+        "99.0": 9311.06334704052,
+        "99.9": 9311.06334704052,
+        "99.99": 9311.06334704052,
+        "99.999": 9311.06334704052,
+        "99.9999": 9311.06334704052,
+        "100.0": 9311.06334704052
+      },
+      "scoreUnit": "ops/s",
+      "rawData": [
+        [
+          9179.794909483984,
+          9170.395040760748,
+          9122.578884087496,
+          9166.181774734248,
+          9087.504990903535,
+          9179.543073410876,
+          9118.368168873487,
+          9146.983628340646
+        ],
+        [
+          9298.986071105259,
+          9311.06334704052,
+          9309.972658482095,
+          9296.368167175646,
+          9310.873750248646,
+          9305.439338374836,
+          9299.176399843795,
+          9303.467822110742
+        ],
+        [
+          8998.092558853361,
+          8984.267115976476,
+          8996.569115706623,
+          8959.165863733733,
+          9006.642405523431,
+          9002.171300619835,
+          8992.704286202923,
+          8972.849853652384
+        ]
+      ]
+    },
+    "secondaryMetrics": {}
+  },
+  {
+    "jmhVersion": "1.37",
+    "benchmark": "io.bullet.borer.benchmarks.BorerDomBenchmark.decodeDom",
+    "mode": "thrpt",
+    "threads": 1,
+    "forks": 3,
+    "jvm": "/root/.sdkman/candidates/java/26.0.2.1+1-tem/bin/java",
+    "jvmArgs": [
+      "-server",
+      "-Xms2g",
+      "-Xmx2g",
+      "-XX:NewSize=1g",
+      "-XX:MaxNewSize=1g",
+      "-XX:MaxInlineLevel=18",
+      "-XX:InitialCodeCacheSize=512m",
+      "-XX:ReservedCodeCacheSize=512m",
+      "-XX:+UseParallelGC",
+      "-XX:+AlwaysPreTouch",
+      "--add-opens=java.base/java.lang=ALL-UNNAMED"
+    ],
+    "jdkVersion": "26.0.2.1",
+    "vmName": "OpenJDK 64-Bit Server VM",
+    "vmVersion": "26.0.2.1+1",
+    "warmupIterations": 15,
+    "warmupTime": "2 s",
+    "warmupBatchSize": 1,
+    "measurementIterations": 8,
+    "measurementTime": "2 s",
+    "measurementBatchSize": 1,
+    "params": {
+      "fileName": "json-generator.json"
+    },
+    "primaryMetric": {
+      "score": 38357.55265953462,
+      "scoreError": 1103.3316872022535,
+      "scoreConfidence": [
+        37254.22097233236,
+        39460.88434673687
+      ],
+      "scorePercentiles": {
+        "0.0": 37133.68500268246,
+        "50.0": 37506.08399770831,
+        "90.0": 40360.91080273433,
+        "95.0": 40376.52048647967,
+        "99.0": 40380.331033673254,
+        "99.9": 40380.331033673254,
+        "99.99": 40380.331033673254,
+        "99.999": 40380.331033673254,
+        "99.9999": 40380.331033673254,
+        "100.0": 40380.331033673254
+      },
+      "scoreUnit": "ops/s",
+      "rawData": [
+        [
+          40345.589420164586,
+          40284.99677915756,
+          40296.939844266744,
+          40365.08884489892,
+          40356.73276056975,
+          40324.44169061634,
+          40380.331033673254,
+          40343.547739857495
+        ],
+        [
+          37133.68500268246,
+          37208.130782292144,
+          37246.29935758582,
+          37245.354179037684,
+          37297.83039307537,
+          37278.54916052338,
+          37276.51328541508,
+          37219.84326926228
+        ],
+        [
+          37476.44511830695,
+          37493.708767397424,
+          37502.466118174874,
+          37393.27096017614,
+          37509.70187724175,
+          37532.928854418285,
+          37534.583226888855,
+          37534.28536314761
+        ]
+      ]
+    },
+    "secondaryMetrics": {}
+  },
+  {
+    "jmhVersion": "1.37",
+    "benchmark": "io.bullet.borer.benchmarks.BorerDomBenchmark.decodeDom",
+    "mode": "thrpt",
+    "threads": 1,
+    "forks": 3,
+    "jvm": "/root/.sdkman/candidates/java/26.0.2.1+1-tem/bin/java",
+    "jvmArgs": [
+      "-server",
+      "-Xms2g",
+      "-Xmx2g",
+      "-XX:NewSize=1g",
+      "-XX:MaxNewSize=1g",
+      "-XX:MaxInlineLevel=18",
+      "-XX:InitialCodeCacheSize=512m",
+      "-XX:ReservedCodeCacheSize=512m",
+      "-XX:+UseParallelGC",
+      "-XX:+AlwaysPreTouch",
+      "--add-opens=java.base/java.lang=ALL-UNNAMED"
+    ],
+    "jdkVersion": "26.0.2.1",
+    "vmName": "OpenJDK 64-Bit Server VM",
+    "vmVersion": "26.0.2.1+1",
+    "warmupIterations": 15,
+    "warmupTime": "2 s",
+    "warmupBatchSize": 1,
+    "measurementIterations": 8,
+    "measurementTime": "2 s",
+    "measurementBatchSize": 1,
+    "params": {
+      "fileName": "meteorites.json"
+    },
+    "primaryMetric": {
+      "score": 1124.4035329739197,
+      "scoreError": 44.18196118497128,
+      "scoreConfidence": [
+        1080.2215717889485,
+        1168.585494158891
+      ],
+      "scorePercentiles": {
+        "0.0": 1078.7560738340967,
+        "50.0": 1089.3648672507911,
+        "90.0": 1204.6465361077533,
+        "95.0": 1206.0846396350112,
+        "99.0": 1206.3718831770736,
+        "99.9": 1206.3718831770736,
+        "99.99": 1206.3718831770736,
+        "99.999": 1206.3718831770736,
+        "99.9999": 1206.3718831770736,
+        "100.0": 1206.3718831770736
+      },
+      "scoreUnit": "ops/s",
+      "rawData": [
+        [
+          1204.0701632066823,
+          1203.571323399959,
+          1203.2828710843398,
+          1201.1324456642658,
+          1202.740474539436,
+          1206.3718831770736,
+          1205.2229090088242,
+          1203.7338165355488
+        ],
+        [
+          1078.7560738340967,
+          1078.976850968381,
+          1079.2730434491486,
+          1079.832534171438,
+          1082.8384744848447,
+          1079.9222901712615,
+          1083.4103513224927,
+          1082.494907875985
+        ],
+        [
+          1086.389119867259,
+          1088.4030305290094,
+          1089.5923486354204,
+          1091.0633967979472,
+          1089.6939964906815,
+          1089.1373858661618,
+          1085.4952479661815,
+          1090.2798523276379
+        ]
+      ]
+    },
+    "secondaryMetrics": {}
+  },
+  {
+    "jmhVersion": "1.37",
+    "benchmark": "io.bullet.borer.benchmarks.BorerDomBenchmark.decodeDom",
+    "mode": "thrpt",
+    "threads": 1,
+    "forks": 3,
+    "jvm": "/root/.sdkman/candidates/java/26.0.2.1+1-tem/bin/java",
+    "jvmArgs": [
+      "-server",
+      "-Xms2g",
+      "-Xmx2g",
+      "-XX:NewSize=1g",
+      "-XX:MaxNewSize=1g",
+      "-XX:MaxInlineLevel=18",
+      "-XX:InitialCodeCacheSize=512m",
+      "-XX:ReservedCodeCacheSize=512m",
+      "-XX:+UseParallelGC",
+      "-XX:+AlwaysPreTouch",
+      "--add-opens=java.base/java.lang=ALL-UNNAMED"
+    ],
+    "jdkVersion": "26.0.2.1",
+    "vmName": "OpenJDK 64-Bit Server VM",
+    "vmVersion": "26.0.2.1+1",
+    "warmupIterations": 15,
+    "warmupTime": "2 s",
+    "warmupBatchSize": 1,
+    "measurementIterations": 8,
+    "measurementTime": "2 s",
+    "measurementBatchSize": 1,
+    "params": {
+      "fileName": "movies.json"
+    },
+    "primaryMetric": {
+      "score": 78.76902721512714,
+      "scoreError": 2.199019166384962,
+      "scoreConfidence": [
+        76.57000804874218,
+        80.9680463815121
+      ],
+      "scorePercentiles": {
+        "0.0": 75.088005068868,
+        "50.0": 78.49086297569664,
+        "90.0": 82.4497755045735,
+        "95.0": 82.96041823650137,
+        "99.0": 83.0977528212569,
+        "99.9": 83.0977528212569,
+        "99.99": 83.0977528212569,
+        "99.999": 83.0977528212569,
+        "99.9999": 83.0977528212569,
+        "100.0": 83.0977528212569
+      },
+      "scoreUnit": "ops/s",
+      "rawData": [
+        [
+          82.54841448223476,
+          81.89974304380101,
+          83.0977528212569,
+          82.01191466014522,
+          82.11050062921525,
+          82.35113652691224,
+          82.32985009259646,
+          82.17032509604476
+        ],
+        [
+          78.35507762181135,
+          78.85888266035036,
+          78.87797805540964,
+          79.12866259873246,
+          78.59347872868568,
+          77.93997203645702,
+          78.38824722270762,
+          77.34577395762531
+        ],
+        [
+          75.36905132305263,
+          75.86382303417294,
+          75.98424723390832,
+          75.24959958292705,
+          75.088005068868,
+          75.53148574705956,
+          75.60897299873348,
+          75.75375794034319
+        ]
+      ]
+    },
+    "secondaryMetrics": {}
+  },
+  {
+    "jmhVersion": "1.37",
+    "benchmark": "io.bullet.borer.benchmarks.BorerDomBenchmark.decodeDom",
+    "mode": "thrpt",
+    "threads": 1,
+    "forks": 3,
+    "jvm": "/root/.sdkman/candidates/java/26.0.2.1+1-tem/bin/java",
+    "jvmArgs": [
+      "-server",
+      "-Xms2g",
+      "-Xmx2g",
+      "-XX:NewSize=1g",
+      "-XX:MaxNewSize=1g",
+      "-XX:MaxInlineLevel=18",
+      "-XX:InitialCodeCacheSize=512m",
+      "-XX:ReservedCodeCacheSize=512m",
+      "-XX:+UseParallelGC",
+      "-XX:+AlwaysPreTouch",
+      "--add-opens=java.base/java.lang=ALL-UNNAMED"
+    ],
+    "jdkVersion": "26.0.2.1",
+    "vmName": "OpenJDK 64-Bit Server VM",
+    "vmVersion": "26.0.2.1+1",
+    "warmupIterations": 15,
+    "warmupTime": "2 s",
+    "warmupBatchSize": 1,
+    "measurementIterations": 8,
+    "measurementTime": "2 s",
+    "measurementBatchSize": 1,
+    "params": {
+      "fileName": "reddit-scala.json"
+    },
+    "primaryMetric": {
+      "score": 5000.6383689011145,
+      "scoreError": 93.71194580275096,
+      "scoreConfidence": [
+        4906.926423098364,
+        5094.3503147038655
+      ],
+      "scorePercentiles": {
+        "0.0": 4860.156626740875,
+        "50.0": 4933.094830724203,
+        "90.0": 5177.673732475365,
+        "95.0": 5180.380370765145,
+        "99.0": 5180.694451229431,
+        "99.9": 5180.694451229431,
+        "99.99": 5180.694451229431,
+        "99.999": 5180.694451229431,
+        "99.9999": 5180.694451229431,
+        "100.0": 5180.694451229431
+      },
+      "scoreUnit": "ops/s",
+      "rawData": [
+        [
+          5148.088736812697,
+          5163.727369849841,
+          5155.6157551862125,
+          5179.438129372287,
+          5164.281459952647,
+          5180.694451229431,
+          5175.909335578443,
+          5171.6553928994845
+        ],
+        [
+          4911.211782431797,
+          4903.496893863445,
+          4907.868727838816,
+          4894.105495603558,
+          4860.156626740875,
+          4910.240437361865,
+          4924.542080536765,
+          4898.725805373719
+        ],
+        [
+          4930.793513439998,
+          4938.81219631948,
+          4934.2795844744,
+          4926.462840660937,
+          4928.388985393688,
+          4936.272842583832,
+          4938.642333148535,
+          4931.910076974008
+        ]
+      ]
+    },
+    "secondaryMetrics": {}
+  },
+  {
+    "jmhVersion": "1.37",
+    "benchmark": "io.bullet.borer.benchmarks.BorerDomBenchmark.decodeDom",
+    "mode": "thrpt",
+    "threads": 1,
+    "forks": 3,
+    "jvm": "/root/.sdkman/candidates/java/26.0.2.1+1-tem/bin/java",
+    "jvmArgs": [
+      "-server",
+      "-Xms2g",
+      "-Xmx2g",
+      "-XX:NewSize=1g",
+      "-XX:MaxNewSize=1g",
+      "-XX:MaxInlineLevel=18",
+      "-XX:InitialCodeCacheSize=512m",
+      "-XX:ReservedCodeCacheSize=512m",
+      "-XX:+UseParallelGC",
+      "-XX:+AlwaysPreTouch",
+      "--add-opens=java.base/java.lang=ALL-UNNAMED"
+    ],
+    "jdkVersion": "26.0.2.1",
+    "vmName": "OpenJDK 64-Bit Server VM",
+    "vmVersion": "26.0.2.1+1",
+    "warmupIterations": 15,
+    "warmupTime": "2 s",
+    "warmupBatchSize": 1,
+    "measurementIterations": 8,
+    "measurementTime": "2 s",
+    "measurementBatchSize": 1,
+    "params": {
+      "fileName": "rick-morty.json"
+    },
+    "primaryMetric": {
+      "score": 25472.058377035642,
+      "scoreError": 203.23051746648613,
+      "scoreConfidence": [
+        25268.827859569155,
+        25675.28889450213
+      ],
+      "scorePercentiles": {
+        "0.0": 25008.892714522815,
+        "50.0": 25539.1717052614,
+        "90.0": 25786.152784470145,
+        "95.0": 25790.853924550698,
+        "99.0": 25791.28245263908,
+        "99.9": 25791.28245263908,
+        "99.99": 25791.28245263908,
+        "99.999": 25791.28245263908,
+        "99.9999": 25791.28245263908,
+        "100.0": 25791.28245263908
+      },
+      "scoreUnit": "ops/s",
+      "rawData": [
+        [
+          25533.41114191091,
+          25528.192014112716,
+          25532.374135748196,
+          25553.8826307946,
+          25544.93226861189,
+          25578.317428584985,
+          25562.9788997116,
+          25474.814623366106
+        ],
+        [
+          25791.28245263908,
+          25789.568340285547,
+          25713.97889259398,
+          25735.994974061203,
+          25772.324665179643,
+          25782.737228654743,
+          25752.149777814742,
+          25621.34860816796
+        ],
+        [
+          25008.892714522815,
+          25145.612152172384,
+          25160.465277675845,
+          25181.905852874075,
+          25167.595521055096,
+          25080.952753357415,
+          25148.031086605075,
+          25167.657608354904
+        ]
+      ]
+    },
+    "secondaryMetrics": {}
+  },
+  {
+    "jmhVersion": "1.37",
+    "benchmark": "io.bullet.borer.benchmarks.BorerDomBenchmark.decodeDom",
+    "mode": "thrpt",
+    "threads": 1,
+    "forks": 3,
+    "jvm": "/root/.sdkman/candidates/java/26.0.2.1+1-tem/bin/java",
+    "jvmArgs": [
+      "-server",
+      "-Xms2g",
+      "-Xmx2g",
+      "-XX:NewSize=1g",
+      "-XX:MaxNewSize=1g",
+      "-XX:MaxInlineLevel=18",
+      "-XX:InitialCodeCacheSize=512m",
+      "-XX:ReservedCodeCacheSize=512m",
+      "-XX:+UseParallelGC",
+      "-XX:+AlwaysPreTouch",
+      "--add-opens=java.base/java.lang=ALL-UNNAMED"
+    ],
+    "jdkVersion": "26.0.2.1",
+    "vmName": "OpenJDK 64-Bit Server VM",
+    "vmVersion": "26.0.2.1+1",
+    "warmupIterations": 15,
+    "warmupTime": "2 s",
+    "warmupBatchSize": 1,
+    "measurementIterations": 8,
+    "measurementTime": "2 s",
+    "measurementBatchSize": 1,
+    "params": {
+      "fileName": "temp-anomaly.json"
+    },
+    "primaryMetric": {
+      "score": 130790.8965359929,
+      "scoreError": 4718.38698238984,
+      "scoreConfidence": [
+        126072.50955360306,
+        135509.28351838273
+      ],
+      "scorePercentiles": {
+        "0.0": 125356.6806858452,
+        "50.0": 127627.89150504692,
+        "90.0": 139592.27243695874,
+        "95.0": 139680.1663978851,
+        "99.0": 139691.54963355008,
+        "99.9": 139691.54963355008,
+        "99.99": 139691.54963355008,
+        "99.999": 139691.54963355008,
+        "99.9999": 139691.54963355008,
+        "100.0": 139691.54963355008
+      },
+      "scoreUnit": "ops/s",
+      "rawData": [
+        [
+          125847.25599603394,
+          125915.01118257336,
+          125586.98769943601,
+          125618.5557615401,
+          125846.28967543886,
+          125356.6806858452,
+          125658.02590954842,
+          125751.31625657962
+        ],
+        [
+          127830.26086747709,
+          127679.43475496068,
+          127675.26008479693,
+          127606.74615017932,
+          126882.38808090163,
+          127415.03713856026,
+          127063.69412226076,
+          127649.03685991453
+        ],
+        [
+          139517.71766357071,
+          139691.54963355008,
+          139136.1949199739,
+          139538.52818302732,
+          137528.25505031212,
+          139064.82812714187,
+          139646.0166908902,
+          139476.44536931626
+        ]
+      ]
+    },
+    "secondaryMetrics": {}
+  },
+  {
+    "jmhVersion": "1.37",
+    "benchmark": "io.bullet.borer.benchmarks.BorerDomBenchmark.decodeDom",
+    "mode": "thrpt",
+    "threads": 1,
+    "forks": 3,
+    "jvm": "/root/.sdkman/candidates/java/26.0.2.1+1-tem/bin/java",
+    "jvmArgs": [
+      "-server",
+      "-Xms2g",
+      "-Xmx2g",
+      "-XX:NewSize=1g",
+      "-XX:MaxNewSize=1g",
+      "-XX:MaxInlineLevel=18",
+      "-XX:InitialCodeCacheSize=512m",
+      "-XX:ReservedCodeCacheSize=512m",
+      "-XX:+UseParallelGC",
+      "-XX:+AlwaysPreTouch",
+      "--add-opens=java.base/java.lang=ALL-UNNAMED"
+    ],
+    "jdkVersion": "26.0.2.1",
+    "vmName": "OpenJDK 64-Bit Server VM",
+    "vmVersion": "26.0.2.1+1",
+    "warmupIterations": 15,
+    "warmupTime": "2 s",
+    "warmupBatchSize": 1,
+    "measurementIterations": 8,
+    "measurementTime": "2 s",
+    "measurementBatchSize": 1,
+    "params": {
+      "fileName": "thai-cinemas.json"
+    },
+    "primaryMetric": {
+      "score": 33555.79397853298,
+      "scoreError": 140.51359009874975,
+      "scoreConfidence": [
+        33415.28038843423,
+        33696.30756863173
+      ],
+      "scorePercentiles": {
+        "0.0": 33246.49407723204,
+        "50.0": 33476.5432878345,
+        "90.0": 33856.50352041566,
+        "95.0": 33865.69222428069,
+        "99.0": 33868.43690629347,
+        "99.9": 33868.43690629347,
+        "99.99": 33868.43690629347,
+        "99.999": 33868.43690629347,
+        "99.9999": 33868.43690629347,
+        "100.0": 33868.43690629347
+      },
+      "scoreUnit": "ops/s",
+      "rawData": [
+        [
+          33868.43690629347,
+          33677.59275938415,
+          33668.21246132285,
+          33857.45817824235,
+          33844.20536550825,
+          33839.00416015822,
+          33707.27847742044,
+          33855.54886258897
+        ],
+        [
+          33486.666027889805,
+          33436.0613184278,
+          33424.15079936176,
+          33415.84575130536,
+          33438.54357187906,
+          33388.83986770285,
+          33474.41591623704,
+          33246.49407723204
+        ],
+        [
+          33468.28901888324,
+          33471.29937393997,
+          33404.33337049841,
+          33512.09465219808,
+          33464.9555089401,
+          33481.821269370506,
+          33478.67065943197,
+          33428.83713057489
+        ]
+      ]
+    },
+    "secondaryMetrics": {}
+  },
+  {
+    "jmhVersion": "1.37",
+    "benchmark": "io.bullet.borer.benchmarks.BorerDomBenchmark.decodeDom",
+    "mode": "thrpt",
+    "threads": 1,
+    "forks": 3,
+    "jvm": "/root/.sdkman/candidates/java/26.0.2.1+1-tem/bin/java",
+    "jvmArgs": [
+      "-server",
+      "-Xms2g",
+      "-Xmx2g",
+      "-XX:NewSize=1g",
+      "-XX:MaxNewSize=1g",
+      "-XX:MaxInlineLevel=18",
+      "-XX:InitialCodeCacheSize=512m",
+      "-XX:ReservedCodeCacheSize=512m",
+      "-XX:+UseParallelGC",
+      "-XX:+AlwaysPreTouch",
+      "--add-opens=java.base/java.lang=ALL-UNNAMED"
+    ],
+    "jdkVersion": "26.0.2.1",
+    "vmName": "OpenJDK 64-Bit Server VM",
+    "vmVersion": "26.0.2.1+1",
+    "warmupIterations": 15,
+    "warmupTime": "2 s",
+    "warmupBatchSize": 1,
+    "measurementIterations": 8,
+    "measurementTime": "2 s",
+    "measurementBatchSize": 1,
+    "params": {
+      "fileName": "turkish.json"
+    },
+    "primaryMetric": {
+      "score": 533.1466566844815,
+      "scoreError": 8.653092296271312,
+      "scoreConfidence": [
+        524.4935643882102,
+        541.7997489807528
+      ],
+      "scorePercentiles": {
+        "0.0": 518.5276026869585,
+        "50.0": 534.1432636946223,
+        "90.0": 546.2533389501999,
+        "95.0": 546.4491989673661,
+        "99.0": 546.4812567656246,
+        "99.9": 546.4812567656246,
+        "99.99": 546.4812567656246,
+        "99.999": 546.4812567656246,
+        "99.9999": 546.4812567656246,
+        "100.0": 546.4812567656246
+      },
+      "scoreUnit": "ops/s",
+      "rawData": [
+        [
+          533.5760247593345,
+          533.784929778126,
+          534.9394970055399,
+          533.8262553017738,
+          531.655221854455,
+          534.4602720874708,
+          535.3373845777172,
+          534.8419550612226
+        ],
+        [
+          519.1240817470058,
+          519.5192311887464,
+          519.3138981521442,
+          518.5276026869585,
+          518.9798285937198,
+          519.3247099936747,
+          520.0531822670193,
+          519.1736194274524
+        ],
+        [
+          546.0195399341866,
+          546.1536523278091,
+          546.4812567656246,
+          545.7361772156614,
+          546.1332485859781,
+          546.3530255725907,
+          546.082558928602,
+          546.122606614741
+        ]
+      ]
+    },
+    "secondaryMetrics": {}
+  },
+  {
+    "jmhVersion": "1.37",
+    "benchmark": "io.bullet.borer.benchmarks.BorerDomBenchmark.decodeDom",
+    "mode": "thrpt",
+    "threads": 1,
+    "forks": 3,
+    "jvm": "/root/.sdkman/candidates/java/26.0.2.1+1-tem/bin/java",
+    "jvmArgs": [
+      "-server",
+      "-Xms2g",
+      "-Xmx2g",
+      "-XX:NewSize=1g",
+      "-XX:MaxNewSize=1g",
+      "-XX:MaxInlineLevel=18",
+      "-XX:InitialCodeCacheSize=512m",
+      "-XX:ReservedCodeCacheSize=512m",
+      "-XX:+UseParallelGC",
+      "-XX:+AlwaysPreTouch",
+      "--add-opens=java.base/java.lang=ALL-UNNAMED"
+    ],
+    "jdkVersion": "26.0.2.1",
+    "vmName": "OpenJDK 64-Bit Server VM",
+    "vmVersion": "26.0.2.1+1",
+    "warmupIterations": 15,
+    "warmupTime": "2 s",
+    "warmupBatchSize": 1,
+    "measurementIterations": 8,
+    "measurementTime": "2 s",
+    "measurementBatchSize": 1,
+    "params": {
+      "fileName": "twitter_api_compact_response.json"
+    },
+    "primaryMetric": {
+      "score": 48819.15508886436,
+      "scoreError": 338.6820509571271,
+      "scoreConfidence": [
+        48480.473037907235,
+        49157.83713982149
+      ],
+      "scorePercentiles": {
+        "0.0": 48240.91199353654,
+        "50.0": 48800.97158278327,
+        "90.0": 49405.13825236277,
+        "95.0": 49422.52985239147,
+        "99.0": 49424.30572886618,
+        "99.9": 49424.30572886618,
+        "99.99": 49424.30572886618,
+        "99.999": 49424.30572886618,
+        "99.9999": 49424.30572886618,
+        "100.0": 49424.30572886618
+      },
+      "scoreUnit": "ops/s",
+      "rawData": [
+        [
+          48312.16678605773,
+          48325.28055061664,
+          48340.55120486568,
+          48276.97859543116,
+          48316.67558874881,
+          48240.91199353654,
+          48310.634805056005,
+          48356.90433945161
+        ],
+        [
+          49393.07428175821,
+          49424.30572886618,
+          49417.202222967324,
+          49332.04289178548,
+          49197.69129324025,
+          49328.63381437645,
+          49357.347008861456,
+          49349.64080873912
+        ],
+        [
+          48697.60910972974,
+          48901.584217148156,
+          48951.49203262297,
+          48803.23352371889,
+          48737.00172191041,
+          48623.090639336915,
+          48798.70964184764,
+          48866.95933207128
+        ]
+      ]
+    },
+    "secondaryMetrics": {}
+  },
+  {
+    "jmhVersion": "1.37",
+    "benchmark": "io.bullet.borer.benchmarks.BorerDomBenchmark.decodeDom",
+    "mode": "thrpt",
+    "threads": 1,
+    "forks": 3,
+    "jvm": "/root/.sdkman/candidates/java/26.0.2.1+1-tem/bin/java",
+    "jvmArgs": [
+      "-server",
+      "-Xms2g",
+      "-Xmx2g",
+      "-XX:NewSize=1g",
+      "-XX:MaxNewSize=1g",
+      "-XX:MaxInlineLevel=18",
+      "-XX:InitialCodeCacheSize=512m",
+      "-XX:ReservedCodeCacheSize=512m",
+      "-XX:+UseParallelGC",
+      "-XX:+AlwaysPreTouch",
+      "--add-opens=java.base/java.lang=ALL-UNNAMED"
+    ],
+    "jdkVersion": "26.0.2.1",
+    "vmName": "OpenJDK 64-Bit Server VM",
+    "vmVersion": "26.0.2.1+1",
+    "warmupIterations": 15,
+    "warmupTime": "2 s",
+    "warmupBatchSize": 1,
+    "measurementIterations": 8,
+    "measurementTime": "2 s",
+    "measurementBatchSize": 1,
+    "params": {
+      "fileName": "twitter_api_response.json"
+    },
+    "primaryMetric": {
+      "score": 37880.576111088296,
+      "scoreError": 762.4889964531062,
+      "scoreConfidence": [
+        37118.08711463519,
+        38643.0651075414
+      ],
+      "scorePercentiles": {
+        "0.0": 36630.41026755384,
+        "50.0": 38039.85145716241,
+        "90.0": 39141.63167049711,
+        "95.0": 39156.088329834114,
+        "99.0": 39157.88564883884,
+        "99.9": 39157.88564883884,
+        "99.99": 39157.88564883884,
+        "99.999": 39157.88564883884,
+        "99.9999": 39157.88564883884,
+        "100.0": 39157.88564883884
+      },
+      "scoreUnit": "ops/s",
+      "rawData": [
+        [
+          36630.41026755384,
+          36633.18572507658,
+          36677.71885728528,
+          36690.890538754065,
+          36664.53166363048,
+          36693.19141253239,
+          36688.03511147452,
+          36684.78348767071
+        ],
+        [
+          39103.64944764608,
+          38264.1791721059,
+          39111.89706437768,
+          39036.116439304446,
+          39032.905995542096,
+          39132.56696817427,
+          39157.88564883884,
+          39150.69637281994
+        ],
+        [
+          38051.74043122925,
+          37587.29934244324,
+          37918.653141756884,
+          38055.253753661425,
+          38058.26613203936,
+          38034.60665906274,
+          38045.096255262084,
+          38030.26677787688
+        ]
+      ]
+    },
+    "secondaryMetrics": {}
+  },
+  {
+    "jmhVersion": "1.37",
+    "benchmark": "io.bullet.borer.benchmarks.BorerDomBenchmark.encodeDom",
+    "mode": "thrpt",
+    "threads": 1,
+    "forks": 3,
+    "jvm": "/root/.sdkman/candidates/java/26.0.2.1+1-tem/bin/java",
+    "jvmArgs": [
+      "-server",
+      "-Xms2g",
+      "-Xmx2g",
+      "-XX:NewSize=1g",
+      "-XX:MaxNewSize=1g",
+      "-XX:MaxInlineLevel=18",
+      "-XX:InitialCodeCacheSize=512m",
+      "-XX:ReservedCodeCacheSize=512m",
+      "-XX:+UseParallelGC",
+      "-XX:+AlwaysPreTouch",
+      "--add-opens=java.base/java.lang=ALL-UNNAMED"
+    ],
+    "jdkVersion": "26.0.2.1",
+    "vmName": "OpenJDK 64-Bit Server VM",
+    "vmVersion": "26.0.2.1+1",
+    "warmupIterations": 15,
+    "warmupTime": "2 s",
+    "warmupBatchSize": 1,
+    "measurementIterations": 8,
+    "measurementTime": "2 s",
+    "measurementBatchSize": 1,
+    "params": {
+      "fileName": "australia-abc.json"
+    },
+    "primaryMetric": {
+      "score": 15289.780373262125,
+      "scoreError": 48.7971614420789,
+      "scoreConfidence": [
+        15240.983211820047,
+        15338.577534704204
+      ],
+      "scorePercentiles": {
+        "0.0": 15119.288700629486,
+        "50.0": 15282.54957821528,
+        "90.0": 15376.497199170219,
+        "95.0": 15390.295884405745,
+        "99.0": 15394.622387183235,
+        "99.9": 15394.622387183235,
+        "99.99": 15394.622387183235,
+        "99.999": 15394.622387183235,
+        "99.9999": 15394.622387183235,
+        "100.0": 15394.622387183235
+      },
+      "scoreUnit": "ops/s",
+      "rawData": [
+        [
+          15366.288115023572,
+          15394.622387183235,
+          15365.0767252604,
+          15368.733284843584,
+          15295.701346705915,
+          15375.678022267162,
+          15377.316376073275,
+          15324.189827439977
+        ],
+        [
+          15265.334864127548,
+          15293.138176631648,
+          15274.165993056233,
+          15269.16897812546,
+          15275.148659620028,
+          15274.088834569618,
+          15232.158789958026,
+          15254.655958027506
+        ],
+        [
+          15291.811305985491,
+          15239.738263397145,
+          15119.288700629486,
+          15289.950496810532,
+          15291.386781631618,
+          15203.02330718598,
+          15252.247439683511,
+          15261.816324054038
+        ]
+      ]
+    },
+    "secondaryMetrics": {}
+  },
+  {
+    "jmhVersion": "1.37",
+    "benchmark": "io.bullet.borer.benchmarks.BorerDomBenchmark.encodeDom",
+    "mode": "thrpt",
+    "threads": 1,
+    "forks": 3,
+    "jvm": "/root/.sdkman/candidates/java/26.0.2.1+1-tem/bin/java",
+    "jvmArgs": [
+      "-server",
+      "-Xms2g",
+      "-Xmx2g",
+      "-XX:NewSize=1g",
+      "-XX:MaxNewSize=1g",
+      "-XX:MaxInlineLevel=18",
+      "-XX:InitialCodeCacheSize=512m",
+      "-XX:ReservedCodeCacheSize=512m",
+      "-XX:+UseParallelGC",
+      "-XX:+AlwaysPreTouch",
+      "--add-opens=java.base/java.lang=ALL-UNNAMED"
+    ],
+    "jdkVersion": "26.0.2.1",
+    "vmName": "OpenJDK 64-Bit Server VM",
+    "vmVersion": "26.0.2.1+1",
+    "warmupIterations": 15,
+    "warmupTime": "2 s",
+    "warmupBatchSize": 1,
+    "measurementIterations": 8,
+    "measurementTime": "2 s",
+    "measurementBatchSize": 1,
+    "params": {
+      "fileName": "bitcoin.json"
+    },
+    "primaryMetric": {
+      "score": 28220.62718331539,
+      "scoreError": 152.57188894203804,
+      "scoreConfidence": [
+        28068.055294373353,
+        28373.19907225743
+      ],
+      "scorePercentiles": {
+        "0.0": 27890.67426900988,
+        "50.0": 28296.83041306583,
+        "90.0": 28428.244495155963,
+        "95.0": 28457.619753172577,
+        "99.0": 28467.07076575895,
+        "99.9": 28467.07076575895,
+        "99.99": 28467.07076575895,
+        "99.999": 28467.07076575895,
+        "99.9999": 28467.07076575895,
+        "100.0": 28467.07076575895
+      },
+      "scoreUnit": "ops/s",
+      "rawData": [
+        [
+          28031.077373079028,
+          27890.67426900988,
+          27986.078723044488,
+          27898.190247048027,
+          27978.493235267484,
+          27950.146541760892,
+          27972.31098871342,
+          27977.49689548324
+        ],
+        [
+          28299.665252345658,
+          28417.955158194574,
+          28388.65380613225,
+          28419.442217302087,
+          28467.07076575895,
+          28429.266715413472,
+          28314.079799065843,
+          28289.768311966178
+        ],
+        [
+          28374.53105571952,
+          28277.91657195886,
+          28293.995573786004,
+          28203.133340820812,
+          28328.85416092381,
+          28301.879166743547,
+          28377.14995513283,
+          28427.222274898453
+        ]
+      ]
+    },
+    "secondaryMetrics": {}
+  },
+  {
+    "jmhVersion": "1.37",
+    "benchmark": "io.bullet.borer.benchmarks.BorerDomBenchmark.encodeDom",
+    "mode": "thrpt",
+    "threads": 1,
+    "forks": 3,
+    "jvm": "/root/.sdkman/candidates/java/26.0.2.1+1-tem/bin/java",
+    "jvmArgs": [
+      "-server",
+      "-Xms2g",
+      "-Xmx2g",
+      "-XX:NewSize=1g",
+      "-XX:MaxNewSize=1g",
+      "-XX:MaxInlineLevel=18",
+      "-XX:InitialCodeCacheSize=512m",
+      "-XX:ReservedCodeCacheSize=512m",
+      "-XX:+UseParallelGC",
+      "-XX:+AlwaysPreTouch",
+      "--add-opens=java.base/java.lang=ALL-UNNAMED"
+    ],
+    "jdkVersion": "26.0.2.1",
+    "vmName": "OpenJDK 64-Bit Server VM",
+    "vmVersion": "26.0.2.1+1",
+    "warmupIterations": 15,
+    "warmupTime": "2 s",
+    "warmupBatchSize": 1,
+    "measurementIterations": 8,
+    "measurementTime": "2 s",
+    "measurementBatchSize": 1,
+    "params": {
+      "fileName": "doj-blog.json"
+    },
+    "primaryMetric": {
+      "score": 3183.3317505114233,
+      "scoreError": 6.8139673286569336,
+      "scoreConfidence": [
+        3176.5177831827664,
+        3190.14571784008
+      ],
+      "scorePercentiles": {
+        "0.0": 3162.7521198199865,
+        "50.0": 3184.4378497085672,
+        "90.0": 3194.101094040022,
+        "95.0": 3196.7980067872486,
+        "99.0": 3197.370065405736,
+        "99.9": 3197.370065405736,
+        "99.99": 3197.370065405736,
+        "99.999": 3197.370065405736,
+        "99.9999": 3197.370065405736,
+        "100.0": 3197.370065405736
+      },
+      "scoreUnit": "ops/s",
+      "rawData": [
+        [
+          3178.4435705439882,
+          3193.1203571482574,
+          3165.225648501657,
+          3185.851980724559,
+          3189.144134568028,
+          3197.370065405736,
+          3190.650703023917,
+          3189.888225067029
+        ],
+        [
+          3180.7050548495513,
+          3189.4620557612893,
+          3178.770043141143,
+          3189.2633248216525,
+          3189.071944984218,
+          3185.0765663660377,
+          3195.081830931786,
+          3191.319950355715
+        ],
+        [
+          3174.249905701783,
+          3177.707310255042,
+          3162.7521198199865,
+          3178.334105632362,
+          3183.064836840026,
+          3183.7991330510963,
+          3173.607161163332,
+          3178.0019836159818
+        ]
+      ]
+    },
+    "secondaryMetrics": {}
+  },
+  {
+    "jmhVersion": "1.37",
+    "benchmark": "io.bullet.borer.benchmarks.BorerDomBenchmark.encodeDom",
+    "mode": "thrpt",
+    "threads": 1,
+    "forks": 3,
+    "jvm": "/root/.sdkman/candidates/java/26.0.2.1+1-tem/bin/java",
+    "jvmArgs": [
+      "-server",
+      "-Xms2g",
+      "-Xmx2g",
+      "-XX:NewSize=1g",
+      "-XX:MaxNewSize=1g",
+      "-XX:MaxInlineLevel=18",
+      "-XX:InitialCodeCacheSize=512m",
+      "-XX:ReservedCodeCacheSize=512m",
+      "-XX:+UseParallelGC",
+      "-XX:+AlwaysPreTouch",
+      "--add-opens=java.base/java.lang=ALL-UNNAMED"
+    ],
+    "jdkVersion": "26.0.2.1",
+    "vmName": "OpenJDK 64-Bit Server VM",
+    "vmVersion": "26.0.2.1+1",
+    "warmupIterations": 15,
+    "warmupTime": "2 s",
+    "warmupBatchSize": 1,
+    "measurementIterations": 8,
+    "measurementTime": "2 s",
+    "measurementBatchSize": 1,
+    "params": {
+      "fileName": "eu-lobby-country.json"
+    },
+    "primaryMetric": {
+      "score": 21703.244796488067,
+      "scoreError": 286.4791663950349,
+      "scoreConfidence": [
+        21416.765630093032,
+        21989.7239628831
+      ],
+      "scorePercentiles": {
+        "0.0": 21391.67985930192,
+        "50.0": 21475.87033186352,
+        "90.0": 22227.1301567826,
+        "95.0": 22236.999650572936,
+        "99.0": 22238.067642498776,
+        "99.9": 22238.067642498776,
+        "99.99": 22238.067642498776,
+        "99.999": 22238.067642498776,
+        "99.9999": 22238.067642498776,
+        "100.0": 22238.067642498776
+      },
+      "scoreUnit": "ops/s",
+      "rawData": [
+        [
+          22215.875403772086,
+          22208.965441906592,
+          22233.795674795412,
+          22220.464638769787,
+          22176.50216200464,
+          22238.067642498776,
+          22218.5800633524,
+          22209.464047326048
+        ],
+        [
+          21434.891034620243,
+          21408.64322790523,
+          21399.975712097465,
+          21391.67985930192,
+          21407.89995703047,
+          21396.39834947032,
+          21418.823387039174,
+          21411.393937566594
+        ],
+        [
+          21439.49119143212,
+          21483.15736810938,
+          21523.1537904524,
+          21418.239490693213,
+          21572.4152740503,
+          21468.58329561766,
+          21454.77021645879,
+          21526.64394944252
+        ]
+      ]
+    },
+    "secondaryMetrics": {}
+  },
+  {
+    "jmhVersion": "1.37",
+    "benchmark": "io.bullet.borer.benchmarks.BorerDomBenchmark.encodeDom",
+    "mode": "thrpt",
+    "threads": 1,
+    "forks": 3,
+    "jvm": "/root/.sdkman/candidates/java/26.0.2.1+1-tem/bin/java",
+    "jvmArgs": [
+      "-server",
+      "-Xms2g",
+      "-Xmx2g",
+      "-XX:NewSize=1g",
+      "-XX:MaxNewSize=1g",
+      "-XX:MaxInlineLevel=18",
+      "-XX:InitialCodeCacheSize=512m",
+      "-XX:ReservedCodeCacheSize=512m",
+      "-XX:+UseParallelGC",
+      "-XX:+AlwaysPreTouch",
+      "--add-opens=java.base/java.lang=ALL-UNNAMED"
+    ],
+    "jdkVersion": "26.0.2.1",
+    "vmName": "OpenJDK 64-Bit Server VM",
+    "vmVersion": "26.0.2.1+1",
+    "warmupIterations": 15,
+    "warmupTime": "2 s",
+    "warmupBatchSize": 1,
+    "measurementIterations": 8,
+    "measurementTime": "2 s",
+    "measurementBatchSize": 1,
+    "params": {
+      "fileName": "eu-lobby-financial.json"
+    },
+    "primaryMetric": {
+      "score": 4601.5215079149575,
+      "scoreError": 202.66752225654332,
+      "scoreConfidence": [
+        4398.853985658414,
+        4804.189030171501
+      ],
+      "scorePercentiles": {
+        "0.0": 4362.164998738107,
+        "50.0": 4460.56687177628,
+        "90.0": 4967.283324346685,
+        "95.0": 4968.290861558527,
+        "99.0": 4968.5281335387035,
+        "99.9": 4968.5281335387035,
+        "99.99": 4968.5281335387035,
+        "99.999": 4968.5281335387035,
+        "99.9999": 4968.5281335387035,
+        "100.0": 4968.5281335387035
+      },
+      "scoreUnit": "ops/s",
+      "rawData": [
+        [
+          4364.048589402975,
+          4370.0785529366485,
+          4388.427178761317,
+          4387.280337468884,
+          4386.641586881146,
+          4386.411379516763,
+          4389.375161472327,
+          4362.164998738107
+        ],
+        [
+          4951.867250462722,
+          4966.987603075373,
+          4964.753997278463,
+          4968.5281335387035,
+          4959.083382863845,
+          4959.646122525315,
+          4967.579045617996,
+          4965.356082692484
+        ],
+        [
+          4474.994000943694,
+          4447.387469435246,
+          4452.371369611935,
+          4471.778099360949,
+          4460.914299796094,
+          4460.219443756465,
+          4457.289757620862,
+          4473.332346200665
+        ]
+      ]
+    },
+    "secondaryMetrics": {}
+  },
+  {
+    "jmhVersion": "1.37",
+    "benchmark": "io.bullet.borer.benchmarks.BorerDomBenchmark.encodeDom",
+    "mode": "thrpt",
+    "threads": 1,
+    "forks": 3,
+    "jvm": "/root/.sdkman/candidates/java/26.0.2.1+1-tem/bin/java",
+    "jvmArgs": [
+      "-server",
+      "-Xms2g",
+      "-Xmx2g",
+      "-XX:NewSize=1g",
+      "-XX:MaxNewSize=1g",
+      "-XX:MaxInlineLevel=18",
+      "-XX:InitialCodeCacheSize=512m",
+      "-XX:ReservedCodeCacheSize=512m",
+      "-XX:+UseParallelGC",
+      "-XX:+AlwaysPreTouch",
+      "--add-opens=java.base/java.lang=ALL-UNNAMED"
+    ],
+    "jdkVersion": "26.0.2.1",
+    "vmName": "OpenJDK 64-Bit Server VM",
+    "vmVersion": "26.0.2.1+1",
+    "warmupIterations": 15,
+    "warmupTime": "2 s",
+    "warmupBatchSize": 1,
+    "measurementIterations": 8,
+    "measurementTime": "2 s",
+    "measurementBatchSize": 1,
+    "params": {
+      "fileName": "eu-lobby-repr.json"
+    },
+    "primaryMetric": {
+      "score": 1993.312899419567,
+      "scoreError": 11.410822516521108,
+      "scoreConfidence": [
+        1981.9020769030458,
+        2004.7237219360882
+      ],
+      "scorePercentiles": {
+        "0.0": 1968.1702253375083,
+        "50.0": 2001.0634743156238,
+        "90.0": 2008.9373068529035,
+        "95.0": 2009.4839978820487,
+        "99.0": 2009.6604839385225,
+        "99.9": 2009.6604839385225,
+        "99.99": 2009.6604839385225,
+        "99.999": 2009.6604839385225,
+        "99.9999": 2009.6604839385225,
+        "100.0": 2009.6604839385225
+      },
+      "scoreUnit": "ops/s",
+      "rawData": [
+        [
+          2003.6273253174909,
+          2002.2002856337429,
+          2008.92007399318,
+          1976.8349368987422,
+          2002.1885290067019,
+          1999.723111338973,
+          2005.780572619807,
+          2005.9878602663407
+        ],
+        [
+          1970.5639447427695,
+          1969.6463411360405,
+          1981.557995655047,
+          1977.6347219674963,
+          1978.836269622043,
+          1968.1702253375083,
+          1976.6118695283817,
+          1979.361220546905
+        ],
+        [
+          2001.1037204296915,
+          2001.0232282015559,
+          2007.7217026677672,
+          2007.6208266773278,
+          2008.9545397126271,
+          1992.2457467176444,
+          2009.6604839385225,
+          2003.5340541133073
+        ]
+      ]
+    },
+    "secondaryMetrics": {}
+  },
+  {
+    "jmhVersion": "1.37",
+    "benchmark": "io.bullet.borer.benchmarks.BorerDomBenchmark.encodeDom",
+    "mode": "thrpt",
+    "threads": 1,
+    "forks": 3,
+    "jvm": "/root/.sdkman/candidates/java/26.0.2.1+1-tem/bin/java",
+    "jvmArgs": [
+      "-server",
+      "-Xms2g",
+      "-Xmx2g",
+      "-XX:NewSize=1g",
+      "-XX:MaxNewSize=1g",
+      "-XX:MaxInlineLevel=18",
+      "-XX:InitialCodeCacheSize=512m",
+      "-XX:ReservedCodeCacheSize=512m",
+      "-XX:+UseParallelGC",
+      "-XX:+AlwaysPreTouch",
+      "--add-opens=java.base/java.lang=ALL-UNNAMED"
+    ],
+    "jdkVersion": "26.0.2.1",
+    "vmName": "OpenJDK 64-Bit Server VM",
+    "vmVersion": "26.0.2.1+1",
+    "warmupIterations": 15,
+    "warmupTime": "2 s",
+    "warmupBatchSize": 1,
+    "measurementIterations": 8,
+    "measurementTime": "2 s",
+    "measurementBatchSize": 1,
+    "params": {
+      "fileName": "github-events.json"
+    },
+    "primaryMetric": {
+      "score": 2832.004692837653,
+      "scoreError": 36.175359141088165,
+      "scoreConfidence": [
+        2795.8293336965644,
+        2868.180051978741
+      ],
+      "scorePercentiles": {
+        "0.0": 2772.7316661202794,
+        "50.0": 2812.4513720160276,
+        "90.0": 2899.5042537978607,
+        "95.0": 2904.4509895670203,
+        "99.0": 2904.8499091145895,
+        "99.9": 2904.8499091145895,
+        "99.99": 2904.8499091145895,
+        "99.999": 2904.8499091145895,
+        "99.9999": 2904.8499091145895,
+        "100.0": 2904.8499091145895
+      },
+      "scoreUnit": "ops/s",
+      "rawData": [
+        [
+          2824.08277603946,
+          2811.4033625726934,
+          2811.7849574617476,
+          2807.0760924061324,
+          2808.8947379574174,
+          2813.117786570307,
+          2813.258706330882,
+          2814.3129066561596
+        ],
+        [
+          2802.3875718248287,
+          2791.2112902169347,
+          2796.7859777430963,
+          2780.7660779705734,
+          2787.3470305099386,
+          2776.2233235552476,
+          2799.3593078358563,
+          2772.7316661202794
+        ],
+        [
+          2892.484084968669,
+          2895.1966495192814,
+          2886.107124296315,
+          2891.4843096781474,
+          2895.7542766714087,
+          2888.2384711593827,
+          2904.8499091145895,
+          2903.2542309243127
+        ]
+      ]
+    },
+    "secondaryMetrics": {}
+  },
+  {
+    "jmhVersion": "1.37",
+    "benchmark": "io.bullet.borer.benchmarks.BorerDomBenchmark.encodeDom",
+    "mode": "thrpt",
+    "threads": 1,
+    "forks": 3,
+    "jvm": "/root/.sdkman/candidates/java/26.0.2.1+1-tem/bin/java",
+    "jvmArgs": [
+      "-server",
+      "-Xms2g",
+      "-Xmx2g",
+      "-XX:NewSize=1g",
+      "-XX:MaxNewSize=1g",
+      "-XX:MaxInlineLevel=18",
+      "-XX:InitialCodeCacheSize=512m",
+      "-XX:ReservedCodeCacheSize=512m",
+      "-XX:+UseParallelGC",
+      "-XX:+AlwaysPreTouch",
+      "--add-opens=java.base/java.lang=ALL-UNNAMED"
+    ],
+    "jdkVersion": "26.0.2.1",
+    "vmName": "OpenJDK 64-Bit Server VM",
+    "vmVersion": "26.0.2.1+1",
+    "warmupIterations": 15,
+    "warmupTime": "2 s",
+    "warmupBatchSize": 1,
+    "measurementIterations": 8,
+    "measurementTime": "2 s",
+    "measurementBatchSize": 1,
+    "params": {
+      "fileName": "github-gists.json"
+    },
+    "primaryMetric": {
+      "score": 4826.135013487623,
+      "scoreError": 118.77864110303828,
+      "scoreConfidence": [
+        4707.356372384585,
+        4944.913654590661
+      ],
+      "scorePercentiles": {
+        "0.0": 4587.69191706419,
+        "50.0": 4898.7357793557185,
+        "90.0": 4970.729832593167,
+        "95.0": 4987.5618984090725,
+        "99.0": 4992.137558315426,
+        "99.9": 4992.137558315426,
+        "99.99": 4992.137558315426,
+        "99.999": 4992.137558315426,
+        "99.9999": 4992.137558315426,
+        "100.0": 4992.137558315426
+      },
+      "scoreUnit": "ops/s",
+      "rawData": [
+        [
+          4944.550960194629,
+          4967.624746496322,
+          4934.845209209706,
+          4973.834918690012,
+          4957.930433104562,
+          4962.000201617376,
+          4957.189112919287,
+          4992.137558315426
+        ],
+        [
+          4594.020258566567,
+          4639.661852580114,
+          4587.69191706419,
+          4657.945473920303,
+          4624.408436423996,
+          4607.350033075844,
+          4613.654861243275,
+          4607.291445267195
+        ],
+        [
+          4892.14385281111,
+          4897.948004358677,
+          4899.523554352759,
+          4915.742312058731,
+          4891.470866324286,
+          4908.208953586958,
+          4908.546181123176,
+          4891.519180398423
+        ]
+      ]
+    },
+    "secondaryMetrics": {}
+  },
+  {
+    "jmhVersion": "1.37",
+    "benchmark": "io.bullet.borer.benchmarks.BorerDomBenchmark.encodeDom",
+    "mode": "thrpt",
+    "threads": 1,
+    "forks": 3,
+    "jvm": "/root/.sdkman/candidates/java/26.0.2.1+1-tem/bin/java",
+    "jvmArgs": [
+      "-server",
+      "-Xms2g",
+      "-Xmx2g",
+      "-XX:NewSize=1g",
+      "-XX:MaxNewSize=1g",
+      "-XX:MaxInlineLevel=18",
+      "-XX:InitialCodeCacheSize=512m",
+      "-XX:ReservedCodeCacheSize=512m",
+      "-XX:+UseParallelGC",
+      "-XX:+AlwaysPreTouch",
+      "--add-opens=java.base/java.lang=ALL-UNNAMED"
+    ],
+    "jdkVersion": "26.0.2.1",
+    "vmName": "OpenJDK 64-Bit Server VM",
+    "vmVersion": "26.0.2.1+1",
+    "warmupIterations": 15,
+    "warmupTime": "2 s",
+    "warmupBatchSize": 1,
+    "measurementIterations": 8,
+    "measurementTime": "2 s",
+    "measurementBatchSize": 1,
+    "params": {
+      "fileName": "json-generator.json"
+    },
+    "primaryMetric": {
+      "score": 41625.511390434905,
+      "scoreError": 389.62854639574357,
+      "scoreConfidence": [
+        41235.88284403916,
+        42015.13993683065
+      ],
+      "scorePercentiles": {
+        "0.0": 40277.58907656307,
+        "50.0": 41771.488137238775,
+        "90.0": 42083.62614849096,
+        "95.0": 42205.755697496614,
+        "99.0": 42244.741923706984,
+        "99.9": 42244.741923706984,
+        "99.99": 42244.741923706984,
+        "99.999": 42244.741923706984,
+        "99.9999": 42244.741923706984,
+        "100.0": 42244.741923706984
+      },
+      "scoreUnit": "ops/s",
+      "rawData": [
+        [
+          42078.455278116424,
+          41942.40931487711,
+          41943.828246944664,
+          42004.49167891035,
+          42021.69529438067,
+          42088.79701886551,
+          42032.528661610726,
+          42042.11341453595
+        ],
+        [
+          41492.030002247186,
+          41597.707282999225,
+          41676.449535215295,
+          41468.546236665636,
+          40873.41886196154,
+          41237.883098416634,
+          40980.39120352695,
+          41020.25366125337
+        ],
+        [
+          40277.58907656307,
+          41102.5505872451,
+          41201.46140545459,
+          41723.12467273415,
+          41819.85160174341,
+          42067.58125180683,
+          42074.37406065649,
+          42244.741923706984
+        ]
+      ]
+    },
+    "secondaryMetrics": {}
+  },
+  {
+    "jmhVersion": "1.37",
+    "benchmark": "io.bullet.borer.benchmarks.BorerDomBenchmark.encodeDom",
+    "mode": "thrpt",
+    "threads": 1,
+    "forks": 3,
+    "jvm": "/root/.sdkman/candidates/java/26.0.2.1+1-tem/bin/java",
+    "jvmArgs": [
+      "-server",
+      "-Xms2g",
+      "-Xmx2g",
+      "-XX:NewSize=1g",
+      "-XX:MaxNewSize=1g",
+      "-XX:MaxInlineLevel=18",
+      "-XX:InitialCodeCacheSize=512m",
+      "-XX:ReservedCodeCacheSize=512m",
+      "-XX:+UseParallelGC",
+      "-XX:+AlwaysPreTouch",
+      "--add-opens=java.base/java.lang=ALL-UNNAMED"
+    ],
+    "jdkVersion": "26.0.2.1",
+    "vmName": "OpenJDK 64-Bit Server VM",
+    "vmVersion": "26.0.2.1+1",
+    "warmupIterations": 15,
+    "warmupTime": "2 s",
+    "warmupBatchSize": 1,
+    "measurementIterations": 8,
+    "measurementTime": "2 s",
+    "measurementBatchSize": 1,
+    "params": {
+      "fileName": "meteorites.json"
+    },
+    "primaryMetric": {
+      "score": 1008.3433189819378,
+      "scoreError": 30.5364844215238,
+      "scoreConfidence": [
+        977.806834560414,
+        1038.8798034034617
+      ],
+      "scorePercentiles": {
+        "0.0": 971.9078369650018,
+        "50.0": 985.4172580819857,
+        "90.0": 1065.6629281894639,
+        "95.0": 1067.3953907154864,
+        "99.0": 1067.664040112135,
+        "99.9": 1067.664040112135,
+        "99.99": 1067.664040112135,
+        "99.999": 1067.664040112135,
+        "99.9999": 1067.664040112135,
+        "100.0": 1067.664040112135
+      },
+      "scoreUnit": "ops/s",
+      "rawData": [
+        [
+          976.1463968246287,
+          971.9078369650018,
+          972.9227654097438,
+          981.0739887324097,
+          981.2235549817373,
+          981.1971191672699,
+          973.3958832597642,
+          981.0595411174619
+        ],
+        [
+          985.4274390659344,
+          985.9281069789423,
+          984.5151617253961,
+          981.713439411782,
+          985.9836507149489,
+          985.4070770980368,
+          985.44043243205,
+          983.2393688075528
+        ],
+        [
+          1066.5894425255412,
+          1056.0803469366583,
+          1057.9999886763514,
+          1064.5543307167713,
+          1063.6978390777956,
+          1067.664040112135,
+          1062.3354909752095,
+          1064.7364138533865
+        ]
+      ]
+    },
+    "secondaryMetrics": {}
+  },
+  {
+    "jmhVersion": "1.37",
+    "benchmark": "io.bullet.borer.benchmarks.BorerDomBenchmark.encodeDom",
+    "mode": "thrpt",
+    "threads": 1,
+    "forks": 3,
+    "jvm": "/root/.sdkman/candidates/java/26.0.2.1+1-tem/bin/java",
+    "jvmArgs": [
+      "-server",
+      "-Xms2g",
+      "-Xmx2g",
+      "-XX:NewSize=1g",
+      "-XX:MaxNewSize=1g",
+      "-XX:MaxInlineLevel=18",
+      "-XX:InitialCodeCacheSize=512m",
+      "-XX:ReservedCodeCacheSize=512m",
+      "-XX:+UseParallelGC",
+      "-XX:+AlwaysPreTouch",
+      "--add-opens=java.base/java.lang=ALL-UNNAMED"
+    ],
+    "jdkVersion": "26.0.2.1",
+    "vmName": "OpenJDK 64-Bit Server VM",
+    "vmVersion": "26.0.2.1+1",
+    "warmupIterations": 15,
+    "warmupTime": "2 s",
+    "warmupBatchSize": 1,
+    "measurementIterations": 8,
+    "measurementTime": "2 s",
+    "measurementBatchSize": 1,
+    "params": {
+      "fileName": "movies.json"
+    },
+    "primaryMetric": {
+      "score": 37.09463243149013,
+      "scoreError": 1.0582162291500463,
+      "scoreConfidence": [
+        36.036416202340085,
+        38.15284866064018
+      ],
+      "scorePercentiles": {
+        "0.0": 34.43975924739555,
+        "50.0": 37.71654814454103,
+        "90.0": 38.639004741824365,
+        "95.0": 38.95741506961562,
+        "99.0": 39.06112888175469,
+        "99.9": 39.06112888175469,
+        "99.99": 39.06112888175469,
+        "99.999": 39.06112888175469,
+        "99.9999": 39.06112888175469,
+        "100.0": 39.06112888175469
+      },
+      "scoreUnit": "ops/s",
+      "rawData": [
+        [
+          38.16084187348897,
+          38.31545140600679,
+          38.1819817206103,
+          37.828160267130045,
+          38.646273633198405,
+          38.10331271739743,
+          37.26794162090438,
+          38.16576478428358
+        ],
+        [
+          37.077910297162454,
+          37.10513668991858,
+          38.63173585045032,
+          39.06112888175469,
+          37.75327613007603,
+          37.83038107420421,
+          37.701276106592786,
+          37.73182018248927
+        ],
+        [
+          35.61337602592305,
+          34.82690722374361,
+          34.43975924739555,
+          35.1061704317442,
+          35.32749335933807,
+          35.98265233151915,
+          35.52825879956142,
+          35.88416770086997
+        ]
+      ]
+    },
+    "secondaryMetrics": {}
+  },
+  {
+    "jmhVersion": "1.37",
+    "benchmark": "io.bullet.borer.benchmarks.BorerDomBenchmark.encodeDom",
+    "mode": "thrpt",
+    "threads": 1,
+    "forks": 3,
+    "jvm": "/root/.sdkman/candidates/java/26.0.2.1+1-tem/bin/java",
+    "jvmArgs": [
+      "-server",
+      "-Xms2g",
+      "-Xmx2g",
+      "-XX:NewSize=1g",
+      "-XX:MaxNewSize=1g",
+      "-XX:MaxInlineLevel=18",
+      "-XX:InitialCodeCacheSize=512m",
+      "-XX:ReservedCodeCacheSize=512m",
+      "-XX:+UseParallelGC",
+      "-XX:+AlwaysPreTouch",
+      "--add-opens=java.base/java.lang=ALL-UNNAMED"
+    ],
+    "jdkVersion": "26.0.2.1",
+    "vmName": "OpenJDK 64-Bit Server VM",
+    "vmVersion": "26.0.2.1+1",
+    "warmupIterations": 15,
+    "warmupTime": "2 s",
+    "warmupBatchSize": 1,
+    "measurementIterations": 8,
+    "measurementTime": "2 s",
+    "measurementBatchSize": 1,
+    "params": {
+      "fileName": "reddit-scala.json"
+    },
+    "primaryMetric": {
+      "score": 3021.760897109825,
+      "scoreError": 49.80986885496279,
+      "scoreConfidence": [
+        2971.951028254862,
+        3071.5707659647874
+      ],
+      "scorePercentiles": {
+        "0.0": 2884.8309305805715,
+        "50.0": 3043.6428400688405,
+        "90.0": 3080.4600153235033,
+        "95.0": 3087.937256673414,
+        "99.0": 3089.2063504519024,
+        "99.9": 3089.2063504519024,
+        "99.99": 3089.2063504519024,
+        "99.999": 3089.2063504519024,
+        "99.9999": 3089.2063504519024,
+        "100.0": 3089.2063504519024
+      },
+      "scoreUnit": "ops/s",
+      "rawData": [
+        [
+          3089.2063504519024,
+          3063.4354500542354,
+          3053.6459358610286,
+          3021.2113399706027,
+          2894.716980504132,
+          2884.8309305805715,
+          2892.125815095335,
+          2909.0083049359528
+        ],
+        [
+          3031.2683003325924,
+          2990.547586852551,
+          3037.980102870046,
+          3059.4910827235544,
+          3076.790055309058,
+          3074.223605140385,
+          3064.4007778786913,
+          3062.654288081743
+        ],
+        [
+          3042.1783380526754,
+          2956.80211191113,
+          3043.9677911494114,
+          3026.5788607237387,
+          3043.3178889882697,
+          3072.7825251537524,
+          3046.9671326764856,
+          3084.129975337949
+        ]
+      ]
+    },
+    "secondaryMetrics": {}
+  },
+  {
+    "jmhVersion": "1.37",
+    "benchmark": "io.bullet.borer.benchmarks.BorerDomBenchmark.encodeDom",
+    "mode": "thrpt",
+    "threads": 1,
+    "forks": 3,
+    "jvm": "/root/.sdkman/candidates/java/26.0.2.1+1-tem/bin/java",
+    "jvmArgs": [
+      "-server",
+      "-Xms2g",
+      "-Xmx2g",
+      "-XX:NewSize=1g",
+      "-XX:MaxNewSize=1g",
+      "-XX:MaxInlineLevel=18",
+      "-XX:InitialCodeCacheSize=512m",
+      "-XX:ReservedCodeCacheSize=512m",
+      "-XX:+UseParallelGC",
+      "-XX:+AlwaysPreTouch",
+      "--add-opens=java.base/java.lang=ALL-UNNAMED"
+    ],
+    "jdkVersion": "26.0.2.1",
+    "vmName": "OpenJDK 64-Bit Server VM",
+    "vmVersion": "26.0.2.1+1",
+    "warmupIterations": 15,
+    "warmupTime": "2 s",
+    "warmupBatchSize": 1,
+    "measurementIterations": 8,
+    "measurementTime": "2 s",
+    "measurementBatchSize": 1,
+    "params": {
+      "fileName": "rick-morty.json"
+    },
+    "primaryMetric": {
+      "score": 17275.85362473384,
+      "scoreError": 210.39143303663752,
+      "scoreConfidence": [
+        17065.462191697203,
+        17486.24505777048
+      ],
+      "scorePercentiles": {
+        "0.0": 16597.37215463513,
+        "50.0": 17375.978292762484,
+        "90.0": 17505.079184678623,
+        "95.0": 17510.68939639425,
+        "99.0": 17511.967412210415,
+        "99.9": 17511.967412210415,
+        "99.99": 17511.967412210415,
+        "99.999": 17511.967412210415,
+        "99.9999": 17511.967412210415,
+        "100.0": 17511.967412210415
+      },
+      "scoreUnit": "ops/s",
+      "rawData": [
+        [
+          17212.268843241298,
+          16949.90268119154,
+          16597.37215463513,
+          16655.80412376803,
+          16840.305819294117,
+          16919.246440970295,
+          17341.98354176722,
+          17449.36019368413
+        ],
+        [
+          17441.40420453294,
+          17489.848400347306,
+          17506.85534894576,
+          17485.818799751512,
+          17503.303020411484,
+          17479.078575111653,
+          17446.573017286955,
+          17511.967412210415
+        ],
+        [
+          17422.51949492069,
+          17317.573575797855,
+          17350.729995319347,
+          17388.993261122916,
+          17362.963324402048,
+          17235.215242735718,
+          17319.283537766423,
+          17392.115984397497
+        ]
+      ]
+    },
+    "secondaryMetrics": {}
+  },
+  {
+    "jmhVersion": "1.37",
+    "benchmark": "io.bullet.borer.benchmarks.BorerDomBenchmark.encodeDom",
+    "mode": "thrpt",
+    "threads": 1,
+    "forks": 3,
+    "jvm": "/root/.sdkman/candidates/java/26.0.2.1+1-tem/bin/java",
+    "jvmArgs": [
+      "-server",
+      "-Xms2g",
+      "-Xmx2g",
+      "-XX:NewSize=1g",
+      "-XX:MaxNewSize=1g",
+      "-XX:MaxInlineLevel=18",
+      "-XX:InitialCodeCacheSize=512m",
+      "-XX:ReservedCodeCacheSize=512m",
+      "-XX:+UseParallelGC",
+      "-XX:+AlwaysPreTouch",
+      "--add-opens=java.base/java.lang=ALL-UNNAMED"
+    ],
+    "jdkVersion": "26.0.2.1",
+    "vmName": "OpenJDK 64-Bit Server VM",
+    "vmVersion": "26.0.2.1+1",
+    "warmupIterations": 15,
+    "warmupTime": "2 s",
+    "warmupBatchSize": 1,
+    "measurementIterations": 8,
+    "measurementTime": "2 s",
+    "measurementBatchSize": 1,
+    "params": {
+      "fileName": "temp-anomaly.json"
+    },
+    "primaryMetric": {
+      "score": 108234.52978200359,
+      "scoreError": 2076.2053362337056,
+      "scoreConfidence": [
+        106158.32444576989,
+        110310.7351182373
+      ],
+      "scorePercentiles": {
+        "0.0": 105526.33735010978,
+        "50.0": 107046.36902153713,
+        "90.0": 112038.22404500644,
+        "95.0": 112048.4815887098,
+        "99.0": 112051.18109391621,
+        "99.9": 112051.18109391621,
+        "99.99": 112051.18109391621,
+        "99.999": 112051.18109391621,
+        "99.9999": 112051.18109391621,
+        "100.0": 112051.18109391621
+      },
+      "scoreUnit": "ops/s",
+      "rawData": [
+        [
+          106956.86884188154,
+          106101.46761063057,
+          107165.47520562189,
+          106415.82678231478,
+          107183.06166497324,
+          106461.0858454133,
+          107135.86920119272,
+          107220.33878618207
+        ],
+        [
+          111569.1813391191,
+          111753.57307088585,
+          112036.06501692235,
+          111974.52595882908,
+          112051.18109391621,
+          112040.38307309053,
+          111920.23174097158,
+          111964.97419300737
+        ],
+        [
+          105819.07380538656,
+          106088.08801780893,
+          106190.33615126078,
+          105750.88219552772,
+          106169.41654506198,
+          105727.56155634992,
+          106406.90972162792,
+          105526.33735010978
+        ]
+      ]
+    },
+    "secondaryMetrics": {}
+  },
+  {
+    "jmhVersion": "1.37",
+    "benchmark": "io.bullet.borer.benchmarks.BorerDomBenchmark.encodeDom",
+    "mode": "thrpt",
+    "threads": 1,
+    "forks": 3,
+    "jvm": "/root/.sdkman/candidates/java/26.0.2.1+1-tem/bin/java",
+    "jvmArgs": [
+      "-server",
+      "-Xms2g",
+      "-Xmx2g",
+      "-XX:NewSize=1g",
+      "-XX:MaxNewSize=1g",
+      "-XX:MaxInlineLevel=18",
+      "-XX:InitialCodeCacheSize=512m",
+      "-XX:ReservedCodeCacheSize=512m",
+      "-XX:+UseParallelGC",
+      "-XX:+AlwaysPreTouch",
+      "--add-opens=java.base/java.lang=ALL-UNNAMED"
+    ],
+    "jdkVersion": "26.0.2.1",
+    "vmName": "OpenJDK 64-Bit Server VM",
+    "vmVersion": "26.0.2.1+1",
+    "warmupIterations": 15,
+    "warmupTime": "2 s",
+    "warmupBatchSize": 1,
+    "measurementIterations": 8,
+    "measurementTime": "2 s",
+    "measurementBatchSize": 1,
+    "params": {
+      "fileName": "thai-cinemas.json"
+    },
+    "primaryMetric": {
+      "score": 33789.91202212935,
+      "scoreError": 287.79672864671375,
+      "scoreConfidence": [
+        33502.11529348264,
+        34077.70875077606
+      ],
+      "scorePercentiles": {
+        "0.0": 32942.65865895941,
+        "50.0": 33964.91834034161,
+        "90.0": 34125.75342234592,
+        "95.0": 34165.16207947963,
+        "99.0": 34174.67269296843,
+        "99.9": 34174.67269296843,
+        "99.99": 34174.67269296843,
+        "99.999": 34174.67269296843,
+        "99.9999": 34174.67269296843,
+        "100.0": 34174.67269296843
+      },
+      "scoreUnit": "ops/s",
+      "rawData": [
+        [
+          34025.63583120411,
+          34050.68559139125,
+          34114.87660567858,
+          33973.95166649174,
+          34136.630239013255,
+          34025.78690659517,
+          34106.12540352807,
+          34029.48053603931
+        ],
+        [
+          33348.877961962826,
+          33342.58711656118,
+          32942.65865895941,
+          33061.82238471795,
+          33789.135902945796,
+          33055.34881706959,
+          33579.60370821233,
+          33704.999752023
+        ],
+        [
+          33699.55272031312,
+          34174.67269296843,
+          33968.10356329281,
+          33957.36308671277,
+          33801.85561913457,
+          33995.247993364355,
+          33961.73311739042,
+          34111.15265553434
+        ]
+      ]
+    },
+    "secondaryMetrics": {}
+  },
+  {
+    "jmhVersion": "1.37",
+    "benchmark": "io.bullet.borer.benchmarks.BorerDomBenchmark.encodeDom",
+    "mode": "thrpt",
+    "threads": 1,
+    "forks": 3,
+    "jvm": "/root/.sdkman/candidates/java/26.0.2.1+1-tem/bin/java",
+    "jvmArgs": [
+      "-server",
+      "-Xms2g",
+      "-Xmx2g",
+      "-XX:NewSize=1g",
+      "-XX:MaxNewSize=1g",
+      "-XX:MaxInlineLevel=18",
+      "-XX:InitialCodeCacheSize=512m",
+      "-XX:ReservedCodeCacheSize=512m",
+      "-XX:+UseParallelGC",
+      "-XX:+AlwaysPreTouch",
+      "--add-opens=java.base/java.lang=ALL-UNNAMED"
+    ],
+    "jdkVersion": "26.0.2.1",
+    "vmName": "OpenJDK 64-Bit Server VM",
+    "vmVersion": "26.0.2.1+1",
+    "warmupIterations": 15,
+    "warmupTime": "2 s",
+    "warmupBatchSize": 1,
+    "measurementIterations": 8,
+    "measurementTime": "2 s",
+    "measurementBatchSize": 1,
+    "params": {
+      "fileName": "turkish.json"
+    },
+    "primaryMetric": {
+      "score": 520.0310826365711,
+      "scoreError": 7.269631398813066,
+      "scoreConfidence": [
+        512.761451237758,
+        527.3007140353842
+      ],
+      "scorePercentiles": {
+        "0.0": 502.9693057686741,
+        "50.0": 518.4927802361894,
+        "90.0": 531.0350865978453,
+        "95.0": 531.6331695093976,
+        "99.0": 531.8114324295349,
+        "99.9": 531.8114324295349,
+        "99.99": 531.8114324295349,
+        "99.999": 531.8114324295349,
+        "99.9999": 531.8114324295349,
+        "100.0": 531.8114324295349
+      },
+      "scoreUnit": "ops/s",
+      "rawData": [
+        [
+          508.2190554896872,
+          504.5131259142505,
+          502.9693057686741,
+          518.280286215685,
+          504.46334634306345,
+          524.7979845262355,
+          521.8158376236909,
+          524.2391999101111
+        ],
+        [
+          530.5653735795327,
+          530.4088113215444,
+          530.9717924467047,
+          530.6515977748971,
+          530.5722232268761,
+          529.8473160183322,
+          531.8114324295349,
+          531.0983807489857
+        ],
+        [
+          514.8152425909237,
+          514.1218288307986,
+          513.4697403126489,
+          517.3672065830356,
+          517.1803205002924,
+          518.7052742566938,
+          515.4411406748404,
+          514.4201601906678
+        ]
+      ]
+    },
+    "secondaryMetrics": {}
+  },
+  {
+    "jmhVersion": "1.37",
+    "benchmark": "io.bullet.borer.benchmarks.BorerDomBenchmark.encodeDom",
+    "mode": "thrpt",
+    "threads": 1,
+    "forks": 3,
+    "jvm": "/root/.sdkman/candidates/java/26.0.2.1+1-tem/bin/java",
+    "jvmArgs": [
+      "-server",
+      "-Xms2g",
+      "-Xmx2g",
+      "-XX:NewSize=1g",
+      "-XX:MaxNewSize=1g",
+      "-XX:MaxInlineLevel=18",
+      "-XX:InitialCodeCacheSize=512m",
+      "-XX:ReservedCodeCacheSize=512m",
+      "-XX:+UseParallelGC",
+      "-XX:+AlwaysPreTouch",
+      "--add-opens=java.base/java.lang=ALL-UNNAMED"
+    ],
+    "jdkVersion": "26.0.2.1",
+    "vmName": "OpenJDK 64-Bit Server VM",
+    "vmVersion": "26.0.2.1+1",
+    "warmupIterations": 15,
+    "warmupTime": "2 s",
+    "warmupBatchSize": 1,
+    "measurementIterations": 8,
+    "measurementTime": "2 s",
+    "measurementBatchSize": 1,
+    "params": {
+      "fileName": "twitter_api_compact_response.json"
+    },
+    "primaryMetric": {
+      "score": 29828.810038320324,
+      "scoreError": 65.8816563172482,
+      "scoreConfidence": [
+        29762.928382003076,
+        29894.69169463757
+      ],
+      "scorePercentiles": {
+        "0.0": 29606.825556303844,
+        "50.0": 29849.826885094797,
+        "90.0": 29918.74791550421,
+        "95.0": 29925.51238349569,
+        "99.0": 29927.518993711663,
+        "99.9": 29927.518993711663,
+        "99.99": 29927.518993711663,
+        "99.999": 29927.518993711663,
+        "99.9999": 29927.518993711663,
+        "100.0": 29927.518993711663
+      },
+      "scoreUnit": "ops/s",
+      "rawData": [
+        [
+          29918.003278160646,
+          29853.145367607085,
+          29810.106730455926,
+          29680.153020885784,
+          29802.57999637743,
+          29606.825556303844,
+          29865.46520582038,
+          29919.492552847776
+        ],
+        [
+          29846.50840258251,
+          29900.76636728602,
+          29904.820284388155,
+          29899.200225536366,
+          29816.609280658853,
+          29904.8221427964,
+          29927.518993711663,
+          29871.251024158428
+        ],
+        [
+          29838.039365301036,
+          29892.11098707505,
+          29789.467918722603,
+          29756.675078396765,
+          29860.617373226047,
+          29820.409370434405,
+          29727.853552157154,
+          29678.998844797316
+        ]
+      ]
+    },
+    "secondaryMetrics": {}
+  },
+  {
+    "jmhVersion": "1.37",
+    "benchmark": "io.bullet.borer.benchmarks.BorerDomBenchmark.encodeDom",
+    "mode": "thrpt",
+    "threads": 1,
+    "forks": 3,
+    "jvm": "/root/.sdkman/candidates/java/26.0.2.1+1-tem/bin/java",
+    "jvmArgs": [
+      "-server",
+      "-Xms2g",
+      "-Xmx2g",
+      "-XX:NewSize=1g",
+      "-XX:MaxNewSize=1g",
+      "-XX:MaxInlineLevel=18",
+      "-XX:InitialCodeCacheSize=512m",
+      "-XX:ReservedCodeCacheSize=512m",
+      "-XX:+UseParallelGC",
+      "-XX:+AlwaysPreTouch",
+      "--add-opens=java.base/java.lang=ALL-UNNAMED"
+    ],
+    "jdkVersion": "26.0.2.1",
+    "vmName": "OpenJDK 64-Bit Server VM",
+    "vmVersion": "26.0.2.1+1",
+    "warmupIterations": 15,
+    "warmupTime": "2 s",
+    "warmupBatchSize": 1,
+    "measurementIterations": 8,
+    "measurementTime": "2 s",
+    "measurementBatchSize": 1,
+    "params": {
+      "fileName": "twitter_api_response.json"
+    },
+    "primaryMetric": {
+      "score": 27328.33743219693,
+      "scoreError": 125.05856187970097,
+      "scoreConfidence": [
+        27203.27887031723,
+        27453.395994076633
+      ],
+      "scorePercentiles": {
+        "0.0": 27108.587683762253,
+        "50.0": 27272.00065293486,
+        "90.0": 27621.386788695774,
+        "95.0": 27663.103230495482,
+        "99.0": 27671.601555593843,
+        "99.9": 27671.601555593843,
+        "99.99": 27671.601555593843,
+        "99.999": 27671.601555593843,
+        "99.9999": 27671.601555593843,
+        "100.0": 27671.601555593843
+      },
+      "scoreUnit": "ops/s",
+      "rawData": [
+        [
+          27257.79181943885,
+          27338.021425625466,
+          27209.194475014086,
+          27204.574487422356,
+          27173.098729645462,
+          27286.20948643087,
+          27205.513701705557,
+          27303.943463513653
+        ],
+        [
+          27671.601555593843,
+          27605.165322191144,
+          27419.28675389392,
+          27522.860094403553,
+          27482.20717812364,
+          27409.77236446052,
+          27637.6082552004,
+          27496.522250374634
+        ],
+        [
+          27233.867982629592,
+          27108.587683762253,
+          27187.99055022279,
+          27296.491711728362,
+          27190.057292147325,
+          27229.148736431867,
+          27210.621750843045,
+          27199.961301923235
+        ]
+      ]
+    },
+    "secondaryMetrics": {}
+  },
+  {
+    "jmhVersion": "1.37",
+    "benchmark": "io.bullet.borer.benchmarks.BorerEncodingBenchmark.encodeEmptyArray",
+    "mode": "thrpt",
+    "threads": 1,
+    "forks": 3,
+    "jvm": "/root/.sdkman/candidates/java/26.0.2.1+1-tem/bin/java",
+    "jvmArgs": [
+      "-server",
+      "-Xms2g",
+      "-Xmx2g",
+      "-XX:NewSize=1g",
+      "-XX:MaxNewSize=1g",
+      "-XX:MaxInlineLevel=18",
+      "-XX:InitialCodeCacheSize=512m",
+      "-XX:ReservedCodeCacheSize=512m",
+      "-XX:+UseParallelGC",
+      "-XX:+AlwaysPreTouch",
+      "--add-opens=java.base/java.lang=ALL-UNNAMED"
+    ],
+    "jdkVersion": "26.0.2.1",
+    "vmName": "OpenJDK 64-Bit Server VM",
+    "vmVersion": "26.0.2.1+1",
+    "warmupIterations": 15,
+    "warmupTime": "2 s",
+    "warmupBatchSize": 1,
+    "measurementIterations": 8,
+    "measurementTime": "2 s",
+    "measurementBatchSize": 1,
+    "primaryMetric": {
+      "score": 43048653.20509765,
+      "scoreError": 41560.93792868912,
+      "scoreConfidence": [
+        43007092.26716896,
+        43090214.143026344
+      ],
+      "scorePercentiles": {
+        "0.0": 42958759.647494085,
+        "50.0": 43074596.53299628,
+        "90.0": 43104229.545461774,
+        "95.0": 43111214.327316284,
+        "99.0": 43113443.475569546,
+        "99.9": 43113443.475569546,
+        "99.99": 43113443.475569546,
+        "99.999": 43113443.475569546,
+        "99.9999": 43113443.475569546,
+        "100.0": 43113443.475569546
+      },
+      "scoreUnit": "ops/s",
+      "rawData": [
+        [
+          42966536.984601185,
+          43096875.42484805,
+          43085694.23402033,
+          43058152.65065068,
+          43095057.348124065,
+          43074913.18189863,
+          43084751.04888522,
+          43080432.14709194
+        ],
+        [
+          43074279.88409394,
+          43087675.460760005,
+          43058399.733422175,
+          43104526.88255651,
+          43082931.27290497,
+          43097389.20089993,
+          43103932.208367035,
+          43113443.475569546
+        ],
+        [
+          43046261.5743823,
+          42992601.80477599,
+          42965416.46531699,
+          42998060.730345786,
+          42959811.6435865,
+          42990632.27279056,
+          42991141.6449575,
+          42958759.647494085
+        ]
+      ]
+    },
+    "secondaryMetrics": {}
+  },
+  {
+    "jmhVersion": "1.37",
+    "benchmark": "io.bullet.borer.benchmarks.BorerEncodingBenchmark.encodeFoosD",
+    "mode": "thrpt",
+    "threads": 1,
+    "forks": 3,
+    "jvm": "/root/.sdkman/candidates/java/26.0.2.1+1-tem/bin/java",
+    "jvmArgs": [
+      "-server",
+      "-Xms2g",
+      "-Xmx2g",
+      "-XX:NewSize=1g",
+      "-XX:MaxNewSize=1g",
+      "-XX:MaxInlineLevel=18",
+      "-XX:InitialCodeCacheSize=512m",
+      "-XX:ReservedCodeCacheSize=512m",
+      "-XX:+UseParallelGC",
+      "-XX:+AlwaysPreTouch",
+      "--add-opens=java.base/java.lang=ALL-UNNAMED"
+    ],
+    "jdkVersion": "26.0.2.1",
+    "vmName": "OpenJDK 64-Bit Server VM",
+    "vmVersion": "26.0.2.1+1",
+    "warmupIterations": 15,
+    "warmupTime": "2 s",
+    "warmupBatchSize": 1,
+    "measurementIterations": 8,
+    "measurementTime": "2 s",
+    "measurementBatchSize": 1,
+    "primaryMetric": {
+      "score": 13125.362567406895,
+      "scoreError": 119.0940895666343,
+      "scoreConfidence": [
+        13006.268477840262,
+        13244.456656973529
+      ],
+      "scorePercentiles": {
+        "0.0": 12979.047618613382,
+        "50.0": 13031.169553077661,
+        "90.0": 13360.669233995312,
+        "95.0": 13370.139037740222,
+        "99.0": 13371.910352523748,
+        "99.9": 13371.910352523748,
+        "99.99": 13371.910352523748,
+        "99.999": 13371.910352523748,
+        "99.9999": 13371.910352523748,
+        "100.0": 13371.910352523748
+      },
+      "scoreUnit": "ops/s",
+      "rawData": [
+        [
+          13029.830598558967,
+          13043.391899777764,
+          13039.77078229281,
+          13029.341925034645,
+          13027.75185808917,
+          13022.703804710854,
+          13032.508507596356,
+          13044.779047815462
+        ],
+        [
+          13026.74190332046,
+          13012.969355985986,
+          12998.789365818853,
+          12999.702616679153,
+          13010.573212170717,
+          13004.091815846115,
+          13007.937654725705,
+          12979.047618613382
+        ],
+        [
+          13364.825093389647,
+          13371.910352523748,
+          13356.513374600976,
+          13326.623839515836,
+          13335.037293094358,
+          13268.520179706667,
+          13342.880450185747,
+          13332.459067712101
+        ]
+      ]
+    },
+    "secondaryMetrics": {}
+  },
+  {
+    "jmhVersion": "1.37",
+    "benchmark": "io.bullet.borer.benchmarks.BorerEncodingBenchmark.encodeFoosM",
+    "mode": "thrpt",
+    "threads": 1,
+    "forks": 3,
+    "jvm": "/root/.sdkman/candidates/java/26.0.2.1+1-tem/bin/java",
+    "jvmArgs": [
+      "-server",
+      "-Xms2g",
+      "-Xmx2g",
+      "-XX:NewSize=1g",
+      "-XX:MaxNewSize=1g",
+      "-XX:MaxInlineLevel=18",
+      "-XX:InitialCodeCacheSize=512m",
+      "-XX:ReservedCodeCacheSize=512m",
+      "-XX:+UseParallelGC",
+      "-XX:+AlwaysPreTouch",
+      "--add-opens=java.base/java.lang=ALL-UNNAMED"
+    ],
+    "jdkVersion": "26.0.2.1",
+    "vmName": "OpenJDK 64-Bit Server VM",
+    "vmVersion": "26.0.2.1+1",
+    "warmupIterations": 15,
+    "warmupTime": "2 s",
+    "warmupBatchSize": 1,
+    "measurementIterations": 8,
+    "measurementTime": "2 s",
+    "measurementBatchSize": 1,
+    "primaryMetric": {
+      "score": 13449.533635875321,
+      "scoreError": 45.500986734938344,
+      "scoreConfidence": [
+        13404.032649140383,
+        13495.03462261026
+      ],
+      "scorePercentiles": {
+        "0.0": 13377.632581150463,
+        "50.0": 13444.870232638074,
+        "90.0": 13535.649482957437,
+        "95.0": 13539.791334859627,
+        "99.0": 13540.120364466306,
+        "99.9": 13540.120364466306,
+        "99.99": 13540.120364466306,
+        "99.999": 13540.120364466306,
+        "99.9999": 13540.120364466306,
+        "100.0": 13540.120364466306
+      },
+      "scoreUnit": "ops/s",
+      "rawData": [
+        [
+          13397.430106166757,
+          13384.469324770185,
+          13391.625236635782,
+          13391.44376339654,
+          13390.106243968969,
+          13380.966808823045,
+          13395.931811940402,
+          13409.05190516468
+        ],
+        [
+          13467.440176910468,
+          13540.120364466306,
+          13519.226865521612,
+          13532.494719875285,
+          13526.484318469134,
+          13527.81424495568,
+          13538.804246039588,
+          13526.023607471197
+        ],
+        [
+          13443.181896015096,
+          13465.15880958935,
+          13377.632581150463,
+          13457.622141357057,
+          13448.390731944039,
+          13408.536820236566,
+          13446.558569261051,
+          13422.291966878396
+        ]
+      ]
+    },
+    "secondaryMetrics": {}
+  },
+  {
+    "jmhVersion": "1.37",
+    "benchmark": "io.bullet.borer.benchmarks.BorerEncodingBenchmark.encodeInts",
+    "mode": "thrpt",
+    "threads": 1,
+    "forks": 3,
+    "jvm": "/root/.sdkman/candidates/java/26.0.2.1+1-tem/bin/java",
+    "jvmArgs": [
+      "-server",
+      "-Xms2g",
+      "-Xmx2g",
+      "-XX:NewSize=1g",
+      "-XX:MaxNewSize=1g",
+      "-XX:MaxInlineLevel=18",
+      "-XX:InitialCodeCacheSize=512m",
+      "-XX:ReservedCodeCacheSize=512m",
+      "-XX:+UseParallelGC",
+      "-XX:+AlwaysPreTouch",
+      "--add-opens=java.base/java.lang=ALL-UNNAMED"
+    ],
+    "jdkVersion": "26.0.2.1",
+    "vmName": "OpenJDK 64-Bit Server VM",
+    "vmVersion": "26.0.2.1+1",
+    "warmupIterations": 15,
+    "warmupTime": "2 s",
+    "warmupBatchSize": 1,
+    "measurementIterations": 8,
+    "measurementTime": "2 s",
+    "measurementBatchSize": 1,
+    "primaryMetric": {
+      "score": 4223.3543056841745,
+      "scoreError": 4.847275865293033,
+      "scoreConfidence": [
+        4218.507029818881,
+        4228.201581549468
+      ],
+      "scorePercentiles": {
+        "0.0": 4209.070957525741,
+        "50.0": 4225.373134834366,
+        "90.0": 4229.795238564489,
+        "95.0": 4233.727175806837,
+        "99.0": 4235.0014365733805,
+        "99.9": 4235.0014365733805,
+        "99.99": 4235.0014365733805,
+        "99.999": 4235.0014365733805,
+        "99.9999": 4235.0014365733805,
+        "100.0": 4235.0014365733805
+      },
+      "scoreUnit": "ops/s",
+      "rawData": [
+        [
+          4225.840497725171,
+          4227.356881629205,
+          4226.856011987496,
+          4229.904393507207,
+          4224.905771943562,
+          4223.261362145914,
+          4221.782014198191,
+          4222.137259382764
+        ],
+        [
+          4227.519992583722,
+          4229.434898859011,
+          4226.88366064093,
+          4228.582841845487,
+          4229.686083621772,
+          4235.0014365733805,
+          4226.953203860531,
+          4226.471650892157
+        ],
+        [
+          4218.922121580241,
+          4218.17092272331,
+          4216.813055677901,
+          4214.006572926581,
+          4220.637972716544,
+          4212.4330296825865,
+          4217.870742190778,
+          4209.070957525741
+        ]
+      ]
+    },
+    "secondaryMetrics": {}
+  },
+  {
+    "jmhVersion": "1.37",
+    "benchmark": "io.bullet.borer.benchmarks.BorerModelBenchmark.decodeModel",
+    "mode": "thrpt",
+    "threads": 1,
+    "forks": 3,
+    "jvm": "/root/.sdkman/candidates/java/26.0.2.1+1-tem/bin/java",
+    "jvmArgs": [
+      "-server",
+      "-Xms2g",
+      "-Xmx2g",
+      "-XX:NewSize=1g",
+      "-XX:MaxNewSize=1g",
+      "-XX:MaxInlineLevel=18",
+      "-XX:InitialCodeCacheSize=512m",
+      "-XX:ReservedCodeCacheSize=512m",
+      "-XX:+UseParallelGC",
+      "-XX:+AlwaysPreTouch",
+      "--add-opens=java.base/java.lang=ALL-UNNAMED"
+    ],
+    "jdkVersion": "26.0.2.1",
+    "vmName": "OpenJDK 64-Bit Server VM",
+    "vmVersion": "26.0.2.1+1",
+    "warmupIterations": 15,
+    "warmupTime": "2 s",
+    "warmupBatchSize": 1,
+    "measurementIterations": 8,
+    "measurementTime": "2 s",
+    "measurementBatchSize": 1,
+    "params": {
+      "fileName": "australia-abc.json"
+    },
+    "primaryMetric": {
+      "score": 22136.517757364458,
+      "scoreError": 157.45676066554014,
+      "scoreConfidence": [
+        21979.060996698918,
+        22293.974518029998
+      ],
+      "scorePercentiles": {
+        "0.0": 21816.398404525295,
+        "50.0": 22194.016075852276,
+        "90.0": 22381.617309214045,
+        "95.0": 22388.478169987247,
+        "99.0": 22389.67449147485,
+        "99.9": 22389.67449147485,
+        "99.99": 22389.67449147485,
+        "99.999": 22389.67449147485,
+        "99.9999": 22389.67449147485,
+        "100.0": 22389.67449147485
+      },
+      "scoreUnit": "ops/s",
+      "rawData": [
+        [
+          21816.65720229991,
+          21847.714752774056,
+          21852.679376796743,
+          21816.398404525295,
+          21936.748982439916,
+          21898.140802804806,
+          21918.61629461072,
+          21943.439421164094
+        ],
+        [
+          22179.770410413512,
+          22078.86664253611,
+          22185.637182973933,
+          22204.0489524226,
+          22216.0322738238,
+          22202.39496873062,
+          22165.635052869442,
+          22213.48132442003
+        ],
+        [
+          22224.731710544525,
+          22345.053701132525,
+          22384.889205524443,
+          22355.323731590055,
+          22378.345412903647,
+          22362.654017474564,
+          22359.49186049677,
+          22389.67449147485
+        ]
+      ]
+    },
+    "secondaryMetrics": {}
+  },
+  {
+    "jmhVersion": "1.37",
+    "benchmark": "io.bullet.borer.benchmarks.BorerModelBenchmark.decodeModel",
+    "mode": "thrpt",
+    "threads": 1,
+    "forks": 3,
+    "jvm": "/root/.sdkman/candidates/java/26.0.2.1+1-tem/bin/java",
+    "jvmArgs": [
+      "-server",
+      "-Xms2g",
+      "-Xmx2g",
+      "-XX:NewSize=1g",
+      "-XX:MaxNewSize=1g",
+      "-XX:MaxInlineLevel=18",
+      "-XX:InitialCodeCacheSize=512m",
+      "-XX:ReservedCodeCacheSize=512m",
+      "-XX:+UseParallelGC",
+      "-XX:+AlwaysPreTouch",
+      "--add-opens=java.base/java.lang=ALL-UNNAMED"
+    ],
+    "jdkVersion": "26.0.2.1",
+    "vmName": "OpenJDK 64-Bit Server VM",
+    "vmVersion": "26.0.2.1+1",
+    "warmupIterations": 15,
+    "warmupTime": "2 s",
+    "warmupBatchSize": 1,
+    "measurementIterations": 8,
+    "measurementTime": "2 s",
+    "measurementBatchSize": 1,
+    "params": {
+      "fileName": "bitcoin.json"
+    },
+    "primaryMetric": {
+      "score": 35310.341651487135,
+      "scoreError": 134.78761876173635,
+      "scoreConfidence": [
+        35175.5540327254,
+        35445.12927024887
+      ],
+      "scorePercentiles": {
+        "0.0": 34980.15357745302,
+        "50.0": 35298.886943098325,
+        "90.0": 35548.86972033302,
+        "95.0": 35576.6169094721,
+        "99.0": 35580.43503610178,
+        "99.9": 35580.43503610178,
+        "99.99": 35580.43503610178,
+        "99.999": 35580.43503610178,
+        "99.9999": 35580.43503610178,
+        "100.0": 35580.43503610178
+      },
+      "scoreUnit": "ops/s",
+      "rawData": [
+        [
+          35326.61690299769,
+          35306.57242029615,
+          35381.82922823121,
+          35272.44194532743,
+          35291.46042533091,
+          35171.953421860366,
+          35306.31346086574,
+          35228.07855908813
+        ],
+        [
+          35580.43503610178,
+          35450.24868044227,
+          35530.945589399795,
+          35565.16252958306,
+          35528.34744948713,
+          35532.576911082986,
+          35515.30362267396,
+          35456.02839702254
+        ],
+        [
+          35138.466586836024,
+          35128.80433266985,
+          35212.571141576445,
+          34980.15357745302,
+          35163.487147460284,
+          35125.80597705152,
+          35168.44160310031,
+          35086.15468975273
+        ]
+      ]
+    },
+    "secondaryMetrics": {}
+  },
+  {
+    "jmhVersion": "1.37",
+    "benchmark": "io.bullet.borer.benchmarks.BorerModelBenchmark.decodeModel",
+    "mode": "thrpt",
+    "threads": 1,
+    "forks": 3,
+    "jvm": "/root/.sdkman/candidates/java/26.0.2.1+1-tem/bin/java",
+    "jvmArgs": [
+      "-server",
+      "-Xms2g",
+      "-Xmx2g",
+      "-XX:NewSize=1g",
+      "-XX:MaxNewSize=1g",
+      "-XX:MaxInlineLevel=18",
+      "-XX:InitialCodeCacheSize=512m",
+      "-XX:ReservedCodeCacheSize=512m",
+      "-XX:+UseParallelGC",
+      "-XX:+AlwaysPreTouch",
+      "--add-opens=java.base/java.lang=ALL-UNNAMED"
+    ],
+    "jdkVersion": "26.0.2.1",
+    "vmName": "OpenJDK 64-Bit Server VM",
+    "vmVersion": "26.0.2.1+1",
+    "warmupIterations": 15,
+    "warmupTime": "2 s",
+    "warmupBatchSize": 1,
+    "measurementIterations": 8,
+    "measurementTime": "2 s",
+    "measurementBatchSize": 1,
+    "params": {
+      "fileName": "doj-blog.json"
+    },
+    "primaryMetric": {
+      "score": 5711.26273192713,
+      "scoreError": 23.817206267451418,
+      "scoreConfidence": [
+        5687.445525659678,
+        5735.079938194581
+      ],
+      "scorePercentiles": {
+        "0.0": 5661.429092394111,
+        "50.0": 5709.282449325024,
+        "90.0": 5752.561937146185,
+        "95.0": 5766.00984138273,
+        "99.0": 5770.470123695656,
+        "99.9": 5770.470123695656,
+        "99.99": 5770.470123695656,
+        "99.999": 5770.470123695656,
+        "99.9999": 5770.470123695656,
+        "100.0": 5770.470123695656
+      },
+      "scoreUnit": "ops/s",
+      "rawData": [
+        [
+          5698.214751267305,
+          5730.071334166691,
+          5697.252105233756,
+          5722.872896172346,
+          5708.08252817976,
+          5680.764623781797,
+          5724.01395966465,
+          5699.746963680526
+        ],
+        [
+          5741.6190200516785,
+          5752.49487984842,
+          5744.799618374941,
+          5734.910963347704,
+          5736.92464382747,
+          5770.470123695656,
+          5752.628994443951,
+          5731.631663534607
+        ],
+        [
+          5692.490337108893,
+          5661.429092394111,
+          5675.927886338798,
+          5710.482370470288,
+          5677.638662812519,
+          5687.87440891835,
+          5664.808182468312,
+          5673.155556468575
+        ]
+      ]
+    },
+    "secondaryMetrics": {}
+  },
+  {
+    "jmhVersion": "1.37",
+    "benchmark": "io.bullet.borer.benchmarks.BorerModelBenchmark.decodeModel",
+    "mode": "thrpt",
+    "threads": 1,
+    "forks": 3,
+    "jvm": "/root/.sdkman/candidates/java/26.0.2.1+1-tem/bin/java",
+    "jvmArgs": [
+      "-server",
+      "-Xms2g",
+      "-Xmx2g",
+      "-XX:NewSize=1g",
+      "-XX:MaxNewSize=1g",
+      "-XX:MaxInlineLevel=18",
+      "-XX:InitialCodeCacheSize=512m",
+      "-XX:ReservedCodeCacheSize=512m",
+      "-XX:+UseParallelGC",
+      "-XX:+AlwaysPreTouch",
+      "--add-opens=java.base/java.lang=ALL-UNNAMED"
+    ],
+    "jdkVersion": "26.0.2.1",
+    "vmName": "OpenJDK 64-Bit Server VM",
+    "vmVersion": "26.0.2.1+1",
+    "warmupIterations": 15,
+    "warmupTime": "2 s",
+    "warmupBatchSize": 1,
+    "measurementIterations": 8,
+    "measurementTime": "2 s",
+    "measurementBatchSize": 1,
+    "params": {
+      "fileName": "eu-lobby-country.json"
+    },
+    "primaryMetric": {
+      "score": 46324.27023301263,
+      "scoreError": 299.1148165789809,
+      "scoreConfidence": [
+        46025.15541643365,
+        46623.385049591605
+      ],
+      "scorePercentiles": {
+        "0.0": 45818.38728604677,
+        "50.0": 46293.02077271924,
+        "90.0": 46829.59902961452,
+        "95.0": 46862.71195970077,
+        "99.0": 46871.450353560904,
+        "99.9": 46871.450353560904,
+        "99.99": 46871.450353560904,
+        "99.999": 46871.450353560904,
+        "99.9999": 46871.450353560904,
+        "100.0": 46871.450353560904
+      },
+      "scoreUnit": "ops/s",
+      "rawData": [
+        [
+          46816.99250677844,
+          46822.70128110867,
+          46736.04876703751,
+          46793.01517701705,
+          46773.86595454971,
+          46871.450353560904,
+          46794.642695264636,
+          46836.49677812037
+        ],
+        [
+          45940.99378454851,
+          45910.53407515719,
+          45832.3702284482,
+          45896.2574417546,
+          45818.38728604677,
+          45916.48301180036,
+          45924.371536771956,
+          45878.09077376326
+        ],
+        [
+          46274.088922473464,
+          46307.447476857764,
+          46354.256960583945,
+          46060.55239306093,
+          46279.159500691516,
+          46306.88204474696,
+          46400.69974555003,
+          46236.6968966104
+        ]
+      ]
+    },
+    "secondaryMetrics": {}
+  },
+  {
+    "jmhVersion": "1.37",
+    "benchmark": "io.bullet.borer.benchmarks.BorerModelBenchmark.decodeModel",
+    "mode": "thrpt",
+    "threads": 1,
+    "forks": 3,
+    "jvm": "/root/.sdkman/candidates/java/26.0.2.1+1-tem/bin/java",
+    "jvmArgs": [
+      "-server",
+      "-Xms2g",
+      "-Xmx2g",
+      "-XX:NewSize=1g",
+      "-XX:MaxNewSize=1g",
+      "-XX:MaxInlineLevel=18",
+      "-XX:InitialCodeCacheSize=512m",
+      "-XX:ReservedCodeCacheSize=512m",
+      "-XX:+UseParallelGC",
+      "-XX:+AlwaysPreTouch",
+      "--add-opens=java.base/java.lang=ALL-UNNAMED"
+    ],
+    "jdkVersion": "26.0.2.1",
+    "vmName": "OpenJDK 64-Bit Server VM",
+    "vmVersion": "26.0.2.1+1",
+    "warmupIterations": 15,
+    "warmupTime": "2 s",
+    "warmupBatchSize": 1,
+    "measurementIterations": 8,
+    "measurementTime": "2 s",
+    "measurementBatchSize": 1,
+    "params": {
+      "fileName": "eu-lobby-financial.json"
+    },
+    "primaryMetric": {
+      "score": 9149.605865973244,
+      "scoreError": 25.210500665473212,
+      "scoreConfidence": [
+        9124.395365307771,
+        9174.816366638717
+      ],
+      "scorePercentiles": {
+        "0.0": 9048.462946957956,
+        "50.0": 9153.738759579257,
+        "90.0": 9180.241216568298,
+        "95.0": 9184.178294643209,
+        "99.0": 9185.00269240766,
+        "99.9": 9185.00269240766,
+        "99.99": 9185.00269240766,
+        "99.999": 9185.00269240766,
+        "99.9999": 9185.00269240766,
+        "100.0": 9185.00269240766
+      },
+      "scoreUnit": "ops/s",
+      "rawData": [
+        [
+          9131.607128569858,
+          9151.026386057585,
+          9178.615276429186,
+          9185.00269240766,
+          9178.777331786741,
+          9170.701956345058,
+          9176.06929881923,
+          9147.155139515613
+        ],
+        [
+          9150.061143219027,
+          9136.990895498682,
+          9146.170145117308,
+          9147.031562606824,
+          9130.173404064737,
+          9099.627589617121,
+          9124.19831449586,
+          9048.462946957956
+        ],
+        [
+          9170.365526097487,
+          9164.19796772226,
+          9178.227957263605,
+          9166.103674220009,
+          9096.05841696494,
+          9181.705101349857,
+          9175.75979513033,
+          9156.451133100929
+        ]
+      ]
+    },
+    "secondaryMetrics": {}
+  },
+  {
+    "jmhVersion": "1.37",
+    "benchmark": "io.bullet.borer.benchmarks.BorerModelBenchmark.decodeModel",
+    "mode": "thrpt",
+    "threads": 1,
+    "forks": 3,
+    "jvm": "/root/.sdkman/candidates/java/26.0.2.1+1-tem/bin/java",
+    "jvmArgs": [
+      "-server",
+      "-Xms2g",
+      "-Xmx2g",
+      "-XX:NewSize=1g",
+      "-XX:MaxNewSize=1g",
+      "-XX:MaxInlineLevel=18",
+      "-XX:InitialCodeCacheSize=512m",
+      "-XX:ReservedCodeCacheSize=512m",
+      "-XX:+UseParallelGC",
+      "-XX:+AlwaysPreTouch",
+      "--add-opens=java.base/java.lang=ALL-UNNAMED"
+    ],
+    "jdkVersion": "26.0.2.1",
+    "vmName": "OpenJDK 64-Bit Server VM",
+    "vmVersion": "26.0.2.1+1",
+    "warmupIterations": 15,
+    "warmupTime": "2 s",
+    "warmupBatchSize": 1,
+    "measurementIterations": 8,
+    "measurementTime": "2 s",
+    "measurementBatchSize": 1,
+    "params": {
+      "fileName": "eu-lobby-repr.json"
+    },
+    "primaryMetric": {
+      "score": 3634.284550508175,
+      "scoreError": 31.91236039365126,
+      "scoreConfidence": [
+        3602.3721901145236,
+        3666.1969109018264
+      ],
+      "scorePercentiles": {
+        "0.0": 3560.970050316367,
+        "50.0": 3623.0588244246746,
+        "90.0": 3690.7353282562626,
+        "95.0": 3695.9790608396056,
+        "99.0": 3697.556587165289,
+        "99.9": 3697.556587165289,
+        "99.99": 3697.556587165289,
+        "99.999": 3697.556587165289,
+        "99.9999": 3697.556587165289,
+        "100.0": 3697.556587165289
+      },
+      "scoreUnit": "ops/s",
+      "rawData": [
+        [
+          3675.2567840602424,
+          3690.22417464997,
+          3678.542114990341,
+          3681.9587836006076,
+          3686.750170947655,
+          3697.556587165289,
+          3691.2464818625554,
+          3690.104208857739
+        ],
+        [
+          3614.3517439442353,
+          3593.139606552083,
+          3617.562323795912,
+          3591.944301073014,
+          3560.970050316367,
+          3613.95116254415,
+          3612.6896121592818,
+          3613.89802577805
+        ],
+        [
+          3628.555325053437,
+          3597.4558632159533,
+          3584.8229291161433,
+          3632.0092592529313,
+          3636.501570185286,
+          3585.2943394708877,
+          3615.162442780419,
+          3632.881350823657
+        ]
+      ]
+    },
+    "secondaryMetrics": {}
+  },
+  {
+    "jmhVersion": "1.37",
+    "benchmark": "io.bullet.borer.benchmarks.BorerModelBenchmark.decodeModel",
+    "mode": "thrpt",
+    "threads": 1,
+    "forks": 3,
+    "jvm": "/root/.sdkman/candidates/java/26.0.2.1+1-tem/bin/java",
+    "jvmArgs": [
+      "-server",
+      "-Xms2g",
+      "-Xmx2g",
+      "-XX:NewSize=1g",
+      "-XX:MaxNewSize=1g",
+      "-XX:MaxInlineLevel=18",
+      "-XX:InitialCodeCacheSize=512m",
+      "-XX:ReservedCodeCacheSize=512m",
+      "-XX:+UseParallelGC",
+      "-XX:+AlwaysPreTouch",
+      "--add-opens=java.base/java.lang=ALL-UNNAMED"
+    ],
+    "jdkVersion": "26.0.2.1",
+    "vmName": "OpenJDK 64-Bit Server VM",
+    "vmVersion": "26.0.2.1+1",
+    "warmupIterations": 15,
+    "warmupTime": "2 s",
+    "warmupBatchSize": 1,
+    "measurementIterations": 8,
+    "measurementTime": "2 s",
+    "measurementBatchSize": 1,
+    "params": {
+      "fileName": "github-events.json"
+    },
+    "primaryMetric": {
+      "score": 6090.3535462343525,
+      "scoreError": 16.129808477505268,
+      "scoreConfidence": [
+        6074.223737756847,
+        6106.483354711858
+      ],
+      "scorePercentiles": {
+        "0.0": 6061.7378128291375,
+        "50.0": 6086.343302215414,
+        "90.0": 6121.105246451958,
+        "95.0": 6125.080101782871,
+        "99.0": 6126.390872439853,
+        "99.9": 6126.390872439853,
+        "99.99": 6126.390872439853,
+        "99.999": 6126.390872439853,
+        "99.9999": 6126.390872439853,
+        "100.0": 6126.390872439853
+      },
+      "scoreUnit": "ops/s",
+      "rawData": [
+        [
+          6086.210265528365,
+          6121.147789811922,
+          6076.497766764341,
+          6126.390872439853,
+          6121.062703091995,
+          6116.671702996244,
+          6115.016986743193,
+          6116.701207755877
+        ],
+        [
+          6073.591062803087,
+          6063.475769249194,
+          6101.382055076153,
+          6100.202291766068,
+          6094.812336603828,
+          6083.199913214615,
+          6101.061991607251,
+          6072.603301178738
+        ],
+        [
+          6064.227074841835,
+          6086.476338902463,
+          6097.295012458774,
+          6061.7378128291375,
+          6075.696905269516,
+          6079.069447793629,
+          6066.536685539898,
+          6067.417815358453
+        ]
+      ]
+    },
+    "secondaryMetrics": {}
+  },
+  {
+    "jmhVersion": "1.37",
+    "benchmark": "io.bullet.borer.benchmarks.BorerModelBenchmark.decodeModel",
+    "mode": "thrpt",
+    "threads": 1,
+    "forks": 3,
+    "jvm": "/root/.sdkman/candidates/java/26.0.2.1+1-tem/bin/java",
+    "jvmArgs": [
+      "-server",
+      "-Xms2g",
+      "-Xmx2g",
+      "-XX:NewSize=1g",
+      "-XX:MaxNewSize=1g",
+      "-XX:MaxInlineLevel=18",
+      "-XX:InitialCodeCacheSize=512m",
+      "-XX:ReservedCodeCacheSize=512m",
+      "-XX:+UseParallelGC",
+      "-XX:+AlwaysPreTouch",
+      "--add-opens=java.base/java.lang=ALL-UNNAMED"
+    ],
+    "jdkVersion": "26.0.2.1",
+    "vmName": "OpenJDK 64-Bit Server VM",
+    "vmVersion": "26.0.2.1+1",
+    "warmupIterations": 15,
+    "warmupTime": "2 s",
+    "warmupBatchSize": 1,
+    "measurementIterations": 8,
+    "measurementTime": "2 s",
+    "measurementBatchSize": 1,
+    "params": {
+      "fileName": "github-gists.json"
+    },
+    "primaryMetric": {
+      "score": 10732.040902974344,
+      "scoreError": 44.80960364622837,
+      "scoreConfidence": [
+        10687.231299328116,
+        10776.850506620573
+      ],
+      "scorePercentiles": {
+        "0.0": 10637.34623192487,
+        "50.0": 10714.682978634475,
+        "90.0": 10809.138256695962,
+        "95.0": 10820.919243308294,
+        "99.0": 10824.839274134312,
+        "99.9": 10824.839274134312,
+        "99.99": 10824.839274134312,
+        "99.999": 10824.839274134312,
+        "99.9999": 10824.839274134312,
+        "100.0": 10824.839274134312
+      },
+      "scoreUnit": "ops/s",
+      "rawData": [
+        [
+          10706.165809859387,
+          10695.040989939152,
+          10660.334825403583,
+          10693.548106664091,
+          10672.554937178937,
+          10655.90254859652,
+          10697.394909380822,
+          10637.34623192487
+        ],
+        [
+          10678.962710209997,
+          10715.53862316906,
+          10713.827334099888,
+          10710.162241830103,
+          10724.063624280196,
+          10727.537541625794,
+          10717.882671449384,
+          10710.672637050762
+        ],
+        [
+          10782.951697610386,
+          10808.360425765213,
+          10824.839274134312,
+          10804.551071885331,
+          10809.117362561685,
+          10805.336340913438,
+          10807.730605021114,
+          10809.159150830237
+        ]
+      ]
+    },
+    "secondaryMetrics": {}
+  },
+  {
+    "jmhVersion": "1.37",
+    "benchmark": "io.bullet.borer.benchmarks.BorerModelBenchmark.decodeModel",
+    "mode": "thrpt",
+    "threads": 1,
+    "forks": 3,
+    "jvm": "/root/.sdkman/candidates/java/26.0.2.1+1-tem/bin/java",
+    "jvmArgs": [
+      "-server",
+      "-Xms2g",
+      "-Xmx2g",
+      "-XX:NewSize=1g",
+      "-XX:MaxNewSize=1g",
+      "-XX:MaxInlineLevel=18",
+      "-XX:InitialCodeCacheSize=512m",
+      "-XX:ReservedCodeCacheSize=512m",
+      "-XX:+UseParallelGC",
+      "-XX:+AlwaysPreTouch",
+      "--add-opens=java.base/java.lang=ALL-UNNAMED"
+    ],
+    "jdkVersion": "26.0.2.1",
+    "vmName": "OpenJDK 64-Bit Server VM",
+    "vmVersion": "26.0.2.1+1",
+    "warmupIterations": 15,
+    "warmupTime": "2 s",
+    "warmupBatchSize": 1,
+    "measurementIterations": 8,
+    "measurementTime": "2 s",
+    "measurementBatchSize": 1,
+    "params": {
+      "fileName": "json-generator.json"
+    },
+    "primaryMetric": {
+      "score": 47439.416905270635,
+      "scoreError": 588.8799010343048,
+      "scoreConfidence": [
+        46850.53700423633,
+        48028.29680630494
+      ],
+      "scorePercentiles": {
+        "0.0": 46449.96565714945,
+        "50.0": 47328.36803455332,
+        "90.0": 48471.18583280261,
+        "95.0": 48512.26255709168,
+        "99.0": 48517.025714742944,
+        "99.9": 48517.025714742944,
+        "99.99": 48517.025714742944,
+        "99.999": 48517.025714742944,
+        "99.9999": 48517.025714742944,
+        "100.0": 48517.025714742944
+      },
+      "scoreUnit": "ops/s",
+      "rawData": [
+        [
+          47355.22467560584,
+          47381.344750828044,
+          47069.8694140118,
+          47325.160826991516,
+          47331.575242115134,
+          47314.856851152625,
+          47185.93163678269,
+          47404.74695363573
+        ],
+        [
+          48243.638631222726,
+          48444.398581467336,
+          48517.025714742944,
+          48439.202659531176,
+          48353.62884657497,
+          48427.79288111145,
+          48497.97308413788,
+          48386.605456792706
+        ],
+        [
+          46685.073519078,
+          46449.96565714945,
+          46548.73824737154,
+          46655.59324724385,
+          46653.58756016682,
+          46648.537647537174,
+          46710.474817053466,
+          46515.05882419036
+        ]
+      ]
+    },
+    "secondaryMetrics": {}
+  },
+  {
+    "jmhVersion": "1.37",
+    "benchmark": "io.bullet.borer.benchmarks.BorerModelBenchmark.decodeModel",
+    "mode": "thrpt",
+    "threads": 1,
+    "forks": 3,
+    "jvm": "/root/.sdkman/candidates/java/26.0.2.1+1-tem/bin/java",
+    "jvmArgs": [
+      "-server",
+      "-Xms2g",
+      "-Xmx2g",
+      "-XX:NewSize=1g",
+      "-XX:MaxNewSize=1g",
+      "-XX:MaxInlineLevel=18",
+      "-XX:InitialCodeCacheSize=512m",
+      "-XX:ReservedCodeCacheSize=512m",
+      "-XX:+UseParallelGC",
+      "-XX:+AlwaysPreTouch",
+      "--add-opens=java.base/java.lang=ALL-UNNAMED"
+    ],
+    "jdkVersion": "26.0.2.1",
+    "vmName": "OpenJDK 64-Bit Server VM",
+    "vmVersion": "26.0.2.1+1",
+    "warmupIterations": 15,
+    "warmupTime": "2 s",
+    "warmupBatchSize": 1,
+    "measurementIterations": 8,
+    "measurementTime": "2 s",
+    "measurementBatchSize": 1,
+    "params": {
+      "fileName": "meteorites.json"
+    },
+    "primaryMetric": {
+      "score": 1339.4922508566895,
+      "scoreError": 16.36604043454388,
+      "scoreConfidence": [
+        1323.1262104221455,
+        1355.8582912912334
+      ],
+      "scorePercentiles": {
+        "0.0": 1310.5110601180695,
+        "50.0": 1345.6914361196132,
+        "90.0": 1362.694791317218,
+        "95.0": 1365.1455395512185,
+        "99.0": 1365.650418757331,
+        "99.9": 1365.650418757331,
+        "99.99": 1365.650418757331,
+        "99.999": 1365.650418757331,
+        "99.9999": 1365.650418757331,
+        "100.0": 1365.650418757331
+      },
+      "scoreUnit": "ops/s",
+      "rawData": [
+        [
+          1312.3615530741392,
+          1310.8231346507398,
+          1310.856703699435,
+          1312.318941980213,
+          1312.0519792729153,
+          1312.309383407733,
+          1311.1877760332077,
+          1310.5110601180695
+        ],
+        [
+          1365.650418757331,
+          1359.0353376638407,
+          1361.1894589174374,
+          1359.779600123514,
+          1361.4402724222393,
+          1358.1714386355081,
+          1363.6309019328812,
+          1361.7586807015548
+        ],
+        [
+          1346.4236680613692,
+          1347.75700076052,
+          1344.7486586675577,
+          1344.3124769256135,
+          1343.8843114976462,
+          1346.228391017856,
+          1345.4907957917453,
+          1345.8920764474813
+        ]
+      ]
+    },
+    "secondaryMetrics": {}
+  },
+  {
+    "jmhVersion": "1.37",
+    "benchmark": "io.bullet.borer.benchmarks.BorerModelBenchmark.decodeModel",
+    "mode": "thrpt",
+    "threads": 1,
+    "forks": 3,
+    "jvm": "/root/.sdkman/candidates/java/26.0.2.1+1-tem/bin/java",
+    "jvmArgs": [
+      "-server",
+      "-Xms2g",
+      "-Xmx2g",
+      "-XX:NewSize=1g",
+      "-XX:MaxNewSize=1g",
+      "-XX:MaxInlineLevel=18",
+      "-XX:InitialCodeCacheSize=512m",
+      "-XX:ReservedCodeCacheSize=512m",
+      "-XX:+UseParallelGC",
+      "-XX:+AlwaysPreTouch",
+      "--add-opens=java.base/java.lang=ALL-UNNAMED"
+    ],
+    "jdkVersion": "26.0.2.1",
+    "vmName": "OpenJDK 64-Bit Server VM",
+    "vmVersion": "26.0.2.1+1",
+    "warmupIterations": 15,
+    "warmupTime": "2 s",
+    "warmupBatchSize": 1,
+    "measurementIterations": 8,
+    "measurementTime": "2 s",
+    "measurementBatchSize": 1,
+    "params": {
+      "fileName": "movies.json"
+    },
+    "primaryMetric": {
+      "score": 102.97906919282686,
+      "scoreError": 0.40594883441345475,
+      "scoreConfidence": [
+        102.5731203584134,
+        103.3850180272403
+      ],
+      "scorePercentiles": {
+        "0.0": 102.18175691064606,
+        "50.0": 102.92607931646381,
+        "90.0": 103.84578396712459,
+        "95.0": 103.93124261618843,
+        "99.0": 103.95636971954144,
+        "99.9": 103.95636971954144,
+        "99.99": 103.95636971954144,
+        "99.999": 103.95636971954144,
+        "99.9999": 103.95636971954144,
+        "100.0": 103.95636971954144
+      },
+      "scoreUnit": "ops/s",
+      "rawData": [
+        [
+          102.27385629332923,
+          102.5743828307397,
+          102.37958399992763,
+          102.34571792405819,
+          103.01324367522422,
+          102.18175691064606,
+          102.65032945413951,
+          102.41561194252624
+        ],
+        [
+          103.95636971954144,
+          103.70132556049886,
+          103.2786338156232,
+          103.1167879060391,
+          103.55438585411363,
+          103.83570662811975,
+          103.85586130612941,
+          103.2666356815542
+        ],
+        [
+          102.82027878957923,
+          102.9878957811149,
+          102.84509908267837,
+          102.87333627884664,
+          102.88297241932503,
+          102.96918621360261,
+          102.45306588496953,
+          103.26563667551781
+        ]
+      ]
+    },
+    "secondaryMetrics": {}
+  },
+  {
+    "jmhVersion": "1.37",
+    "benchmark": "io.bullet.borer.benchmarks.BorerModelBenchmark.decodeModel",
+    "mode": "thrpt",
+    "threads": 1,
+    "forks": 3,
+    "jvm": "/root/.sdkman/candidates/java/26.0.2.1+1-tem/bin/java",
+    "jvmArgs": [
+      "-server",
+      "-Xms2g",
+      "-Xmx2g",
+      "-XX:NewSize=1g",
+      "-XX:MaxNewSize=1g",
+      "-XX:MaxInlineLevel=18",
+      "-XX:InitialCodeCacheSize=512m",
+      "-XX:ReservedCodeCacheSize=512m",
+      "-XX:+UseParallelGC",
+      "-XX:+AlwaysPreTouch",
+      "--add-opens=java.base/java.lang=ALL-UNNAMED"
+    ],
+    "jdkVersion": "26.0.2.1",
+    "vmName": "OpenJDK 64-Bit Server VM",
+    "vmVersion": "26.0.2.1+1",
+    "warmupIterations": 15,
+    "warmupTime": "2 s",
+    "warmupBatchSize": 1,
+    "measurementIterations": 8,
+    "measurementTime": "2 s",
+    "measurementBatchSize": 1,
+    "params": {
+      "fileName": "reddit-scala.json"
+    },
+    "primaryMetric": {
+      "score": 4847.590035292299,
+      "scoreError": 56.3963779962212,
+      "scoreConfidence": [
+        4791.193657296078,
+        4903.98641328852
+      ],
+      "scorePercentiles": {
+        "0.0": 4770.4271619390565,
+        "50.0": 4819.4645889274925,
+        "90.0": 4950.109046155667,
+        "95.0": 4956.233780455974,
+        "99.0": 4957.747408985569,
+        "99.9": 4957.747408985569,
+        "99.99": 4957.747408985569,
+        "99.999": 4957.747408985569,
+        "99.9999": 4957.747408985569,
+        "100.0": 4957.747408985569
+      },
+      "scoreUnit": "ops/s",
+      "rawData": [
+        [
+          4773.265339571689,
+          4786.044855209221,
+          4770.4271619390565,
+          4775.392207181439,
+          4776.268130046299,
+          4782.156739277205,
+          4775.973726825646,
+          4771.687689157219
+        ],
+        [
+          4944.364864194823,
+          4957.747408985569,
+          4940.407821572681,
+          4934.565701666461,
+          4945.1849840627765,
+          4940.905097733065,
+          4948.5251974441435,
+          4951.692894867191
+        ],
+        [
+          4820.364801679022,
+          4817.772000545333,
+          4820.005113973942,
+          4818.924063881043,
+          4829.810107509338,
+          4812.341611625982,
+          4832.479266531676,
+          4815.854061534362
+        ]
+      ]
+    },
+    "secondaryMetrics": {}
+  },
+  {
+    "jmhVersion": "1.37",
+    "benchmark": "io.bullet.borer.benchmarks.BorerModelBenchmark.decodeModel",
+    "mode": "thrpt",
+    "threads": 1,
+    "forks": 3,
+    "jvm": "/root/.sdkman/candidates/java/26.0.2.1+1-tem/bin/java",
+    "jvmArgs": [
+      "-server",
+      "-Xms2g",
+      "-Xmx2g",
+      "-XX:NewSize=1g",
+      "-XX:MaxNewSize=1g",
+      "-XX:MaxInlineLevel=18",
+      "-XX:InitialCodeCacheSize=512m",
+      "-XX:ReservedCodeCacheSize=512m",
+      "-XX:+UseParallelGC",
+      "-XX:+AlwaysPreTouch",
+      "--add-opens=java.base/java.lang=ALL-UNNAMED"
+    ],
+    "jdkVersion": "26.0.2.1",
+    "vmName": "OpenJDK 64-Bit Server VM",
+    "vmVersion": "26.0.2.1+1",
+    "warmupIterations": 15,
+    "warmupTime": "2 s",
+    "warmupBatchSize": 1,
+    "measurementIterations": 8,
+    "measurementTime": "2 s",
+    "measurementBatchSize": 1,
+    "params": {
+      "fileName": "rick-morty.json"
+    },
+    "primaryMetric": {
+      "score": 32228.545888788965,
+      "scoreError": 28.67535485177031,
+      "scoreConfidence": [
+        32199.870533937195,
+        32257.221243640735
+      ],
+      "scorePercentiles": {
+        "0.0": 32170.736246637043,
+        "50.0": 32222.527904915907,
+        "90.0": 32284.310898705826,
+        "95.0": 32312.38480185341,
+        "99.0": 32320.24169947355,
+        "99.9": 32320.24169947355,
+        "99.99": 32320.24169947355,
+        "99.999": 32320.24169947355,
+        "99.9999": 32320.24169947355,
+        "100.0": 32320.24169947355
+      },
+      "scoreUnit": "ops/s",
+      "rawData": [
+        [
+          32219.264643274484,
+          32226.366791488697,
+          32222.342542854636,
+          32214.5799924291,
+          32222.713266977174,
+          32232.370897549452,
+          32170.736246637043,
+          32202.3296323442
+        ],
+        [
+          32288.814108993,
+          32246.24323204786,
+          32269.353947740896,
+          32320.24169947355,
+          32248.509402232074,
+          32230.143311149503,
+          32185.838900018272,
+          32279.807688418652
+        ],
+        [
+          32199.68720935188,
+          32175.05990694487,
+          32181.038710422534,
+          32217.237468538784,
+          32276.448703040325,
+          32214.45558898179,
+          32222.872995735874,
+          32218.64444429045
+        ]
+      ]
+    },
+    "secondaryMetrics": {}
+  },
+  {
+    "jmhVersion": "1.37",
+    "benchmark": "io.bullet.borer.benchmarks.BorerModelBenchmark.decodeModel",
+    "mode": "thrpt",
+    "threads": 1,
+    "forks": 3,
+    "jvm": "/root/.sdkman/candidates/java/26.0.2.1+1-tem/bin/java",
+    "jvmArgs": [
+      "-server",
+      "-Xms2g",
+      "-Xmx2g",
+      "-XX:NewSize=1g",
+      "-XX:MaxNewSize=1g",
+      "-XX:MaxInlineLevel=18",
+      "-XX:InitialCodeCacheSize=512m",
+      "-XX:ReservedCodeCacheSize=512m",
+      "-XX:+UseParallelGC",
+      "-XX:+AlwaysPreTouch",
+      "--add-opens=java.base/java.lang=ALL-UNNAMED"
+    ],
+    "jdkVersion": "26.0.2.1",
+    "vmName": "OpenJDK 64-Bit Server VM",
+    "vmVersion": "26.0.2.1+1",
+    "warmupIterations": 15,
+    "warmupTime": "2 s",
+    "warmupBatchSize": 1,
+    "measurementIterations": 8,
+    "measurementTime": "2 s",
+    "measurementBatchSize": 1,
+    "params": {
+      "fileName": "temp-anomaly.json"
+    },
+    "primaryMetric": {
+      "score": 78228.64818411549,
+      "scoreError": 2975.9902668501136,
+      "scoreConfidence": [
+        75252.65791726537,
+        81204.6384509656
+      ],
+      "scorePercentiles": {
+        "0.0": 75001.22838782615,
+        "50.0": 75875.46204753192,
+        "90.0": 83796.78431389038,
+        "95.0": 83884.34972476124,
+        "99.0": 83905.95925436048,
+        "99.9": 83905.95925436048,
+        "99.99": 83905.95925436048,
+        "99.999": 83905.95925436048,
+        "99.9999": 83905.95925436048,
+        "100.0": 83905.95925436048
+      },
+      "scoreUnit": "ops/s",
+      "rawData": [
+        [
+          75651.96150899152,
+          75411.78009607157,
+          75744.85113344285,
+          75351.46263086876,
+          75339.09380384522,
+          75001.22838782615,
+          75129.40469175046,
+          75322.57856632347
+        ],
+        [
+          83905.95925436048,
+          83774.04749181724,
+          83819.52113596354,
+          83307.67075084167,
+          83442.12289671431,
+          83582.44589700898,
+          83485.86284166347,
+          83246.38574166728
+        ],
+        [
+          75228.1879539823,
+          75963.28222511806,
+          75876.11272524793,
+          75874.81136981591,
+          75663.4811825766,
+          76021.85812229957,
+          75928.8716703016,
+          75414.57434027275
+        ]
+      ]
+    },
+    "secondaryMetrics": {}
+  },
+  {
+    "jmhVersion": "1.37",
+    "benchmark": "io.bullet.borer.benchmarks.BorerModelBenchmark.decodeModel",
+    "mode": "thrpt",
+    "threads": 1,
+    "forks": 3,
+    "jvm": "/root/.sdkman/candidates/java/26.0.2.1+1-tem/bin/java",
+    "jvmArgs": [
+      "-server",
+      "-Xms2g",
+      "-Xmx2g",
+      "-XX:NewSize=1g",
+      "-XX:MaxNewSize=1g",
+      "-XX:MaxInlineLevel=18",
+      "-XX:InitialCodeCacheSize=512m",
+      "-XX:ReservedCodeCacheSize=512m",
+      "-XX:+UseParallelGC",
+      "-XX:+AlwaysPreTouch",
+      "--add-opens=java.base/java.lang=ALL-UNNAMED"
+    ],
+    "jdkVersion": "26.0.2.1",
+    "vmName": "OpenJDK 64-Bit Server VM",
+    "vmVersion": "26.0.2.1+1",
+    "warmupIterations": 15,
+    "warmupTime": "2 s",
+    "warmupBatchSize": 1,
+    "measurementIterations": 8,
+    "measurementTime": "2 s",
+    "measurementBatchSize": 1,
+    "params": {
+      "fileName": "thai-cinemas.json"
+    },
+    "primaryMetric": {
+      "score": 41106.03153997413,
+      "scoreError": 170.05681125168542,
+      "scoreConfidence": [
+        40935.974728722445,
+        41276.088351225815
+      ],
+      "scorePercentiles": {
+        "0.0": 40685.99139235507,
+        "50.0": 41136.07157687399,
+        "90.0": 41370.95241358179,
+        "95.0": 41382.96982666524,
+        "99.0": 41386.581113347944,
+        "99.9": 41386.581113347944,
+        "99.99": 41386.581113347944,
+        "99.999": 41386.581113347944,
+        "99.9999": 41386.581113347944,
+        "100.0": 41386.581113347944
+      },
+      "scoreUnit": "ops/s",
+      "rawData": [
+        [
+          41265.94880592693,
+          41386.581113347944,
+          41355.499071756814,
+          41369.768860546465,
+          41372.13596661713,
+          41168.9461730595,
+          41302.70631426319,
+          41351.82702172793
+        ],
+        [
+          41281.75646458878,
+          41079.85379325716,
+          41289.108799848036,
+          41144.16702548221,
+          41127.97612826577,
+          41127.962450397245,
+          41183.986141118454,
+          41066.556979862806
+        ],
+        [
+          40895.732182837724,
+          40859.157611306546,
+          40895.45785518506,
+          40866.351799661046,
+          40849.68169127987,
+          40726.00901401067,
+          40891.59430267691,
+          40685.99139235507
+        ]
+      ]
+    },
+    "secondaryMetrics": {}
+  },
+  {
+    "jmhVersion": "1.37",
+    "benchmark": "io.bullet.borer.benchmarks.BorerModelBenchmark.decodeModel",
+    "mode": "thrpt",
+    "threads": 1,
+    "forks": 3,
+    "jvm": "/root/.sdkman/candidates/java/26.0.2.1+1-tem/bin/java",
+    "jvmArgs": [
+      "-server",
+      "-Xms2g",
+      "-Xmx2g",
+      "-XX:NewSize=1g",
+      "-XX:MaxNewSize=1g",
+      "-XX:MaxInlineLevel=18",
+      "-XX:InitialCodeCacheSize=512m",
+      "-XX:ReservedCodeCacheSize=512m",
+      "-XX:+UseParallelGC",
+      "-XX:+AlwaysPreTouch",
+      "--add-opens=java.base/java.lang=ALL-UNNAMED"
+    ],
+    "jdkVersion": "26.0.2.1",
+    "vmName": "OpenJDK 64-Bit Server VM",
+    "vmVersion": "26.0.2.1+1",
+    "warmupIterations": 15,
+    "warmupTime": "2 s",
+    "warmupBatchSize": 1,
+    "measurementIterations": 8,
+    "measurementTime": "2 s",
+    "measurementBatchSize": 1,
+    "params": {
+      "fileName": "turkish.json"
+    },
+    "primaryMetric": {
+      "score": 589.0802746598605,
+      "scoreError": 6.59446298611968,
+      "scoreConfidence": [
+        582.4858116737408,
+        595.6747376459801
+      ],
+      "scorePercentiles": {
+        "0.0": 574.3477846270748,
+        "50.0": 592.7034107425028,
+        "90.0": 597.4280377746838,
+        "95.0": 597.7121071472276,
+        "99.0": 597.7784110152668,
+        "99.9": 597.7784110152668,
+        "99.99": 597.7784110152668,
+        "99.999": 597.7784110152668,
+        "99.9999": 597.7784110152668,
+        "100.0": 597.7784110152668
+      },
+      "scoreUnit": "ops/s",
+      "rawData": [
+        [
+          592.6850918898941,
+          592.2343082912085,
+          593.5446328544464,
+          591.3673979840337,
+          594.2530331934291,
+          592.1873836879637,
+          593.5905237457997,
+          592.7217295951115
+        ],
+        [
+          577.7305430083577,
+          578.4895029715154,
+          577.5920894490367,
+          574.3477846270748,
+          579.0132105660798,
+          576.6697153039082,
+          579.2391512330253,
+          577.199714734408
+        ],
+        [
+          597.5131955431101,
+          596.4804020446563,
+          596.6598000951406,
+          596.8404597703797,
+          597.3428800062576,
+          597.7784110152668,
+          596.4225625211221,
+          596.0230677054298
+        ]
+      ]
+    },
+    "secondaryMetrics": {}
+  },
+  {
+    "jmhVersion": "1.37",
+    "benchmark": "io.bullet.borer.benchmarks.BorerModelBenchmark.decodeModel",
+    "mode": "thrpt",
+    "threads": 1,
+    "forks": 3,
+    "jvm": "/root/.sdkman/candidates/java/26.0.2.1+1-tem/bin/java",
+    "jvmArgs": [
+      "-server",
+      "-Xms2g",
+      "-Xmx2g",
+      "-XX:NewSize=1g",
+      "-XX:MaxNewSize=1g",
+      "-XX:MaxInlineLevel=18",
+      "-XX:InitialCodeCacheSize=512m",
+      "-XX:ReservedCodeCacheSize=512m",
+      "-XX:+UseParallelGC",
+      "-XX:+AlwaysPreTouch",
+      "--add-opens=java.base/java.lang=ALL-UNNAMED"
+    ],
+    "jdkVersion": "26.0.2.1",
+    "vmName": "OpenJDK 64-Bit Server VM",
+    "vmVersion": "26.0.2.1+1",
+    "warmupIterations": 15,
+    "warmupTime": "2 s",
+    "warmupBatchSize": 1,
+    "measurementIterations": 8,
+    "measurementTime": "2 s",
+    "measurementBatchSize": 1,
+    "params": {
+      "fileName": "twitter_api_compact_response.json"
+    },
+    "primaryMetric": {
+      "score": 57879.87385223302,
+      "scoreError": 111.76765066197346,
+      "scoreConfidence": [
+        57768.10620157104,
+        57991.64150289499
+      ],
+      "scorePercentiles": {
+        "0.0": 57571.997380442874,
+        "50.0": 57897.76350435476,
+        "90.0": 58068.578585041105,
+        "95.0": 58096.088902512274,
+        "99.0": 58098.99604966823,
+        "99.9": 58098.99604966823,
+        "99.99": 58098.99604966823,
+        "99.999": 58098.99604966823,
+        "99.9999": 58098.99604966823,
+        "100.0": 58098.99604966823
+      },
+      "scoreUnit": "ops/s",
+      "rawData": [
+        [
+          57679.823411339064,
+          57853.143951006976,
+          57765.12364061973,
+          57675.095771256376,
+          57869.38574876603,
+          57762.880129356854,
+          57846.08806461589,
+          57822.87276466814
+        ],
+        [
+          57693.25297456791,
+          57571.997380442874,
+          57713.144818990855,
+          58044.685721875925,
+          57966.14679437904,
+          57900.01243502883,
+          57895.51457368069,
+          58087.367461044414
+        ],
+        [
+          57928.808699199515,
+          58008.22470304139,
+          57979.060810368195,
+          57965.20614040734,
+          58098.99604966823,
+          58028.67535085964,
+          57911.67534937081,
+          58049.789709037796
+        ]
+      ]
+    },
+    "secondaryMetrics": {}
+  },
+  {
+    "jmhVersion": "1.37",
+    "benchmark": "io.bullet.borer.benchmarks.BorerModelBenchmark.decodeModel",
+    "mode": "thrpt",
+    "threads": 1,
+    "forks": 3,
+    "jvm": "/root/.sdkman/candidates/java/26.0.2.1+1-tem/bin/java",
+    "jvmArgs": [
+      "-server",
+      "-Xms2g",
+      "-Xmx2g",
+      "-XX:NewSize=1g",
+      "-XX:MaxNewSize=1g",
+      "-XX:MaxInlineLevel=18",
+      "-XX:InitialCodeCacheSize=512m",
+      "-XX:ReservedCodeCacheSize=512m",
+      "-XX:+UseParallelGC",
+      "-XX:+AlwaysPreTouch",
+      "--add-opens=java.base/java.lang=ALL-UNNAMED"
+    ],
+    "jdkVersion": "26.0.2.1",
+    "vmName": "OpenJDK 64-Bit Server VM",
+    "vmVersion": "26.0.2.1+1",
+    "warmupIterations": 15,
+    "warmupTime": "2 s",
+    "warmupBatchSize": 1,
+    "measurementIterations": 8,
+    "measurementTime": "2 s",
+    "measurementBatchSize": 1,
+    "params": {
+      "fileName": "twitter_api_response.json"
+    },
+    "primaryMetric": {
+      "score": 43430.572366373315,
+      "scoreError": 214.08457611257091,
+      "scoreConfidence": [
+        43216.48779026075,
+        43644.65694248588
+      ],
+      "scorePercentiles": {
+        "0.0": 43031.77881917262,
+        "50.0": 43387.03541659174,
+        "90.0": 43839.57224134799,
+        "95.0": 43862.191247027564,
+        "99.0": 43866.29735745809,
+        "99.9": 43866.29735745809,
+        "99.99": 43866.29735745809,
+        "99.999": 43866.29735745809,
+        "99.9999": 43866.29735745809,
+        "100.0": 43866.29735745809
+      },
+      "scoreUnit": "ops/s",
+      "rawData": [
+        [
+          43200.365701336945,
+          43097.70193083299,
+          43173.22288356281,
+          43143.205490362314,
+          43165.17072010997,
+          43270.36380730161,
+          43168.912939998496,
+          43170.89857571357
+        ],
+        [
+          43829.27156696,
+          43849.87291573598,
+          43671.91733080833,
+          43866.29735745809,
+          43643.9624104054,
+          43720.068694745605,
+          43753.57791338745,
+          43813.99557074336
+        ],
+        [
+          43473.38995465661,
+          43509.261099644245,
+          43145.12824233933,
+          43359.00388244568,
+          43031.77881917262,
+          43531.13911444409,
+          43330.162920056006,
+          43415.0669507378
+        ]
+      ]
+    },
+    "secondaryMetrics": {}
+  },
+  {
+    "jmhVersion": "1.37",
+    "benchmark": "io.bullet.borer.benchmarks.BorerModelBenchmark.encodeModel",
+    "mode": "thrpt",
+    "threads": 1,
+    "forks": 3,
+    "jvm": "/root/.sdkman/candidates/java/26.0.2.1+1-tem/bin/java",
+    "jvmArgs": [
+      "-server",
+      "-Xms2g",
+      "-Xmx2g",
+      "-XX:NewSize=1g",
+      "-XX:MaxNewSize=1g",
+      "-XX:MaxInlineLevel=18",
+      "-XX:InitialCodeCacheSize=512m",
+      "-XX:ReservedCodeCacheSize=512m",
+      "-XX:+UseParallelGC",
+      "-XX:+AlwaysPreTouch",
+      "--add-opens=java.base/java.lang=ALL-UNNAMED"
+    ],
+    "jdkVersion": "26.0.2.1",
+    "vmName": "OpenJDK 64-Bit Server VM",
+    "vmVersion": "26.0.2.1+1",
+    "warmupIterations": 15,
+    "warmupTime": "2 s",
+    "warmupBatchSize": 1,
+    "measurementIterations": 8,
+    "measurementTime": "2 s",
+    "measurementBatchSize": 1,
+    "params": {
+      "fileName": "australia-abc.json"
+    },
+    "primaryMetric": {
+      "score": 15319.893382983328,
+      "scoreError": 347.7556193899906,
+      "scoreConfidence": [
+        14972.137763593337,
+        15667.649002373319
+      ],
+      "scorePercentiles": {
+        "0.0": 14902.224481915215,
+        "50.0": 15051.365023542487,
+        "90.0": 15984.797665242033,
+        "95.0": 16041.170747542621,
+        "99.0": 16052.11505561723,
+        "99.9": 16052.11505561723,
+        "99.99": 16052.11505561723,
+        "99.999": 16052.11505561723,
+        "99.9999": 16052.11505561723,
+        "100.0": 16052.11505561723
+      },
+      "scoreUnit": "ops/s",
+      "rawData": [
+        [
+          15844.351758994191,
+          15849.130545721177,
+          16008.33782331879,
+          15937.968990729765,
+          16052.11505561723,
+          15916.506549643445,
+          15950.87258829787,
+          15961.257507165274
+        ],
+        [
+          14913.176210938811,
+          14918.717275562854,
+          15022.7696635707,
+          14977.227003102258,
+          15044.020149825901,
+          14955.818135993608,
+          15069.12861888091,
+          14993.142865970802
+        ],
+        [
+          15050.482459853572,
+          15068.694802396649,
+          15048.538226073175,
+          15033.357538038861,
+          15052.247587231399,
+          15068.421417103922,
+          14902.224481915215,
+          15038.933935653544
+        ]
+      ]
+    },
+    "secondaryMetrics": {}
+  },
+  {
+    "jmhVersion": "1.37",
+    "benchmark": "io.bullet.borer.benchmarks.BorerModelBenchmark.encodeModel",
+    "mode": "thrpt",
+    "threads": 1,
+    "forks": 3,
+    "jvm": "/root/.sdkman/candidates/java/26.0.2.1+1-tem/bin/java",
+    "jvmArgs": [
+      "-server",
+      "-Xms2g",
+      "-Xmx2g",
+      "-XX:NewSize=1g",
+      "-XX:MaxNewSize=1g",
+      "-XX:MaxInlineLevel=18",
+      "-XX:InitialCodeCacheSize=512m",
+      "-XX:ReservedCodeCacheSize=512m",
+      "-XX:+UseParallelGC",
+      "-XX:+AlwaysPreTouch",
+      "--add-opens=java.base/java.lang=ALL-UNNAMED"
+    ],
+    "jdkVersion": "26.0.2.1",
+    "vmName": "OpenJDK 64-Bit Server VM",
+    "vmVersion": "26.0.2.1+1",
+    "warmupIterations": 15,
+    "warmupTime": "2 s",
+    "warmupBatchSize": 1,
+    "measurementIterations": 8,
+    "measurementTime": "2 s",
+    "measurementBatchSize": 1,
+    "params": {
+      "fileName": "bitcoin.json"
+    },
+    "primaryMetric": {
+      "score": 28769.776814042893,
+      "scoreError": 261.3740400897651,
+      "scoreConfidence": [
+        28508.402773953127,
+        29031.15085413266
+      ],
+      "scorePercentiles": {
+        "0.0": 27719.223450842896,
+        "50.0": 28876.15810931871,
+        "90.0": 29103.990441400536,
+        "95.0": 29131.198247472195,
+        "99.0": 29136.242269237337,
+        "99.9": 29136.242269237337,
+        "99.99": 29136.242269237337,
+        "99.999": 29136.242269237337,
+        "99.9999": 29136.242269237337,
+        "100.0": 29136.242269237337
+      },
+      "scoreUnit": "ops/s",
+      "rawData": [
+        [
+          28486.921819627638,
+          28483.22015164608,
+          28438.059965585227,
+          28420.401777678235,
+          28515.16298086411,
+          28448.37280237276,
+          27719.223450842896,
+          28399.965151323966
+        ],
+        [
+          28841.41203938108,
+          28843.365533780714,
+          28787.864454591472,
+          28925.370004120432,
+          28871.918316372026,
+          28917.876154350062,
+          28880.39790226539,
+          28898.363581091933
+        ],
+        [
+          29116.06618217677,
+          29039.33716538028,
+          29086.657564206384,
+          29058.92893837965,
+          29091.914700624297,
+          28991.782977074738,
+          29136.242269237337,
+          29075.817654056053
+        ]
+      ]
+    },
+    "secondaryMetrics": {}
+  },
+  {
+    "jmhVersion": "1.37",
+    "benchmark": "io.bullet.borer.benchmarks.BorerModelBenchmark.encodeModel",
+    "mode": "thrpt",
+    "threads": 1,
+    "forks": 3,
+    "jvm": "/root/.sdkman/candidates/java/26.0.2.1+1-tem/bin/java",
+    "jvmArgs": [
+      "-server",
+      "-Xms2g",
+      "-Xmx2g",
+      "-XX:NewSize=1g",
+      "-XX:MaxNewSize=1g",
+      "-XX:MaxInlineLevel=18",
+      "-XX:InitialCodeCacheSize=512m",
+      "-XX:ReservedCodeCacheSize=512m",
+      "-XX:+UseParallelGC",
+      "-XX:+AlwaysPreTouch",
+      "--add-opens=java.base/java.lang=ALL-UNNAMED"
+    ],
+    "jdkVersion": "26.0.2.1",
+    "vmName": "OpenJDK 64-Bit Server VM",
+    "vmVersion": "26.0.2.1+1",
+    "warmupIterations": 15,
+    "warmupTime": "2 s",
+    "warmupBatchSize": 1,
+    "measurementIterations": 8,
+    "measurementTime": "2 s",
+    "measurementBatchSize": 1,
+    "params": {
+      "fileName": "doj-blog.json"
+    },
+    "primaryMetric": {
+      "score": 3300.7085531840908,
+      "scoreError": 73.74578746260059,
+      "scoreConfidence": [
+        3226.96276572149,
+        3374.4543406466914
+      ],
+      "scorePercentiles": {
+        "0.0": 3156.7928847074113,
+        "50.0": 3363.3283573446615,
+        "90.0": 3372.9956218706893,
+        "95.0": 3374.6693364296125,
+        "99.0": 3375.093492226344,
+        "99.9": 3375.093492226344,
+        "99.99": 3375.093492226344,
+        "99.999": 3375.093492226344,
+        "99.9999": 3375.093492226344,
+        "100.0": 3375.093492226344
+      },
+      "scoreUnit": "ops/s",
+      "rawData": [
+        [
+          3354.1593029458827,
+          3350.1443831749702,
+          3371.2338370523307,
+          3367.0233018914532,
+          3369.696561563978,
+          3369.0945311577225,
+          3370.685192471026,
+          3370.026311084347
+        ],
+        [
+          3356.5968660031995,
+          3359.6334127978694,
+          3372.59437470196,
+          3370.435596966239,
+          3371.1257440484787,
+          3373.3968690394186,
+          3369.6073413413174,
+          3375.093492226344
+        ],
+        [
+          3177.752455978998,
+          3164.783300009097,
+          3156.7928847074113,
+          3163.6353025445674,
+          3170.9059298898737,
+          3171.5925185506053,
+          3169.3331010055535,
+          3171.662665265528
+        ]
+      ]
+    },
+    "secondaryMetrics": {}
+  },
+  {
+    "jmhVersion": "1.37",
+    "benchmark": "io.bullet.borer.benchmarks.BorerModelBenchmark.encodeModel",
+    "mode": "thrpt",
+    "threads": 1,
+    "forks": 3,
+    "jvm": "/root/.sdkman/candidates/java/26.0.2.1+1-tem/bin/java",
+    "jvmArgs": [
+      "-server",
+      "-Xms2g",
+      "-Xmx2g",
+      "-XX:NewSize=1g",
+      "-XX:MaxNewSize=1g",
+      "-XX:MaxInlineLevel=18",
+      "-XX:InitialCodeCacheSize=512m",
+      "-XX:ReservedCodeCacheSize=512m",
+      "-XX:+UseParallelGC",
+      "-XX:+AlwaysPreTouch",
+      "--add-opens=java.base/java.lang=ALL-UNNAMED"
+    ],
+    "jdkVersion": "26.0.2.1",
+    "vmName": "OpenJDK 64-Bit Server VM",
+    "vmVersion": "26.0.2.1+1",
+    "warmupIterations": 15,
+    "warmupTime": "2 s",
+    "warmupBatchSize": 1,
+    "measurementIterations": 8,
+    "measurementTime": "2 s",
+    "measurementBatchSize": 1,
+    "params": {
+      "fileName": "eu-lobby-country.json"
+    },
+    "primaryMetric": {
+      "score": 21559.470990015467,
+      "scoreError": 43.54277586407454,
+      "scoreConfidence": [
+        21515.92821415139,
+        21603.013765879543
+      ],
+      "scorePercentiles": {
+        "0.0": 21445.60017300384,
+        "50.0": 21540.20177804571,
+        "90.0": 21634.16284396476,
+        "95.0": 21651.097930327905,
+        "99.0": 21655.672264271823,
+        "99.9": 21655.672264271823,
+        "99.99": 21655.672264271823,
+        "99.999": 21655.672264271823,
+        "99.9999": 21655.672264271823,
+        "100.0": 21655.672264271823
+      },
+      "scoreUnit": "ops/s",
+      "rawData": [
+        [
+          21637.37492849615,
+          21622.905881130067,
+          21655.672264271823,
+          21607.5443241951,
+          21630.950759433377,
+          21627.242630697976,
+          21630.17816260058,
+          21620.80419112635
+        ],
+        [
+          21563.095094616245,
+          21579.918638427243,
+          21566.881079713286,
+          21504.68569267748,
+          21514.051934868374,
+          21546.105814885665,
+          21508.965993876307,
+          21521.01600981558
+        ],
+        [
+          21511.214353031268,
+          21445.60017300384,
+          21522.49462004128,
+          21515.742598095938,
+          21518.53245298516,
+          21522.64750631201,
+          21534.29774120575,
+          21519.380914864447
+        ]
+      ]
+    },
+    "secondaryMetrics": {}
+  },
+  {
+    "jmhVersion": "1.37",
+    "benchmark": "io.bullet.borer.benchmarks.BorerModelBenchmark.encodeModel",
+    "mode": "thrpt",
+    "threads": 1,
+    "forks": 3,
+    "jvm": "/root/.sdkman/candidates/java/26.0.2.1+1-tem/bin/java",
+    "jvmArgs": [
+      "-server",
+      "-Xms2g",
+      "-Xmx2g",
+      "-XX:NewSize=1g",
+      "-XX:MaxNewSize=1g",
+      "-XX:MaxInlineLevel=18",
+      "-XX:InitialCodeCacheSize=512m",
+      "-XX:ReservedCodeCacheSize=512m",
+      "-XX:+UseParallelGC",
+      "-XX:+AlwaysPreTouch",
+      "--add-opens=java.base/java.lang=ALL-UNNAMED"
+    ],
+    "jdkVersion": "26.0.2.1",
+    "vmName": "OpenJDK 64-Bit Server VM",
+    "vmVersion": "26.0.2.1+1",
+    "warmupIterations": 15,
+    "warmupTime": "2 s",
+    "warmupBatchSize": 1,
+    "measurementIterations": 8,
+    "measurementTime": "2 s",
+    "measurementBatchSize": 1,
+    "params": {
+      "fileName": "eu-lobby-financial.json"
+    },
+    "primaryMetric": {
+      "score": 5127.803325615095,
+      "scoreError": 83.51572483687626,
+      "scoreConfidence": [
+        5044.287600778219,
+        5211.319050451971
+      ],
+      "scorePercentiles": {
+        "0.0": 4969.595965889057,
+        "50.0": 5199.952053521549,
+        "90.0": 5208.0221823988195,
+        "95.0": 5211.321955778981,
+        "99.0": 5211.931947451634,
+        "99.9": 5211.931947451634,
+        "99.99": 5211.931947451634,
+        "99.999": 5211.931947451634,
+        "99.9999": 5211.931947451634,
+        "100.0": 5211.931947451634
+      },
+      "scoreUnit": "ops/s",
+      "rawData": [
+        [
+          4975.341724974723,
+          4979.350722362293,
+          4969.595965889057,
+          4990.854807244794,
+          4984.500715024627,
+          4972.191412288151,
+          4976.512028113083,
+          4972.957041119846
+        ],
+        [
+          5199.970855568076,
+          5202.334941304606,
+          5199.933251475022,
+          5198.712649770479,
+          5203.1091964869065,
+          5198.035627855897,
+          5205.854546101163,
+          5204.088821292369
+        ],
+        [
+          5211.931947451634,
+          5204.884088333193,
+          5203.548722578013,
+          5190.426639521265,
+          5201.273309300865,
+          5205.826435908571,
+          5206.5523840366195,
+          5209.49198076102
+        ]
+      ]
+    },
+    "secondaryMetrics": {}
+  },
+  {
+    "jmhVersion": "1.37",
+    "benchmark": "io.bullet.borer.benchmarks.BorerModelBenchmark.encodeModel",
+    "mode": "thrpt",
+    "threads": 1,
+    "forks": 3,
+    "jvm": "/root/.sdkman/candidates/java/26.0.2.1+1-tem/bin/java",
+    "jvmArgs": [
+      "-server",
+      "-Xms2g",
+      "-Xmx2g",
+      "-XX:NewSize=1g",
+      "-XX:MaxNewSize=1g",
+      "-XX:MaxInlineLevel=18",
+      "-XX:InitialCodeCacheSize=512m",
+      "-XX:ReservedCodeCacheSize=512m",
+      "-XX:+UseParallelGC",
+      "-XX:+AlwaysPreTouch",
+      "--add-opens=java.base/java.lang=ALL-UNNAMED"
+    ],
+    "jdkVersion": "26.0.2.1",
+    "vmName": "OpenJDK 64-Bit Server VM",
+    "vmVersion": "26.0.2.1+1",
+    "warmupIterations": 15,
+    "warmupTime": "2 s",
+    "warmupBatchSize": 1,
+    "measurementIterations": 8,
+    "measurementTime": "2 s",
+    "measurementBatchSize": 1,
+    "params": {
+      "fileName": "eu-lobby-repr.json"
+    },
+    "primaryMetric": {
+      "score": 2022.1789355674548,
+      "scoreError": 13.475254820901828,
+      "scoreConfidence": [
+        2008.703680746553,
+        2035.6541903883567
+      ],
+      "scorePercentiles": {
+        "0.0": 1994.380336057685,
+        "50.0": 2031.7828582364664,
+        "90.0": 2038.833128631176,
+        "95.0": 2039.4670427047702,
+        "99.0": 2039.481588254045,
+        "99.9": 2039.481588254045,
+        "99.99": 2039.481588254045,
+        "99.999": 2039.481588254045,
+        "99.9999": 2039.481588254045,
+        "100.0": 2039.481588254045
+      },
+      "scoreUnit": "ops/s",
+      "rawData": [
+        [
+          2032.004794335606,
+          2032.055403955149,
+          2038.2428512054062,
+          2035.8051674815076,
+          2039.4234060569459,
+          2034.9511228084004,
+          2031.560922137327,
+          2034.9526191124612
+        ],
+        [
+          2028.1202527357575,
+          2020.5619795432317,
+          2039.481588254045,
+          2035.870893499329,
+          2034.110967124038,
+          2037.5587725346436,
+          2037.6895936499752,
+          2030.7403294884732
+        ],
+        [
+          1995.6748616580264,
+          1994.380336057685,
+          1999.0717388613837,
+          1999.9555870897493,
+          1998.805836001091,
+          2001.9920725892714,
+          2002.913094387604,
+          1996.370263051805
+        ]
+      ]
+    },
+    "secondaryMetrics": {}
+  },
+  {
+    "jmhVersion": "1.37",
+    "benchmark": "io.bullet.borer.benchmarks.BorerModelBenchmark.encodeModel",
+    "mode": "thrpt",
+    "threads": 1,
+    "forks": 3,
+    "jvm": "/root/.sdkman/candidates/java/26.0.2.1+1-tem/bin/java",
+    "jvmArgs": [
+      "-server",
+      "-Xms2g",
+      "-Xmx2g",
+      "-XX:NewSize=1g",
+      "-XX:MaxNewSize=1g",
+      "-XX:MaxInlineLevel=18",
+      "-XX:InitialCodeCacheSize=512m",
+      "-XX:ReservedCodeCacheSize=512m",
+      "-XX:+UseParallelGC",
+      "-XX:+AlwaysPreTouch",
+      "--add-opens=java.base/java.lang=ALL-UNNAMED"
+    ],
+    "jdkVersion": "26.0.2.1",
+    "vmName": "OpenJDK 64-Bit Server VM",
+    "vmVersion": "26.0.2.1+1",
+    "warmupIterations": 15,
+    "warmupTime": "2 s",
+    "warmupBatchSize": 1,
+    "measurementIterations": 8,
+    "measurementTime": "2 s",
+    "measurementBatchSize": 1,
+    "params": {
+      "fileName": "github-events.json"
+    },
+    "primaryMetric": {
+      "score": 2819.187330267438,
+      "scoreError": 58.68191289981187,
+      "scoreConfidence": [
+        2760.5054173676263,
+        2877.86924316725
+      ],
+      "scorePercentiles": {
+        "0.0": 2732.6602825053296,
+        "50.0": 2786.1423872964197,
+        "90.0": 2926.7185235627812,
+        "95.0": 2929.3901174157913,
+        "99.0": 2930.1840675538365,
+        "99.9": 2930.1840675538365,
+        "99.99": 2930.1840675538365,
+        "99.999": 2930.1840675538365,
+        "99.9999": 2930.1840675538365,
+        "100.0": 2930.1840675538365
+      },
+      "scoreUnit": "ops/s",
+      "rawData": [
+        [
+          2747.463210254102,
+          2752.2766920523604,
+          2735.1063586994223,
+          2757.7315096910984,
+          2775.8863153810544,
+          2740.5327898591854,
+          2732.6602825053296,
+          2751.603086757941
+        ],
+        [
+          2930.1840675538365,
+          2923.561686475936,
+          2924.501978605777,
+          2924.199703428376,
+          2926.428780123907,
+          2915.298294988642,
+          2902.21874403381,
+          2927.008267001656
+        ],
+        [
+          2787.9932821117654,
+          2790.6115957015813,
+          2792.3282635512787,
+          2784.2914924810743,
+          2797.3978251506637,
+          2782.9587089651886,
+          2781.280290880409,
+          2776.97270016412
+        ]
+      ]
+    },
+    "secondaryMetrics": {}
+  },
+  {
+    "jmhVersion": "1.37",
+    "benchmark": "io.bullet.borer.benchmarks.BorerModelBenchmark.encodeModel",
+    "mode": "thrpt",
+    "threads": 1,
+    "forks": 3,
+    "jvm": "/root/.sdkman/candidates/java/26.0.2.1+1-tem/bin/java",
+    "jvmArgs": [
+      "-server",
+      "-Xms2g",
+      "-Xmx2g",
+      "-XX:NewSize=1g",
+      "-XX:MaxNewSize=1g",
+      "-XX:MaxInlineLevel=18",
+      "-XX:InitialCodeCacheSize=512m",
+      "-XX:ReservedCodeCacheSize=512m",
+      "-XX:+UseParallelGC",
+      "-XX:+AlwaysPreTouch",
+      "--add-opens=java.base/java.lang=ALL-UNNAMED"
+    ],
+    "jdkVersion": "26.0.2.1",
+    "vmName": "OpenJDK 64-Bit Server VM",
+    "vmVersion": "26.0.2.1+1",
+    "warmupIterations": 15,
+    "warmupTime": "2 s",
+    "warmupBatchSize": 1,
+    "measurementIterations": 8,
+    "measurementTime": "2 s",
+    "measurementBatchSize": 1,
+    "params": {
+      "fileName": "github-gists.json"
+    },
+    "primaryMetric": {
+      "score": 4943.906213139609,
+      "scoreError": 171.1055265395015,
+      "scoreConfidence": [
+        4772.800686600107,
+        5115.01173967911
+      ],
+      "scorePercentiles": {
+        "0.0": 4598.086532634211,
+        "50.0": 4817.096868923098,
+        "90.0": 5252.958981396341,
+        "95.0": 5277.479892504336,
+        "99.0": 5284.286859066935,
+        "99.9": 5284.286859066935,
+        "99.99": 5284.286859066935,
+        "99.999": 5284.286859066935,
+        "99.9999": 5284.286859066935,
+        "100.0": 5284.286859066935
+      },
+      "scoreUnit": "ops/s",
+      "rawData": [
+        [
+          5245.08721058546,
+          5284.286859066935,
+          5257.058992816538,
+          5228.217795879123,
+          5222.036899734582,
+          5239.7548177890785,
+          5239.006485589058,
+          5248.858969976144
+        ],
+        [
+          4598.086532634211,
+          4830.492013383642,
+          4781.780865584734,
+          4798.899813597563,
+          4778.846657589785,
+          4802.147606794425,
+          4814.356024516626,
+          4807.089103494863
+        ],
+        [
+          4790.261736836773,
+          4811.515628056457,
+          4825.834645287033,
+          4809.135358340221,
+          4819.837713329568,
+          4826.343921286372,
+          4791.0170702703335,
+          4803.796392911051
+        ]
+      ]
+    },
+    "secondaryMetrics": {}
+  },
+  {
+    "jmhVersion": "1.37",
+    "benchmark": "io.bullet.borer.benchmarks.BorerModelBenchmark.encodeModel",
+    "mode": "thrpt",
+    "threads": 1,
+    "forks": 3,
+    "jvm": "/root/.sdkman/candidates/java/26.0.2.1+1-tem/bin/java",
+    "jvmArgs": [
+      "-server",
+      "-Xms2g",
+      "-Xmx2g",
+      "-XX:NewSize=1g",
+      "-XX:MaxNewSize=1g",
+      "-XX:MaxInlineLevel=18",
+      "-XX:InitialCodeCacheSize=512m",
+      "-XX:ReservedCodeCacheSize=512m",
+      "-XX:+UseParallelGC",
+      "-XX:+AlwaysPreTouch",
+      "--add-opens=java.base/java.lang=ALL-UNNAMED"
+    ],
+    "jdkVersion": "26.0.2.1",
+    "vmName": "OpenJDK 64-Bit Server VM",
+    "vmVersion": "26.0.2.1+1",
+    "warmupIterations": 15,
+    "warmupTime": "2 s",
+    "warmupBatchSize": 1,
+    "measurementIterations": 8,
+    "measurementTime": "2 s",
+    "measurementBatchSize": 1,
+    "params": {
+      "fileName": "json-generator.json"
+    },
+    "primaryMetric": {
+      "score": 42841.83890294305,
+      "scoreError": 71.40967561863873,
+      "scoreConfidence": [
+        42770.42922732441,
+        42913.24857856169
+      ],
+      "scorePercentiles": {
+        "0.0": 42670.07733210038,
+        "50.0": 42847.071567956154,
+        "90.0": 42960.92397320822,
+        "95.0": 42984.2065382009,
+        "99.0": 42991.335934664894,
+        "99.9": 42991.335934664894,
+        "99.99": 42991.335934664894,
+        "99.999": 42991.335934664894,
+        "99.9999": 42991.335934664894,
+        "100.0": 42991.335934664894
+      },
+      "scoreUnit": "ops/s",
+      "rawData": [
+        [
+          42885.92449326019,
+          42946.47402573893,
+          42954.360026054215,
+          42824.85404422537,
+          42834.4105192329,
+          42870.57363420785,
+          42712.57420187996,
+          42859.7326166794
+        ],
+        [
+          42670.07733210038,
+          42736.01642633284,
+          42864.10390192403,
+          42890.83358431813,
+          42779.22293684846,
+          42962.818348808934,
+          42748.78404057288,
+          42717.57797101375
+        ],
+        [
+          42709.578555980515,
+          42934.18261448829,
+          42815.315953913116,
+          42819.11260385571,
+          42959.0295976075,
+          42991.335934664894,
+          42905.55560656972,
+          42811.68470035525
+        ]
+      ]
+    },
+    "secondaryMetrics": {}
+  },
+  {
+    "jmhVersion": "1.37",
+    "benchmark": "io.bullet.borer.benchmarks.BorerModelBenchmark.encodeModel",
+    "mode": "thrpt",
+    "threads": 1,
+    "forks": 3,
+    "jvm": "/root/.sdkman/candidates/java/26.0.2.1+1-tem/bin/java",
+    "jvmArgs": [
+      "-server",
+      "-Xms2g",
+      "-Xmx2g",
+      "-XX:NewSize=1g",
+      "-XX:MaxNewSize=1g",
+      "-XX:MaxInlineLevel=18",
+      "-XX:InitialCodeCacheSize=512m",
+      "-XX:ReservedCodeCacheSize=512m",
+      "-XX:+UseParallelGC",
+      "-XX:+AlwaysPreTouch",
+      "--add-opens=java.base/java.lang=ALL-UNNAMED"
+    ],
+    "jdkVersion": "26.0.2.1",
+    "vmName": "OpenJDK 64-Bit Server VM",
+    "vmVersion": "26.0.2.1+1",
+    "warmupIterations": 15,
+    "warmupTime": "2 s",
+    "warmupBatchSize": 1,
+    "measurementIterations": 8,
+    "measurementTime": "2 s",
+    "measurementBatchSize": 1,
+    "params": {
+      "fileName": "meteorites.json"
+    },
+    "primaryMetric": {
+      "score": 983.5086850354486,
+      "scoreError": 7.6264218301897415,
+      "scoreConfidence": [
+        975.8822632052588,
+        991.1351068656384
+      ],
+      "scorePercentiles": {
+        "0.0": 962.0234164855433,
+        "50.0": 980.4050540060889,
+        "90.0": 997.5173193249377,
+        "95.0": 999.517864339659,
+        "99.0": 999.7764784730431,
+        "99.9": 999.7764784730431,
+        "99.99": 999.7764784730431,
+        "99.999": 999.7764784730431,
+        "99.9999": 999.7764784730431,
+        "100.0": 999.7764784730431
+      },
+      "scoreUnit": "ops/s",
+      "rawData": [
+        [
+          982.2739252358743,
+          978.1186515891777,
+          977.6237976535535,
+          973.52279275631,
+          978.6547265330868,
+          974.0922026309679,
+          981.7391038149003,
+          982.6165726746374
+        ],
+        [
+          999.7764784730431,
+          994.1454490038831,
+          998.7420219395069,
+          996.2926167103686,
+          995.287211575314,
+          993.3051363782607,
+          996.181880274535,
+          994.0883012401225
+        ],
+        [
+          977.2184658030483,
+          975.1718473595746,
+          980.7556015886178,
+          980.0545064235602,
+          976.4768427667193,
+          978.4352281068498,
+          977.611663833308,
+          962.0234164855433
+        ]
+      ]
+    },
+    "secondaryMetrics": {}
+  },
+  {
+    "jmhVersion": "1.37",
+    "benchmark": "io.bullet.borer.benchmarks.BorerModelBenchmark.encodeModel",
+    "mode": "thrpt",
+    "threads": 1,
+    "forks": 3,
+    "jvm": "/root/.sdkman/candidates/java/26.0.2.1+1-tem/bin/java",
+    "jvmArgs": [
+      "-server",
+      "-Xms2g",
+      "-Xmx2g",
+      "-XX:NewSize=1g",
+      "-XX:MaxNewSize=1g",
+      "-XX:MaxInlineLevel=18",
+      "-XX:InitialCodeCacheSize=512m",
+      "-XX:ReservedCodeCacheSize=512m",
+      "-XX:+UseParallelGC",
+      "-XX:+AlwaysPreTouch",
+      "--add-opens=java.base/java.lang=ALL-UNNAMED"
+    ],
+    "jdkVersion": "26.0.2.1",
+    "vmName": "OpenJDK 64-Bit Server VM",
+    "vmVersion": "26.0.2.1+1",
+    "warmupIterations": 15,
+    "warmupTime": "2 s",
+    "warmupBatchSize": 1,
+    "measurementIterations": 8,
+    "measurementTime": "2 s",
+    "measurementBatchSize": 1,
+    "params": {
+      "fileName": "movies.json"
+    },
+    "primaryMetric": {
+      "score": 80.02389940674082,
+      "scoreError": 0.33399753607436306,
+      "scoreConfidence": [
+        79.68990187066646,
+        80.35789694281519
+      ],
+      "scorePercentiles": {
+        "0.0": 78.96819271752808,
+        "50.0": 80.09814273477299,
+        "90.0": 80.53361967262538,
+        "95.0": 80.62999320179185,
+        "99.0": 80.65111738015898,
+        "99.9": 80.65111738015898,
+        "99.99": 80.65111738015898,
+        "99.999": 80.65111738015898,
+        "99.9999": 80.65111738015898,
+        "100.0": 80.65111738015898
+      },
+      "scoreUnit": "ops/s",
+      "rawData": [
+        [
+          80.41649719805598,
+          79.84831602668743,
+          80.42462865182794,
+          80.3353978309744,
+          80.50061867856034,
+          80.20781663951888,
+          80.56662066669043,
+          79.9511602347474
+        ],
+        [
+          79.7421745709745,
+          79.50869276961002,
+          79.48464293110857,
+          78.96819271752808,
+          79.59295106240437,
+          79.71635001500626,
+          79.7884755650262,
+          79.59288062476452
+        ],
+        [
+          80.10316623103539,
+          80.48079964967404,
+          80.65111738015898,
+          80.45061643495941,
+          80.10305870469827,
+          79.66165698752889,
+          80.38452742539211,
+          80.09322676484771
+        ]
+      ]
+    },
+    "secondaryMetrics": {}
+  },
+  {
+    "jmhVersion": "1.37",
+    "benchmark": "io.bullet.borer.benchmarks.BorerModelBenchmark.encodeModel",
+    "mode": "thrpt",
+    "threads": 1,
+    "forks": 3,
+    "jvm": "/root/.sdkman/candidates/java/26.0.2.1+1-tem/bin/java",
+    "jvmArgs": [
+      "-server",
+      "-Xms2g",
+      "-Xmx2g",
+      "-XX:NewSize=1g",
+      "-XX:MaxNewSize=1g",
+      "-XX:MaxInlineLevel=18",
+      "-XX:InitialCodeCacheSize=512m",
+      "-XX:ReservedCodeCacheSize=512m",
+      "-XX:+UseParallelGC",
+      "-XX:+AlwaysPreTouch",
+      "--add-opens=java.base/java.lang=ALL-UNNAMED"
+    ],
+    "jdkVersion": "26.0.2.1",
+    "vmName": "OpenJDK 64-Bit Server VM",
+    "vmVersion": "26.0.2.1+1",
+    "warmupIterations": 15,
+    "warmupTime": "2 s",
+    "warmupBatchSize": 1,
+    "measurementIterations": 8,
+    "measurementTime": "2 s",
+    "measurementBatchSize": 1,
+    "params": {
+      "fileName": "reddit-scala.json"
+    },
+    "primaryMetric": {
+      "score": 3117.840936711927,
+      "scoreError": 9.924277456850424,
+      "scoreConfidence": [
+        3107.9166592550764,
+        3127.7652141687777
+      ],
+      "scorePercentiles": {
+        "0.0": 3089.52980137,
+        "50.0": 3122.7879882860134,
+        "90.0": 3133.9495820110524,
+        "95.0": 3136.6791843418455,
+        "99.0": 3137.388373101196,
+        "99.9": 3137.388373101196,
+        "99.99": 3137.388373101196,
+        "99.999": 3137.388373101196,
+        "99.9999": 3137.388373101196,
+        "100.0": 3137.388373101196
+      },
+      "scoreUnit": "ops/s",
+      "rawData": [
+        [
+          3124.3289425702346,
+          3134.551618063794,
+          3137.388373101196,
+          3126.411156090806,
+          3126.0161145875745,
+          3115.171263764463,
+          3129.954937127429,
+          3123.4239093633514
+        ],
+        [
+          3102.3924148839624,
+          3097.886535936048,
+          3103.787741237247,
+          3102.7531347415597,
+          3089.52980137,
+          3102.0118457018775,
+          3127.338954037582,
+          3133.34754595831
+        ],
+        [
+          3122.152067208675,
+          3126.3860109561924,
+          3116.5444095137673,
+          3115.9982975924463,
+          3111.201175764114,
+          3124.6848520975295,
+          3108.2781692231783,
+          3126.6432101948985
+        ]
+      ]
+    },
+    "secondaryMetrics": {}
+  },
+  {
+    "jmhVersion": "1.37",
+    "benchmark": "io.bullet.borer.benchmarks.BorerModelBenchmark.encodeModel",
+    "mode": "thrpt",
+    "threads": 1,
+    "forks": 3,
+    "jvm": "/root/.sdkman/candidates/java/26.0.2.1+1-tem/bin/java",
+    "jvmArgs": [
+      "-server",
+      "-Xms2g",
+      "-Xmx2g",
+      "-XX:NewSize=1g",
+      "-XX:MaxNewSize=1g",
+      "-XX:MaxInlineLevel=18",
+      "-XX:InitialCodeCacheSize=512m",
+      "-XX:ReservedCodeCacheSize=512m",
+      "-XX:+UseParallelGC",
+      "-XX:+AlwaysPreTouch",
+      "--add-opens=java.base/java.lang=ALL-UNNAMED"
+    ],
+    "jdkVersion": "26.0.2.1",
+    "vmName": "OpenJDK 64-Bit Server VM",
+    "vmVersion": "26.0.2.1+1",
+    "warmupIterations": 15,
+    "warmupTime": "2 s",
+    "warmupBatchSize": 1,
+    "measurementIterations": 8,
+    "measurementTime": "2 s",
+    "measurementBatchSize": 1,
+    "params": {
+      "fileName": "rick-morty.json"
+    },
+    "primaryMetric": {
+      "score": 17579.5882316708,
+      "scoreError": 48.99269336623735,
+      "scoreConfidence": [
+        17530.595538304562,
+        17628.58092503704
+      ],
+      "scorePercentiles": {
+        "0.0": 17397.80785891295,
+        "50.0": 17578.059356370053,
+        "90.0": 17655.996530383083,
+        "95.0": 17669.3714894909,
+        "99.0": 17672.52418758492,
+        "99.9": 17672.52418758492,
+        "99.99": 17672.52418758492,
+        "99.999": 17672.52418758492,
+        "99.9999": 17672.52418758492,
+        "100.0": 17672.52418758492
+      },
+      "scoreUnit": "ops/s",
+      "rawData": [
+        [
+          17559.368725865683,
+          17652.079665557343,
+          17545.548562505624,
+          17586.711612273684,
+          17562.020682220355,
+          17620.331219152224,
+          17579.258220726602,
+          17561.26785312594
+        ],
+        [
+          17612.14848730805,
+          17646.011986088964,
+          17633.756359329273,
+          17548.90093208726,
+          17466.098572648825,
+          17648.744135270354,
+          17609.995727141315,
+          17672.52418758492
+        ],
+        [
+          17397.80785891295,
+          17659.913395208827,
+          17532.353650628967,
+          17572.019721237517,
+          17568.467354679764,
+          17505.38527848781,
+          17576.8604920135,
+          17592.542880043417
+        ]
+      ]
+    },
+    "secondaryMetrics": {}
+  },
+  {
+    "jmhVersion": "1.37",
+    "benchmark": "io.bullet.borer.benchmarks.BorerModelBenchmark.encodeModel",
+    "mode": "thrpt",
+    "threads": 1,
+    "forks": 3,
+    "jvm": "/root/.sdkman/candidates/java/26.0.2.1+1-tem/bin/java",
+    "jvmArgs": [
+      "-server",
+      "-Xms2g",
+      "-Xmx2g",
+      "-XX:NewSize=1g",
+      "-XX:MaxNewSize=1g",
+      "-XX:MaxInlineLevel=18",
+      "-XX:InitialCodeCacheSize=512m",
+      "-XX:ReservedCodeCacheSize=512m",
+      "-XX:+UseParallelGC",
+      "-XX:+AlwaysPreTouch",
+      "--add-opens=java.base/java.lang=ALL-UNNAMED"
+    ],
+    "jdkVersion": "26.0.2.1",
+    "vmName": "OpenJDK 64-Bit Server VM",
+    "vmVersion": "26.0.2.1+1",
+    "warmupIterations": 15,
+    "warmupTime": "2 s",
+    "warmupBatchSize": 1,
+    "measurementIterations": 8,
+    "measurementTime": "2 s",
+    "measurementBatchSize": 1,
+    "params": {
+      "fileName": "temp-anomaly.json"
+    },
+    "primaryMetric": {
+      "score": 106095.79589055442,
+      "scoreError": 1280.9205835260984,
+      "scoreConfidence": [
+        104814.87530702833,
+        107376.71647408052
+      ],
+      "scorePercentiles": {
+        "0.0": 103452.37060161821,
+        "50.0": 107142.00876372133,
+        "90.0": 107529.78233403862,
+        "95.0": 107562.1444372899,
+        "99.0": 107567.99431805093,
+        "99.9": 107567.99431805093,
+        "99.99": 107567.99431805093,
+        "99.999": 107567.99431805093,
+        "99.9999": 107567.99431805093,
+        "100.0": 107567.99431805093
+      },
+      "scoreUnit": "ops/s",
+      "rawData": [
+        [
+          107230.15790840903,
+          107232.44226560733,
+          106862.12260304957,
+          107142.71858278496,
+          107143.12085764011,
+          107092.89068770273,
+          107141.29894465771,
+          106189.95321845161
+        ],
+        [
+          107502.19434859579,
+          107256.815120924,
+          107291.50439504588,
+          107500.69918650934,
+          107567.99431805093,
+          107544.5947950068,
+          107514.96987307045,
+          107478.60777195836
+        ],
+        [
+          103725.4355029778,
+          103452.37060161821,
+          103880.63295693207,
+          103800.88717813804,
+          103963.83605568895,
+          103904.37456059006,
+          103973.65073202662,
+          103905.8289078702
+        ]
+      ]
+    },
+    "secondaryMetrics": {}
+  },
+  {
+    "jmhVersion": "1.37",
+    "benchmark": "io.bullet.borer.benchmarks.BorerModelBenchmark.encodeModel",
+    "mode": "thrpt",
+    "threads": 1,
+    "forks": 3,
+    "jvm": "/root/.sdkman/candidates/java/26.0.2.1+1-tem/bin/java",
+    "jvmArgs": [
+      "-server",
+      "-Xms2g",
+      "-Xmx2g",
+      "-XX:NewSize=1g",
+      "-XX:MaxNewSize=1g",
+      "-XX:MaxInlineLevel=18",
+      "-XX:InitialCodeCacheSize=512m",
+      "-XX:ReservedCodeCacheSize=512m",
+      "-XX:+UseParallelGC",
+      "-XX:+AlwaysPreTouch",
+      "--add-opens=java.base/java.lang=ALL-UNNAMED"
+    ],
+    "jdkVersion": "26.0.2.1",
+    "vmName": "OpenJDK 64-Bit Server VM",
+    "vmVersion": "26.0.2.1+1",
+    "warmupIterations": 15,
+    "warmupTime": "2 s",
+    "warmupBatchSize": 1,
+    "measurementIterations": 8,
+    "measurementTime": "2 s",
+    "measurementBatchSize": 1,
+    "params": {
+      "fileName": "thai-cinemas.json"
+    },
+    "primaryMetric": {
+      "score": 35229.03541597992,
+      "scoreError": 68.06033390985107,
+      "scoreConfidence": [
+        35160.975082070065,
+        35297.09574988977
+      ],
+      "scorePercentiles": {
+        "0.0": 35035.13791908906,
+        "50.0": 35240.74150817499,
+        "90.0": 35352.03465590249,
+        "95.0": 35398.6469433145,
+        "99.0": 35401.366908225886,
+        "99.9": 35401.366908225886,
+        "99.99": 35401.366908225886,
+        "99.999": 35401.366908225886,
+        "99.9999": 35401.366908225886,
+        "100.0": 35401.366908225886
+      },
+      "scoreUnit": "ops/s",
+      "rawData": [
+        [
+          35159.59486815483,
+          35153.848255196455,
+          35244.531905500786,
+          35258.89358569842,
+          35183.38176724073,
+          35110.11398254143,
+          35224.177646296455,
+          35256.713305592486
+        ],
+        [
+          35243.77247424794,
+          35237.71054210204,
+          35281.38139823193,
+          35035.13791908906,
+          35309.45390685359,
+          35390.48704858036,
+          35313.58226322461,
+          35107.58229499166
+        ],
+        [
+          35229.35794052968,
+          35401.366908225886,
+          35149.2006806559,
+          35285.34224304404,
+          35269.185102196025,
+          35123.58359927047,
+          35232.62859361856,
+          35295.82175243448
+        ]
+      ]
+    },
+    "secondaryMetrics": {}
+  },
+  {
+    "jmhVersion": "1.37",
+    "benchmark": "io.bullet.borer.benchmarks.BorerModelBenchmark.encodeModel",
+    "mode": "thrpt",
+    "threads": 1,
+    "forks": 3,
+    "jvm": "/root/.sdkman/candidates/java/26.0.2.1+1-tem/bin/java",
+    "jvmArgs": [
+      "-server",
+      "-Xms2g",
+      "-Xmx2g",
+      "-XX:NewSize=1g",
+      "-XX:MaxNewSize=1g",
+      "-XX:MaxInlineLevel=18",
+      "-XX:InitialCodeCacheSize=512m",
+      "-XX:ReservedCodeCacheSize=512m",
+      "-XX:+UseParallelGC",
+      "-XX:+AlwaysPreTouch",
+      "--add-opens=java.base/java.lang=ALL-UNNAMED"
+    ],
+    "jdkVersion": "26.0.2.1",
+    "vmName": "OpenJDK 64-Bit Server VM",
+    "vmVersion": "26.0.2.1+1",
+    "warmupIterations": 15,
+    "warmupTime": "2 s",
+    "warmupBatchSize": 1,
+    "measurementIterations": 8,
+    "measurementTime": "2 s",
+    "measurementBatchSize": 1,
+    "params": {
+      "fileName": "turkish.json"
+    },
+    "primaryMetric": {
+      "score": 554.0592689009704,
+      "scoreError": 5.4349785616792445,
+      "scoreConfidence": [
+        548.6242903392912,
+        559.4942474626497
+      ],
+      "scorePercentiles": {
+        "0.0": 541.432807917821,
+        "50.0": 554.4674680820578,
+        "90.0": 563.3924664200832,
+        "95.0": 563.5925570665999,
+        "99.0": 563.598315871701,
+        "99.9": 563.598315871701,
+        "99.99": 563.598315871701,
+        "99.999": 563.598315871701,
+        "99.9999": 563.598315871701,
+        "100.0": 563.598315871701
+      },
+      "scoreUnit": "ops/s",
+      "rawData": [
+        [
+          563.1532347352157,
+          562.7683426022196,
+          555.5680300229683,
+          563.2096521888698,
+          563.5752806512967,
+          562.5876600946424,
+          563.598315871701,
+          562.9286550121411
+        ],
+        [
+          546.2705420632943,
+          548.1123828704635,
+          543.4971469284617,
+          547.0260629098946,
+          547.4253306374757,
+          546.6681380001412,
+          541.432807917821,
+          547.1539442806305
+        ],
+        [
+          552.3020800642496,
+          554.352933215759,
+          554.9450473990988,
+          554.8207207804942,
+          552.6167627618001,
+          555.1984300927344,
+          554.5820029483568,
+          553.6289495735615
+        ]
+      ]
+    },
+    "secondaryMetrics": {}
+  },
+  {
+    "jmhVersion": "1.37",
+    "benchmark": "io.bullet.borer.benchmarks.BorerModelBenchmark.encodeModel",
+    "mode": "thrpt",
+    "threads": 1,
+    "forks": 3,
+    "jvm": "/root/.sdkman/candidates/java/26.0.2.1+1-tem/bin/java",
+    "jvmArgs": [
+      "-server",
+      "-Xms2g",
+      "-Xmx2g",
+      "-XX:NewSize=1g",
+      "-XX:MaxNewSize=1g",
+      "-XX:MaxInlineLevel=18",
+      "-XX:InitialCodeCacheSize=512m",
+      "-XX:ReservedCodeCacheSize=512m",
+      "-XX:+UseParallelGC",
+      "-XX:+AlwaysPreTouch",
+      "--add-opens=java.base/java.lang=ALL-UNNAMED"
+    ],
+    "jdkVersion": "26.0.2.1",
+    "vmName": "OpenJDK 64-Bit Server VM",
+    "vmVersion": "26.0.2.1+1",
+    "warmupIterations": 15,
+    "warmupTime": "2 s",
+    "warmupBatchSize": 1,
+    "measurementIterations": 8,
+    "measurementTime": "2 s",
+    "measurementBatchSize": 1,
+    "params": {
+      "fileName": "twitter_api_compact_response.json"
+    },
+    "primaryMetric": {
+      "score": 30511.064653524005,
+      "scoreError": 816.6223518956016,
+      "scoreConfidence": [
+        29694.4423016284,
+        31327.687005419608
+      ],
+      "scorePercentiles": {
+        "0.0": 25987.763800324992,
+        "50.0": 30785.096972765125,
+        "90.0": 31114.288092531686,
+        "95.0": 31164.071961884758,
+        "99.0": 31173.44029125772,
+        "99.9": 31173.44029125772,
+        "99.99": 31173.44029125772,
+        "99.999": 31173.44029125772,
+        "99.9999": 31173.44029125772,
+        "100.0": 31173.44029125772
+      },
+      "scoreUnit": "ops/s",
+      "rawData": [
+        [
+          31173.44029125772,
+          31135.966973765873,
+          31092.609211297495,
+          30946.05884312783,
+          30902.15477680539,
+          30723.592948996964,
+          31058.187106581037,
+          30949.0009278418
+        ],
+        [
+          30272.773074787037,
+          30607.11431535168,
+          30832.557244180054,
+          30537.08694093651,
+          30770.38860913906,
+          30985.48211972295,
+          30820.305087933262,
+          30799.80533639119
+        ],
+        [
+          30685.21385734,
+          30642.376135802144,
+          30683.897949968952,
+          30951.045396963844,
+          29015.661352917057,
+          25987.763800324992,
+          30012.120081975114,
+          30680.949301168137
+        ]
+      ]
+    },
+    "secondaryMetrics": {}
+  },
+  {
+    "jmhVersion": "1.37",
+    "benchmark": "io.bullet.borer.benchmarks.BorerModelBenchmark.encodeModel",
+    "mode": "thrpt",
+    "threads": 1,
+    "forks": 3,
+    "jvm": "/root/.sdkman/candidates/java/26.0.2.1+1-tem/bin/java",
+    "jvmArgs": [
+      "-server",
+      "-Xms2g",
+      "-Xmx2g",
+      "-XX:NewSize=1g",
+      "-XX:MaxNewSize=1g",
+      "-XX:MaxInlineLevel=18",
+      "-XX:InitialCodeCacheSize=512m",
+      "-XX:ReservedCodeCacheSize=512m",
+      "-XX:+UseParallelGC",
+      "-XX:+AlwaysPreTouch",
+      "--add-opens=java.base/java.lang=ALL-UNNAMED"
+    ],
+    "jdkVersion": "26.0.2.1",
+    "vmName": "OpenJDK 64-Bit Server VM",
+    "vmVersion": "26.0.2.1+1",
+    "warmupIterations": 15,
+    "warmupTime": "2 s",
+    "warmupBatchSize": 1,
+    "measurementIterations": 8,
+    "measurementTime": "2 s",
+    "measurementBatchSize": 1,
+    "params": {
+      "fileName": "twitter_api_response.json"
+    },
+    "primaryMetric": {
+      "score": 30478.34539897568,
+      "scoreError": 96.74385706054933,
+      "scoreConfidence": [
+        30381.601541915134,
+        30575.08925603623
+      ],
+      "scorePercentiles": {
+        "0.0": 30288.143082713803,
+        "50.0": 30448.545608135726,
+        "90.0": 30657.745003609765,
+        "95.0": 30735.671698386577,
+        "99.0": 30759.841980534777,
+        "99.9": 30759.841980534777,
+        "99.99": 30759.841980534777,
+        "99.999": 30759.841980534777,
+        "99.9999": 30759.841980534777,
+        "100.0": 30759.841980534777
+      },
+      "scoreUnit": "ops/s",
+      "rawData": [
+        [
+          30420.24272440958,
+          30453.026657240953,
+          30410.41999517282,
+          30571.14306553824,
+          30449.391911232608,
+          30417.817474052776,
+          30422.784308618804,
+          30379.95808328683
+        ],
+        [
+          30386.310257853303,
+          30357.491478458614,
+          30391.528520518645,
+          30288.143082713803,
+          30447.69930503885,
+          30322.001469905685,
+          30549.3738214781,
+          30299.576245997356
+        ],
+        [
+          30584.09615612638,
+          30575.896531214134,
+          30663.16085194198,
+          30759.841980534777,
+          30652.329155277548,
+          30465.55125515399,
+          30645.10114987595,
+          30567.40409377474
+        ]
+      ]
+    },
+    "secondaryMetrics": {}
+  }
+]

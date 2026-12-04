@@ -1,0 +1,23 @@
+run-id: 2026-11-18T2027Z_6b921a8-ab-base
+commit: 6b921a8b1b3131fdff13b766897ba01c505c3944
+commit-subject: Split benchmark runs into one JMH group per family and library
+commit-date: 2026-11-17T15:34:56+01:00
+describe: 6b921a8
+version.sbt: ThisBuild / version := "1.19.1-SNAPSHOT"
+host: temp-compute / Linux 6.12.117+deb13-cloud-amd64 x86_64
+cpu: AMD EPYC-Milan Processor, nproc=2, threads-per-core=2, hypervisor=KVM
+memory: 7.6Gi
+java: openjdk version "26.0.2.1" 2026-08-18 OpenJDK Runtime Environment Temurin-26.0.2.1+1 (build 26.0.2.1+1) OpenJDK 64-Bit Server VM Temurin-26.0.2.1+1 (build 26.0.2.1+1, mixed mode, sharing) 
+sbt: sbt.version=2.1.0
+jmh-args: -f 3 -t 1 -wi 15 -w 2s -i 8 -r 2s
+group-model-borer-regex: io\.bullet\.borer\.benchmarks\.BorerModelBenchmark\.
+group-dom-borer-regex: io\.bullet\.borer\.benchmarks\.BorerDomBenchmark\.
+group-decoding-borer-regex: io\.bullet\.borer\.benchmarks\.BorerDecodingBenchmark\.
+group-encoding-borer-regex: io\.bullet\.borer\.benchmarks\.BorerEncodingBenchmark\.
+jmh-benchmark-methods: 50
+started: 2026-11-18T20:28:46Z
+group-model-borer: exit=0 duration=5029s results=36
+group-dom-borer: exit=0 duration=5029s results=36
+group-decoding-borer: exit=0 duration=560s results=4
+group-encoding-borer: exit=0 duration=561s results=4
+finished: 2026-11-18T23:35:05Z

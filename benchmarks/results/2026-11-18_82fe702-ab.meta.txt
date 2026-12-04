@@ -1,0 +1,23 @@
+run-id: 2026-11-18T1718Z_82fe702-ab-new
+commit: 82fe702014c7b492f9644be355baca3836a6778b
+commit-subject: Align JSON encoder nesting limit with the parser and rename `toString` helpers
+commit-date: 2026-11-18T18:06:15+01:00
+describe: 82fe702
+version.sbt: ThisBuild / version := "1.19.1-SNAPSHOT"
+host: temp-compute / Linux 6.12.117+deb13-cloud-amd64 x86_64
+cpu: AMD EPYC-Milan Processor, nproc=2, threads-per-core=2, hypervisor=KVM
+memory: 7.6Gi
+java: openjdk version "26.0.2.1" 2026-08-18 OpenJDK Runtime Environment Temurin-26.0.2.1+1 (build 26.0.2.1+1) OpenJDK 64-Bit Server VM Temurin-26.0.2.1+1 (build 26.0.2.1+1, mixed mode, sharing) 
+sbt: sbt.version=2.1.0
+jmh-args: -f 3 -t 1 -wi 15 -w 2s -i 8 -r 2s
+group-model-borer-regex: io\.bullet\.borer\.benchmarks\.BorerModelBenchmark\.
+group-dom-borer-regex: io\.bullet\.borer\.benchmarks\.BorerDomBenchmark\.
+group-decoding-borer-regex: io\.bullet\.borer\.benchmarks\.BorerDecodingBenchmark\.
+group-encoding-borer-regex: io\.bullet\.borer\.benchmarks\.BorerEncodingBenchmark\.
+jmh-benchmark-methods: 50
+started: 2026-11-18T17:20:41Z
+group-model-borer: exit=0 duration=5030s results=36
+group-dom-borer: exit=0 duration=5027s results=36
+group-decoding-borer: exit=0 duration=561s results=4
+group-encoding-borer: exit=0 duration=561s results=4
+finished: 2026-11-18T20:27:00Z
