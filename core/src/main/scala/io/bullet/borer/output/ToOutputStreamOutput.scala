@@ -37,6 +37,10 @@ trait ToOutputStreamOutput:
       outputStream.write(byteAccess.toByteArray(bytes))
       this.asInstanceOf[Self]
 
+    final override def writeBytes(bytes: Array[Byte], offset: Int, length: Int): Self =
+      outputStream.write(bytes, offset, length)
+      this.asInstanceOf[Self]
+
   /**
    * Default, mutable implementation for serializing to [[OutputStream]] instances.
    *

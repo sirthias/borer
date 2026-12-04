@@ -11,8 +11,6 @@ package io.bullet.borer.json
 import io.bullet.borer.*
 import io.bullet.borer.internal.{Renderer, Util}
 
-import scala.annotation.tailrec
-
 /**
  * Encapsulates the basic JSON rendering logic.
  * Also performs inline UTF-8 encoding to raw bytes.
@@ -61,6 +59,9 @@ final private[borer] class JsonRenderer(var out: Output, indent: Int) extends Re
     scala.compiletime.uninitialized // the number of space chars to indent with at the current level
   private var indentPending: Boolean =
     scala.compiletime.uninitialized // true if the next array or map element must be prefixed with an indent
+
+  // reusable buffer for assembling the UTF-8 bytes of a string before writing them to `out` in bulk
+  private val scratch = new Array[Byte](JsonRenderer.ScratchBufferSize)
 
   def onNull(pos: Pos): Unit =
     if (pos != Pos.MapKey)
@@ -114,78 +115,94 @@ final private[borer] class JsonRenderer(var out: Output, indent: Int) extends Re
     out.failUnsupported("byte string streams")
 
   def onString(value: String, pos: Pos): Unit =
-    @tailrec def rec(out: Output, ix: Int): Output =
-      if (ix < value.length)
-        var index  = ix
-        val newOut =
-          value.charAt(ix) match
-            case '"'            => out.writeEscaped('"')
-            case '\\'           => out.writeEscaped('\\')
-            case c if c >= 0x20 => // we re-encode the character (or surrogate pair) from UTF-16 to UTF-8 right here
-              if (c > 0x7F)
-                var codePoint = c.toInt
-                (if (codePoint > 0x7FF) {
-                   (if (0xD800 <= codePoint && codePoint < 0xE000) { // UTF-16 high surrogate (i.e. first of pair)
-                      if (codePoint < 0xDC00) {
-                        index += 1
-                        if (index < value.length) {
-                          codePoint = Character.toCodePoint(c, value.charAt(index))
-                          out.writeBytes((0xF0 | (codePoint >> 18)).toByte, (0x80 | ((codePoint >> 12) & 0x3F)).toByte)
-                        } else out.failValidation("Truncated UTF-16 surrogate pair at end of string")
-                      } else out.failInvalidSurrogatePair(ix)
-                    } else out.writeAsByte(0xE0 | (codePoint >> 12))) // 3-byte UTF-8 codepoint
-                     .writeAsByte(0x80 | ((codePoint >> 6) & 0x3F))
-                 } else out.writeAsByte(0xC0 | (codePoint >> 6))) // 2-byte UTF-8 codepoint
-                  .writeAsByte(0x80 | (codePoint & 0x3F))
-              else out.writeAsByte(c)
-
-            case '\b' => out.writeEscaped('b')
-            case '\f' => out.writeEscaped('f')
-            case '\n' => out.writeEscaped('n')
-            case '\r' => out.writeEscaped('r')
-            case '\t' => out.writeEscaped('t')
-            case c    => out.writeUnicodeLiteral(c)
-        rec(newOut, index + 1)
-      else out
-
-    out = rec(out.writeSep(pos).writeAsByte('"'), 0).writeAsByte('"').count()
+    writeString(value.length, ix => value.charAt(ix), pos)
 
   def onChars(buffer: Array[Char], length: Int, pos: Pos): Unit =
-    @tailrec def rec(out: Output, ix: Int): Output =
-      if (ix < length)
-        var index  = ix
-        val newOut =
-          buffer(ix) match
-            case '"'            => out.writeEscaped('"')
-            case '\\'           => out.writeEscaped('\\')
-            case c if c >= 0x20 => // we re-encode the character (or surrogate pair) from UTF-16 to UTF-8 right here
-              if (c > 0x7F)
-                var codePoint = c.toInt
-                (if (codePoint > 0x7FF) {
-                   (if (0xD800 <= codePoint && codePoint < 0xE000) { // UTF-16 high surrogate (i.e. first of pair)
-                      if (codePoint < 0xDC00) {
-                        index += 1
-                        if (index < length) {
-                          codePoint = Character.toCodePoint(c, buffer(index))
-                          out.writeBytes((0xF0 | (codePoint >> 18)).toByte, (0x80 | ((codePoint >> 12) & 0x3F)).toByte)
-                        } else out.failValidation("Truncated UTF-16 surrogate pair at end of string")
-                      } else out.failInvalidSurrogatePair(ix)
-                    } else out.writeAsByte(0xE0 | (codePoint >> 12))) // 3-byte UTF-8 codepoint
-                     .writeAsByte(0x80 | ((codePoint >> 6) & 0x3F))
-                 } else out.writeAsByte(0xC0 | (codePoint >> 6))) // 2-byte UTF-8 codepoint
-                  .writeAsByte(0x80 | (codePoint & 0x3F))
-              else out.writeAsByte(c)
+    writeString(length, ix => buffer(ix), pos)
 
-            case '\b' => out.writeEscaped('b')
-            case '\f' => out.writeEscaped('f')
-            case '\n' => out.writeEscaped('n')
-            case '\r' => out.writeEscaped('r')
-            case '\t' => out.writeEscaped('t')
-            case c    => out.writeUnicodeLiteral(c)
-        rec(newOut, index + 1)
-      else out
+  /**
+   * Renders the `len` chars provided by `charAt` as a quoted JSON string, incl. escaping and re-encoding of the
+   * characters (or surrogate pairs) from UTF-16 to UTF-8.
+   * The bytes are assembled in the `scratch` buffer, which is flushed to `out` (in bulk) whenever it gets full.
+   */
+  private inline def writeString(len: Int, inline charAt: Int => Char, pos: Pos): Unit =
+    val buf       = scratch
+    val flushMark = buf.length - JsonRenderer.MaxBytesPerChar
+    var o         = out
+    var n         = 0
+    if (indent == 0) {
+      if (sepRequired) {
+        buf(0) = compactSep(pos)
+        n = 1
+      }
+    } else o = o.writeSep(pos)
+    buf(n) = '"'.toByte
+    n += 1
+    var ix = 0
+    while (ix < len)
+      // ASCII fast path: copy chars not requiring any special treatment for as long as they fit into `buf`
+      val runEnd = ix + Math.min(len - ix, buf.length - n)
+      var c      = 0
+      while (ix < runEnd && { c = charAt(ix).toInt; c >= 0x20 && c < 0x80 && c != '"' && c != '\\' })
+        buf(n) = c.toByte
+        n += 1
+        ix += 1
+      if (ix < len)
+        if (n > flushMark)
+          o = o.writeBytes(buf, 0, n)
+          n = 0
+        if (ix < runEnd) // the char `c` at index `ix` requires special treatment
+          if (c < 0x80) n = putEscaped(c.toChar, n)
+          else if (c < 0x800) // 2-byte UTF-8 codepoint
+            buf(n) = (0xC0 | (c >> 6)).toByte
+            buf(n + 1) = (0x80 | (c & 0x3F)).toByte
+            n += 2
+          else if (c < 0xD800 || c >= 0xE000) // 3-byte UTF-8 codepoint
+            buf(n) = (0xE0 | (c >> 12)).toByte
+            buf(n + 1) = (0x80 | ((c >> 6) & 0x3F)).toByte
+            buf(n + 2) = (0x80 | (c & 0x3F)).toByte
+            n += 3
+          else if (c < 0xDC00) // UTF-16 high surrogate (i.e. first of pair)
+            if (ix + 1 < len)
+              val codePoint = Character.toCodePoint(c.toChar, charAt(ix + 1))
+              buf(n) = (0xF0 | (codePoint >> 18)).toByte
+              buf(n + 1) = (0x80 | ((codePoint >> 12) & 0x3F)).toByte
+              buf(n + 2) = (0x80 | ((codePoint >> 6) & 0x3F)).toByte
+              buf(n + 3) = (0x80 | (codePoint & 0x3F)).toByte
+              n += 4
+              ix += 1
+            else o.writeBytes(buf, 0, n).failValidation("Truncated UTF-16 surrogate pair at end of string")
+          else o.writeBytes(buf, 0, n).failInvalidSurrogatePair(ix)
+          ix += 1
+    if (n == buf.length)
+      o = o.writeBytes(buf, 0, n)
+      n = 0
+    buf(n) = '"'.toByte
+    out = o.writeBytes(buf, 0, n + 1).count()
 
-    out = rec(out.writeSep(pos).writeAsByte('"'), 0).writeAsByte('"').count()
+  // writes the escaped representation of the given char (a '"', '\\' or control char) into `scratch` at index `n`,
+  // returns the index after the written bytes
+  private def putEscaped(c: Char, n: Int): Int =
+    val buf     = scratch
+    val escaped =
+      c match
+        case '"'  => '"'
+        case '\\' => '\\'
+        case '\b' => 'b'
+        case '\f' => 'f'
+        case '\n' => 'n'
+        case '\r' => 'r'
+        case '\t' => 't'
+        case _    => 'u'
+    buf(n) = '\\'.toByte
+    buf(n + 1) = escaped.toByte
+    if (escaped == 'u')
+      buf(n + 2) = '0'.toByte
+      buf(n + 3) = '0'.toByte
+      buf(n + 4) = lowerHexDigit(c.toInt >> 4).toByte
+      buf(n + 5) = lowerHexDigit(c.toInt).toByte
+      n + 6
+    else n + 2
 
   def onText[Bytes: ByteAccess](value: Bytes, pos: Pos): Unit =
     out.failUnsupported("text byte strings")
@@ -232,19 +249,10 @@ final private[borer] class JsonRenderer(var out: Output, indent: Int) extends Re
 
   extension (out: Output)
 
-    private def writeEscaped(c: Char): Output = out.writeAsBytes('\\', c)
-
-    private def writeUnicodeLiteral(c: Char): Output =
-      out
-        .writeAsBytes('\\', 'u', '0', '0')
-        .writeBytes(lowerHexDigit(c.toInt >> 4).toByte, lowerHexDigit(c.toInt).toByte)
-
     private inline def writeSep(pos: Pos): Output =
       if (sepRequired) {
-        if (indent == 0) {
-          // if (pos != Pos.MapValue) ',' else ':'
-          out.writeByte((','.toInt + ((':'.toInt - ','.toInt) & (((pos ^ Pos.MapValue) - 1) >> 31))).toByte)
-        } else writeSepIndented(pos)
+        if (indent == 0) out.writeByte(compactSep(pos))
+        else writeSepIndented(pos)
       } else if (indent > 0 && indentPending) writePendingIndent()
       else out
 
@@ -336,11 +344,22 @@ final private[borer] class JsonRenderer(var out: Output, indent: Int) extends Re
 
   end extension
 
+  // the separator to write before an element at the given position if `indent == 0`:
+  // if (pos != Pos.MapValue) ',' else ':'
+  private inline def compactSep(pos: Pos): Byte =
+    (','.toInt + ((':'.toInt - ','.toInt) & (((pos ^ Pos.MapValue) - 1) >> 31))).toByte
+
   // fast branchless implementation returning the lower-case hex digit corresponding to the last 4 bits of the given Int
   private inline def lowerHexDigit(int: Int): Int =
     val i = int & 0x0F
     48 + i + (39 & ((9 - i) >> 31))
 
 object JsonRenderer extends ((Output, Borer.EncodingConfig) => JsonRenderer):
+
+  private val ScratchBufferSize = 256
+
+  // the maximum number of bytes a single char (or surrogate pair) is rendered to, i.e. a `\u00XX` literal
+  private inline val MaxBytesPerChar = 6
+
   def apply(out: Output, config: Borer.EncodingConfig) =
     new JsonRenderer(out, config.asInstanceOf[Json.EncodingConfig].indent)

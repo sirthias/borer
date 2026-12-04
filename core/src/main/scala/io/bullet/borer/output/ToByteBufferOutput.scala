@@ -102,6 +102,26 @@ trait ToByteBufferOutput:
       ensureBufferAllocated()
       rec(bytes)
 
+    override def writeBytes(bytes: Array[Byte], offset: Int, length: Int): this.type =
+      ensureBufferAllocated()
+      if (length <= currentChunkBuffer.remaining)
+        currentChunkBuffer.put(bytes, offset, length)
+        this
+      else writeBytesAcrossChunks(bytes, offset, length)
+
+    private def writeBytesAcrossChunks(bytes: Array[Byte], offset: Int, length: Int): this.type =
+      if (offset < 0 || length < 0 || offset > bytes.length - length)
+        throw new IndexOutOfBoundsException(s"Illegal range [$offset, ${offset.toLong + length}) of byte array")
+      var off = offset
+      var len = length
+      while (len > 0)
+        if (!currentChunkBuffer.hasRemaining) appendChunk()
+        val n = math.min(len, currentChunkBuffer.remaining)
+        currentChunkBuffer.put(bytes, off, n)
+        off += n
+        len -= n
+      this
+
     def result(): ByteBuffer =
       ensureBufferAllocated()
       val longSize = size

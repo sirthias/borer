@@ -179,6 +179,9 @@ object scodec {
     def writeBytes(a: Byte, b: Byte, c: Byte, d: Byte) = ret(delegate.writeBytes(a, b, c, d))
     def writeBytes[Bytes: ByteAccess](bytes: Bytes)    = ret(delegate.writeBytes(bytes))
 
+    override def writeBytes(bytes: Array[Byte], offset: Int, length: Int) =
+      ret(delegate.writeBytes(bytes, offset, length))
+
     def result() = ByteVector(delegate.result())
 
     private def ret(x: delegate.Self): Self = this

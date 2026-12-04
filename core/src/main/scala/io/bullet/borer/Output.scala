@@ -49,6 +49,20 @@ trait Output { outer =>
 
   def writeBytes[Bytes: ByteAccess](bytes: Bytes): Self
 
+  /**
+   * Writes the `length` bytes starting at index `offset` of the given array.
+   *
+   * The caller may reuse (and overwrite) the given array after this call returns,
+   * so implementations must not hold on to it.
+   *
+   * The default implementation copies the given range into a new array and delegates to the generic
+   * `writeBytes`. Implementations should override it with a more efficient variant where possible.
+   */
+  def writeBytes(bytes: Array[Byte], offset: Int, length: Int): Self =
+    val copy = new Array[Byte](length)
+    System.arraycopy(bytes, offset, copy, 0, length)
+    writeBytes(copy)
+
   def result(): Result
 }
 

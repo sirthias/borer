@@ -230,6 +230,11 @@ object pekko {
       this
     }
 
+    override def writeBytes(bytes: Array[Byte], offset: Int, length: Int): this.type = {
+      builder.putBytes(bytes, offset, length)
+      this
+    }
+
     def result(): ByteString = builder.result()
   }
 }

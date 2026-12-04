@@ -31,4 +31,6 @@ trait ToUnitOutput:
       def writeBytes(a: Byte, b: Byte, c: Byte, d: Byte) = this
       def writeBytes[Bytes: ByteAccess](bytes: Bytes)    = this
 
+      override def writeBytes(bytes: Array[Byte], offset: Int, length: Int) = this
+
       def result(): Unit = ()
