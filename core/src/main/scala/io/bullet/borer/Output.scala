@@ -98,12 +98,33 @@ object Output
     inline def writeAsBytes(a: Char, b: Char, c: Char, d: Char): underlying.Self =
       underlying.writeBytes(a.toByte, b.toByte, c.toByte, d.toByte)
 
+    /**
+     * Writes the lower 8 bits of all chars of the given string, one byte per char.
+     *
+     * Strings of up to 16 chars are written with (at most four) multi-byte writes, which is cheaper than allocating
+     * a buffer. Longer strings are copied, in chunks of up to 256 bytes, into a local buffer that is written in bulk.
+     */
     def writeStringAsAsciiBytes(s: String): underlying.Self =
-      @tailrec def rec(out: underlying.Self, ix: Int): underlying.Self =
-        s.length - ix match
-          case 0 => out
-          case 1 => writeAsByte(s.charAt(ix))
-          case 2 => writeAsBytes(s.charAt(ix), s.charAt(ix + 1))
-          case 3 => writeAsBytes(s.charAt(ix), s.charAt(ix + 1), s.charAt(ix + 2))
-          case _ => rec(writeAsBytes(s.charAt(ix), s.charAt(ix + 1), s.charAt(ix + 2), s.charAt(ix + 3)), ix + 4)
-      rec(underlying.asInstanceOf[underlying.Self], 0)
+      val len = s.length
+      if (len > 16)
+        val buf         = new Array[Byte](Math.min(len, 256))
+        var out: Output = underlying
+        var ix          = 0
+        while (ix < len)
+          val n = Math.min(len - ix, buf.length)
+          var i = 0
+          while (i < n)
+            buf(i) = s.charAt(ix + i).toByte
+            i += 1
+          out = out.writeBytes(buf, 0, n)
+          ix += n
+        out.asInstanceOf[underlying.Self]
+      else
+        @tailrec def rec(out: Output, ix: Int): Output =
+          len - ix match
+            case 0 => out
+            case 1 => out.writeAsByte(s.charAt(ix))
+            case 2 => out.writeAsBytes(s.charAt(ix), s.charAt(ix + 1))
+            case 3 => out.writeAsBytes(s.charAt(ix), s.charAt(ix + 1), s.charAt(ix + 2))
+            case _ => rec(out.writeAsBytes(s.charAt(ix), s.charAt(ix + 1), s.charAt(ix + 2), s.charAt(ix + 3)), ix + 4)
+        rec(underlying, 0).asInstanceOf[underlying.Self]

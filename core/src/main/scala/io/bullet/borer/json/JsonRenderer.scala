@@ -60,20 +60,18 @@ final private[borer] class JsonRenderer(var out: Output, indent: Int) extends Re
   private var indentPending: Boolean =
     scala.compiletime.uninitialized // true if the next array or map element must be prefixed with an indent
 
-  // reusable buffer for assembling the bytes of a string or integer before writing them to `out` in bulk
+  // reusable buffer for assembling the bytes of a string, integer or other scalar before writing them to `out` in bulk
   private val scratch = new Array[Byte](JsonRenderer.ScratchBufferSize)
 
   def onNull(pos: Pos): Unit =
-    if (pos != Pos.MapKey)
-      out = out.writeSep(pos).writeAsBytes('n', 'u', 'l', 'l').count()
+    if (pos != Pos.MapKey) writeAsciiScalar("null", pos)
     else out.failCannotBeMapKey("null")
 
   def onUndefined(pos: Pos): Unit =
     out.failUnsupported("the `undefined` value")
 
   def onBoolean(value: Boolean, pos: Pos): Unit =
-    if (pos != Pos.MapKey) out = out.writeSep(pos).writeBoolean(value).count()
-    else out = out.writeSep(pos).writeAsByte('"').writeBoolean(value).writeAsByte('"').count()
+    writeAsciiScalar(if (value) "true" else "false", pos)
 
   def onInt(value: Int, pos: Pos): Unit =
     val end = integerEnd(pos)
@@ -172,22 +170,56 @@ final private[borer] class JsonRenderer(var out: Output, indent: Int) extends Re
 
   def onFloat(value: Float, pos: Pos): Unit =
     if (!value.isNaN)
-      if (!value.isInfinity) writeNumberStr(Util.floatToString(value), pos)
+      if (!value.isInfinity) writeAsciiScalar(Util.floatToString(value), pos)
       else out.failUnsupported("`Infinity` floating point values")
     else out.failUnsupported("`NaN` floating point values")
 
   def onDouble(value: Double, pos: Pos): Unit =
     if (!value.isNaN)
-      if (!value.isInfinity) writeNumberStr(Util.doubleToString(value), pos)
+      if (!value.isInfinity) writeAsciiScalar(Util.doubleToString(value), pos)
       else out.failUnsupported("`Infinity` floating point values")
     else out.failUnsupported("`NaN` floating point values")
 
   def onNumberString(value: String, pos: Pos): Unit =
-    writeNumberStr(value, pos)
+    writeAsciiScalar(value, pos)
 
-  private def writeNumberStr(value: String, pos: Pos): Unit =
-    if (pos != Pos.MapKey) out = out.writeSep(pos).writeStringAsAsciiBytes(value).count()
-    else out = out.writeSep(pos).writeAsByte('"').writeStringAsAsciiBytes(value).writeAsByte('"').count()
+  /**
+   * Renders the given string, which must consist of ASCII chars not requiring any escaping (like `null`, a boolean
+   * or a number string), as is or, for map keys, as a quoted JSON string.
+   * The bytes are assembled (together with the separator, if `indent == 0`) in the `scratch` buffer, which is
+   * flushed to `out` (in bulk) whenever it gets full.
+   */
+  private def writeAsciiScalar(value: String, pos: Pos): Unit =
+    val buf = scratch
+    var o   = out
+    var n   = 0
+    if (indent == 0) {
+      if (sepRequired) {
+        buf(0) = compactSep(pos)
+        n = 1
+      }
+    } else o = o.writeSep(pos)
+    if (pos == Pos.MapKey)
+      buf(n) = '"'.toByte
+      n += 1
+    val len = value.length
+    var ix  = 0
+    while (ix < len)
+      if (n == buf.length)
+        o = o.writeBytes(buf, 0, n)
+        n = 0
+      val runEnd = ix + Math.min(len - ix, buf.length - n)
+      while (ix < runEnd)
+        buf(n) = value.charAt(ix).toByte
+        n += 1
+        ix += 1
+    if (pos == Pos.MapKey)
+      if (n == buf.length)
+        o = o.writeBytes(buf, 0, n)
+        n = 0
+      buf(n) = '"'.toByte
+      n += 1
+    out = o.writeBytes(buf, 0, n).count()
 
   def onBytes[Bytes: ByteAccess](value: Bytes, pos: Pos): Unit =
     out.failUnsupported("byte strings")
@@ -295,29 +327,31 @@ final private[borer] class JsonRenderer(var out: Output, indent: Int) extends Re
     out.failUnsupported("definite-length arrays")
 
   def onArrayStart(pos: Pos): Unit =
-    if (pos != Pos.MapKey)
-      val o = out.writeSep(pos)
-      sepRequired = false
-      currentIndent += indent
-      out = if (currentIndent > 0) o.writeAndMarkIndentPending('[') else o.writeAsByte('[')
+    if (pos != Pos.MapKey) writeContainerStart('[', pos)
     else out.failCannotBeMapKey("arrays")
 
   def onMapHeader(length: Long, pos: Pos): Unit =
     out.failUnsupported("definite-length maps")
 
   def onMapStart(pos: Pos): Unit =
-    if (pos != Pos.MapKey)
-      val o = out.writeSep(pos)
-      sepRequired = false
-      currentIndent += indent
-      out = if (currentIndent > 0) o.writeAndMarkIndentPending('{') else o.writeAsByte('{')
+    if (pos != Pos.MapKey) writeContainerStart('{', pos)
     else out.failCannotBeMapKey("maps")
+
+  private def writeContainerStart(c: Char, pos: Pos): Unit =
+    if (indent == 0) out = if (sepRequired) out.writeBytes(compactSep(pos), c.toByte) else out.writeAsByte(c)
+    else
+      val o = out.writeSep(pos)
+      currentIndent += indent
+      indentPending = true
+      out = o.writeAsByte(c)
+    sepRequired = false
 
   // we only ever receive ends of indefinite-length arrays and maps, since we don't support any other containers
   def onBreak(kind: BreakKind, pos: Pos): Unit =
     val c = if (kind == BreakKind.MapStart) '}' else ']'
     currentIndent -= indent
-    val o = if (indent > 0 && !indentPending) out.writeAsByte('\n').writeIndent() else { indentPending = false; out }
+    val o =
+      if (indent > 0 && !indentPending) out.writeNewlineAndIndent(withComma = false) else { indentPending = false; out }
     out = o.writeAsByte(c).count() // level-entering items are only counted when the level is exited, not when entered
 
   def onTag(value: Tag, pos: Pos): Unit         = out.failUnsupported("CBOR tags")
@@ -338,34 +372,26 @@ final private[borer] class JsonRenderer(var out: Output, indent: Int) extends Re
       else out
 
     private def writeSepIndented(pos: Pos): Output =
-      if (pos != Pos.MapValue) {
-        out.writeAsBytes(',', '\n').writeIndent()
-      } else out.writeAsBytes(':', ' ')
-
-    private def writeAndMarkIndentPending(c: Char): Output =
-      indentPending = true
-      out.writeAsByte(c)
+      if (pos != Pos.MapValue) out.writeNewlineAndIndent(withComma = true)
+      else out.writeAsBytes(':', ' ')
 
     private def writePendingIndent(): Output =
       indentPending = false
-      out.writeAsByte('\n').writeIndent()
+      out.writeNewlineAndIndent(withComma = false)
 
-    private def writeIndent(): Output =
-      var o: Output = out
-      var ci        = currentIndent
-      while (ci >= 4) {
-        o = o.writeAsBytes(' ', ' ', ' ', ' ')
-        ci -= 4
-      }
-      if (ci >= 2) {
-        o = o.writeAsBytes(' ', ' ')
-        ci -= 2
-      }
-      if (ci > 0) o.writeAsByte(' ') else o
-
-    private def writeBoolean(value: Boolean): Output =
-      if (value) out.writeAsBytes('t', 'r', 'u', 'e')
-      else out.writeAsByte('f').writeAsBytes('a', 'l', 's', 'e')
+    // writes a newline (preceded by a comma, if `withComma` is true) followed by `currentIndent` spaces
+    private def writeNewlineAndIndent(withComma: Boolean): Output =
+      val bytes     = JsonRenderer.CommaNewlineSpaces
+      val maxSpaces = bytes.length - 2
+      val offset    = if (withComma) 0 else 1
+      var spaces    = Math.min(currentIndent, maxSpaces)
+      var o: Output = out.writeBytes(bytes, offset, 2 - offset + spaces)
+      var remaining = currentIndent - spaces
+      while (remaining > 0)
+        spaces = Math.min(remaining, maxSpaces)
+        o = o.writeBytes(bytes, 2, spaces)
+        remaining -= spaces
+      o
 
     private inline def count(): Output =
       sepRequired = true
@@ -406,6 +432,11 @@ object JsonRenderer extends ((Output, Borer.EncodingConfig) => JsonRenderer):
   // the two ASCII digits of all numbers from 0 to 99, i.e. "00", "01", ..., "99"
   private val DigitPairs: Array[Byte] =
     Array.tabulate(200)(i => ('0' + (if (i % 2 == 0) i / 20 else i / 2 % 10)).toByte)
+
+  // a comma and a newline followed by 128 spaces, used (in parts) for writing separators and indentation
+  // when pretty printing, must never be modified
+  private val CommaNewlineSpaces: Array[Byte] =
+    Array.tabulate(130)(i => (if (i == 0) ',' else if (i == 1) '\n' else ' ').toByte)
 
   // the maximum number of bytes a single char (or surrogate pair) is rendered to, i.e. a `\u00XX` literal
   private inline val MaxBytesPerChar = 6
