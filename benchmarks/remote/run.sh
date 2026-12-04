@@ -7,13 +7,14 @@
 #
 # Start it detached from the SSH session, with a hard time cap:
 #   systemd-run --unit=borer-bench -p RuntimeMaxSec=7200 /root/bench/run.sh <full-commit-sha>
-# Quick end-to-end check first (Borer benchmarks only, ~4 min):
+# Quick end-to-end check first (Borer JSON and CBOR benchmarks only, ~4 min):
 #   systemd-run --unit=borer-bench-smoke --setenv=SMOKE=1 -p RuntimeMaxSec=1800 /root/bench/run.sh <full-commit-sha>
 #
 # Overrides for targeted re-runs (pass via `--setenv=NAME=value`):
 #   JMH_OPTS='-f 1 -t 1 -wi 10 -w 2s -i 5 -r 2s -p fileName=a.json,b.json'   replaces the JMH settings
 #   ONLY='<regex>'   runs a single group `custom` with this benchmark regex instead of the standard groups
-#   LIBS='Borer'     space-separated subset of the libraries for the standard groups (e.g. 'Borer Jackson')
+#   LIBS='Borer'     space-separated subset of the libraries for the standard groups (e.g. 'Borer Jackson'),
+#                    `BorerCbor` selects borer's CBOR benchmarks (Model and Encoding only)
 #   LABEL=<name>     suffix for the run id (default: `smoke` with SMOKE=1, `custom` with ONLY)
 #
 # Results go to `/root/bench/results/<YYYY-MM-DDTHHMMZ>_<sha7>[-<label>]/` (symlinked as `results/latest`).
@@ -26,23 +27,23 @@ export HOME=/root
 export JAVA_HOME=/root/.sdkman/candidates/java/current
 export PATH="$JAVA_HOME/bin:/root/.sdkman/candidates/sbt/current/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
 
-# Default JMH settings: quick profile, 356 runs in ~95 min incl. build. Note: 5 x 1s warmup is NOT enough for
+# Default JMH settings: quick profile, 378 runs in ~100 min incl. build. Note: 5 x 1s warmup is NOT enough for
 # some Borer Model benchmarks (late JIT jumps after 15-20s), see `benchmarks/AGENTS.md`. For a solid baseline
-# use e.g. JMH_OPTS='-f 3 -t 1 -wi 15 -w 2s -i 8 -r 2s' (~14h).
+# use e.g. JMH_OPTS='-f 3 -t 1 -wi 15 -w 2s -i 8 -r 2s' (~15h).
 JMH_ARGS=(-f 1 -t 1 -wi 5 -w 1s -i 5 -r 2s)
 # One group (= one JMH invocation and one `<group>.json`) per benchmark family and library, so that an
 # interrupted run only loses the group in progress (JMH writes its JSON file only at the very end).
 # Priority order: Model results feed `benchmarkResults`. Groups without matching benchmarks are skipped.
 FAMILIES=(Model Dom Decoding Encoding)
-LIBRARIES=(Borer Circe Jackson JsoniterScala UPickle)
+LIBRARIES=(Borer BorerCbor Circe Jackson JsoniterScala UPickle)
 # intentionally word-split: LIBS is a plain list of library names
 # shellcheck disable=SC2206
 [[ -n "${LIBS:-}" ]] && LIBRARIES=($LIBS)
 
-# SMOKE=1: quick end-to-end pipeline check (Borer benchmarks only, single 100ms iteration)
+# SMOKE=1: quick end-to-end pipeline check (Borer JSON and CBOR benchmarks only, single 100ms iteration)
 if [[ "${SMOKE:-0}" == 1 ]]; then
   JMH_ARGS=(-f 1 -t 1 -wi 0 -i 1 -r 100ms)
-  LIBRARIES=(Borer)
+  LIBRARIES=(Borer BorerCbor)
   LABEL="${LABEL:-smoke}"
 fi
 

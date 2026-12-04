@@ -76,6 +76,21 @@ class BorerEncodingBenchmark extends EncodingBenchmark:
   @Benchmark
   def encodeEmptyArray: Array[Byte] = Json.encode(List.empty[Int])(using intsEncoder).toByteArray
 
+// CBOR counterpart of `BorerEncodingBenchmark`
+class BorerCborEncodingBenchmark extends EncodingBenchmark:
+
+  @Benchmark
+  def encodeFoosD: Array[Byte] = Cbor.encode(foos)(using Derived.foosEncoder).toByteArray
+
+  @Benchmark
+  def encodeFoosM: Array[Byte] = Cbor.encode(foos)(using Manual.foosEncoder).toByteArray
+
+  @Benchmark
+  def encodeInts: Array[Byte] = Cbor.encode(ints)(using intsEncoder).toByteArray
+
+  @Benchmark
+  def encodeEmptyArray: Array[Byte] = Cbor.encode(List.empty[Int])(using intsEncoder).toByteArray
+
 class BorerDecodingBenchmark extends DecodingBenchmark:
 
   @Benchmark
@@ -101,10 +116,10 @@ class BorerDomBenchmark extends DomBenchmark:
   @Benchmark
   def decodeDom: Dom.Element = Json.decode(fileBytes).to[Dom.Element].value
 
-class BorerModelBenchmark extends DomBenchmark:
+// the models of the 18 JSON files and their codecs, shared by the JSON and CBOR model benchmarks
+abstract class AbstractBorerModelBenchmark extends DomBenchmark:
 
-  private var root: Product  = uninitialized
-  private val encodingConfig = Json.EncodingConfig(bufferSize = 16384)
+  protected var root: Product = uninitialized
 
   // format: OFF
   private lazy val codec: Codec[Product] =
@@ -256,13 +271,26 @@ class BorerModelBenchmark extends DomBenchmark:
     c.asInstanceOf[Codec[Product]]
   // format: ON
 
-  private given Encoder[Product] = codec.encoder
-  private given Decoder[Product] = codec.decoder
+  protected given Encoder[Product] = codec.encoder
+  protected given Decoder[Product] = codec.decoder
 
   def setup(): Unit = root = Json.decode(fileBytes).to[Product].value
+
+class BorerModelBenchmark extends AbstractBorerModelBenchmark:
+
+  private val encodingConfig = Json.EncodingConfig(bufferSize = 16384)
 
   @Benchmark
   def encodeModel: Array[Byte] = Json.encode(root).withConfig(encodingConfig).toByteArray
 
   @Benchmark
   def decodeModel: Product = Json.decode(fileBytes).to[Product].value
+
+// CBOR counterpart of `BorerModelBenchmark.encodeModel`: the model is decoded once from the JSON file and then
+// encoded to CBOR. Not part of the (JSON-only) Borer-vs-X comparison of `benchmarkResults`.
+class BorerCborModelBenchmark extends AbstractBorerModelBenchmark:
+
+  private val encodingConfig = Cbor.EncodingConfig(bufferSize = 16384)
+
+  @Benchmark
+  def encodeModel: Array[Byte] = Cbor.encode(root).withConfig(encodingConfig).toByteArray

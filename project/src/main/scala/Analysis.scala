@@ -13,6 +13,7 @@ object Analysis {
         .sortBy(_.name)
         .flatMap(Json.decode(_).to[List[RootInterface]].value)
         .filter(_.benchmark.contains("ModelBenchmark"))
+        .filterNot(_.benchmark.contains("CborModelBenchmark")) // the Borer-vs-X comparison is about JSON only
 
     val results =
       fileModels.map { model =>

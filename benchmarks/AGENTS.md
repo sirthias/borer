@@ -14,6 +14,11 @@ and on producing results that can be stored in `benchmarks/results/` and correla
     `JsoniterScalaDefinitions`, `UPickleDefinitions`, each with `*EncodingBenchmark`, `*DecodingBenchmark`,
     `*DomBenchmark` (no Dom for jsoniter-scala) and `*ModelBenchmark` classes. `Model.scala` holds the case
     class models for the 18 files.
+  - `BorerBenchmarks` also holds borer's CBOR encoding benchmarks: `BorerCborEncodingBenchmark` (the
+    `BorerEncodingBenchmark` methods with `Cbor` instead of `Json`) and `BorerCborModelBenchmark` (only
+    `encodeModel`: the models are decoded once from the JSON files in the setup and encoded to CBOR in the
+    benchmark). For grouping and filtering (`run.sh`'s `LIBS`) they count as a separate library `BorerCbor`.
+    They are not part of the JSON Borer-vs-X comparison of `benchmarkResults`.
 - `results/` — stored JMH JSON result files (`2019-10-18_v1.1.0.json` is the old GraalVM EE / JDK 8 baseline;
   `benchmark-results.afdesign` is a design file for result charts).
 - `project/src/main/scala/` (build-level): `BenchmarkResultsPlugin` (adds the `benchmarkResults` command),
@@ -21,26 +26,28 @@ and on producing results that can be stored in `benchmarks/results/` and correla
 
 ### Size of the benchmark matrix
 
-50 benchmark methods; 18 of them (all `*Dom*` / `*Model*` methods) run once per JSON file:
-18 × 18 + 32 = **356 benchmark runs** per full run. Wall time ≈ 356 × (warmup + measurement + ~0.5 s fork
-overhead). Measured fork overhead is ~0.5 s per run on a 2-vCPU EPYC box.
+55 benchmark methods; 19 of them (all `*Dom*` / `*Model*` methods) run once per JSON file:
+19 × 18 + 36 = **378 benchmark runs** per full run (incl. 22 CBOR runs). Wall time ≈ 378 × (warmup +
+measurement + ~0.5 s fork overhead). Measured fork overhead is ~0.5 s per run on a 2-vCPU EPYC box.
 
 | JMH settings | per run | full run |
 |---|---|---|
 | `-f 1 -wi 0 -i 1 -r 100ms` (smoke test) | ~0.6 s | ~4 min |
-| `-f 1 -wi 5 -w 1s -i 5 -r 2s` (quick, fits a 2 h budget, see warmup caveat below) | ~15.5 s | ~92 min |
-| `-f 3 -wi 15 -w 2s -i 8 -r 2s` (solid overnight baseline) | ~140 s | ~14 h |
-| `-f 2 -wi 10 -i 10` @ 10 s (scaladoc suggestion / 2019 style) | ~400 s | ~40 h |
+| `-f 1 -wi 5 -w 1s -i 5 -r 2s` (quick, fits a 2 h budget, see warmup caveat below) | ~15.5 s | ~98 min |
+| `-f 3 -wi 15 -w 2s -i 8 -r 2s` (solid overnight baseline) | ~140 s | ~15 h |
+| `-f 2 -wi 10 -i 10` @ 10 s (scaladoc suggestion / 2019 style) | ~400 s | ~42 h |
 
 Use regexes to restrict; groups that match exactly one family (no overlap, since `*ModelBenchmark` classes
 extend `DomBenchmark` but aren't named like it):
 
 ```
-io\.bullet\.borer\.benchmarks\.[A-Za-z]+ModelBenchmark\.     # 180 runs — the only ones `benchmarkResults` reads
+io\.bullet\.borer\.benchmarks\.[A-Za-z]+ModelBenchmark\.     # 198 runs — `benchmarkResults` reads these (minus CBOR)
 io\.bullet\.borer\.benchmarks\.[A-Za-z]+DomBenchmark\.       # 144 runs
 io\.bullet\.borer\.benchmarks\.[A-Za-z]+DecodingBenchmark\.  # 16 runs
-io\.bullet\.borer\.benchmarks\.[A-Za-z]+EncodingBenchmark\.  # 16 runs
+io\.bullet\.borer\.benchmarks\.[A-Za-z]+EncodingBenchmark\.  # 20 runs
 ```
+
+Only the CBOR benchmarks (Model + Encoding, 22 runs): `io\.bullet\.borer\.benchmarks\.BorerCbor[A-Za-z]+\.`
 
 Single file: add `-p fileName=bitcoin.json`. List everything: `-l` (or `-lp` to include params).
 
@@ -76,7 +83,7 @@ CP=$(sed 's/\x1b\[[0-9;]*[A-Za-z]//g' build.log | grep '^List(' | tail -1 \
   | sed 's/^List(//; s/)$//' | tr ',' '\n' | sed 's/^ *//; s/>.*//' \
   | sed "s#\${OUT}#$PWD/target/out#; s#\${CSR_CACHE}#$HOME/.cache/coursier/v1#; s#\${SBT_BOOT}#$HOME/.sbt/boot#" \
   | paste -sd:)
-java -cp "$CP" org.openjdk.jmh.Main -l | grep -c '^io\.bullet'     # expect 50
+java -cp "$CP" org.openjdk.jmh.Main -l | grep -c '^io\.bullet'     # expect 55
 java -cp "$CP" org.openjdk.jmh.Main -f 1 -t 1 -wi 5 -w 1s -i 5 -r 2s \
   -rf json -rff model.json -o model.log 'io\.bullet\.borer\.benchmarks\.[A-Za-z]+ModelBenchmark\.'
 ```
@@ -162,19 +169,20 @@ Its JMH settings are in `JMH_ARGS` at the top. What it does, in order (keep this
    number of benchmark methods JMH sees, start time.
 5. Start `vmstat -t 5 > vmstat.log &` (the `st` column = CPU steal from neighbours, the key noise indicator on
    shared VMs). Kill it in the trap.
-6. Run one JMH group per family × library (`model-borer`, `model-circe`, …, `encoding-upickle`), families
-   in priority order **model → dom → decoding → encoding**, each with its own
+6. Run one JMH group per family × library (`model-borer`, `model-borercbor`, `model-circe`, …,
+   `encoding-upickle`), families in priority order **model → dom → decoding → encoding**, each with its own
    `-rf json -rff <group>.json -o <group>.log`. With one JSON file per group, an interrupted overnight run
    only loses the group in progress. Skip groups without matching benchmarks (jsoniter-scala has no Dom
-   benchmark). Record `group-<g>: exit=… duration=… results=<count>` in `meta.txt` and carry on with the
-   next group if one fails.
-7. `SMOKE=1` (`--setenv=SMOKE=1`) switches to the Borer groups only with `-wi 0 -i 1 -r 100ms` and suffixes
-   the run id with `-smoke`. It checks clone, build, classpath, all groups and cleanup in ~4 min.
+   benchmark, `BorerCbor` has only Model and Encoding benchmarks). Record
+   `group-<g>: exit=… duration=… results=<count>` in `meta.txt` and carry on with the next group if one fails.
+7. `SMOKE=1` (`--setenv=SMOKE=1`) switches to the Borer and BorerCbor groups only with `-wi 0 -i 1 -r 100ms`
+   and suffixes the run id with `-smoke`. It checks clone, build, classpath, all groups and cleanup in ~4 min.
    **Always do a smoke run before a long run.**
 8. Targeted re-runs: `--setenv=ONLY='<regex>'` runs a single group `custom` (→ `custom.json`) instead of
    the standard groups, `--setenv=JMH_OPTS='…'` replaces `JMH_ARGS` (may include
    `-p fileName=a.json,b.json`), `--setenv=LIBS='Borer'` restricts the standard groups to a space-separated
-   subset of the libraries, and `--setenv=LABEL=<name>` sets the run id suffix (default `custom`).
+   subset of the libraries (`LIBS='BorerCbor'` runs only the CBOR benchmarks), and `--setenv=LABEL=<name>`
+   sets the run id suffix (default `custom`).
 
 Output layout: `/root/bench/results/<YYYY-MM-DDTHHMMZ>_<sha7>[-<label>]/` with `meta.txt`, `run.log`,
 `build.log`, `classpath.txt`, `vmstat.log`, `<group>.{json,log}`, `exit-code`, `DONE`, plus a
@@ -245,6 +253,7 @@ sbt "project benchmarks;benchmarkResults 2026-11-*;project /"          # glob ov
 - It logs which files it analyses and fails with the list of available files if the pattern matches nothing.
   Patterns match file names only (no paths) and support tab completion in the sbt shell.
 - Only `*ModelBenchmark` entries are evaluated, as Borer-vs-X factors per library over the 18 JSON files.
+  `BorerCborModelBenchmark` entries are ignored, since CBOR encoding isn't comparable with the JSON libraries.
 - If a glob selects several files, their results are **combined**. For duplicate benchmark/param keys the file
   sorting last by name wins, so only select several files if they hold disjoint parts of one run (or if
   that's really what you want).
