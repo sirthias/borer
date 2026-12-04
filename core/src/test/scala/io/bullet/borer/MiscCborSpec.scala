@@ -31,6 +31,20 @@ class MiscCborSpec extends ByteArrayCborSpec:
       )
     ))
 
+  test("Byte, Short and Char range checks") {
+    def fail[T: Decoder](int: Int) =
+      intercept[Borer.Error.ValidationFailure[?]](Cbor.decode(Cbor.encode(int).toByteArray).to[T].value).getMessage
+
+    List(-128, -1, 0, 127).foreach(i => decode[Byte](encode(i)) ==> i.toByte)
+    List(-129, 128, 255, -256, 1000).foreach(i =>
+      fail[Byte](i) ==> s"Cannot convert int value $i to Byte (input position 0)")
+    List(-32768, 32767).foreach(i => decode[Short](encode(i)) ==> i.toShort)
+    List(-32769, 32768, 65535).foreach(i =>
+      fail[Short](i) ==> s"Cannot convert int value $i to Short (input position 0)")
+    List(0, 65535).foreach(i => decode[Char](encode(i)) ==> i.toChar)
+    List(-1, 65536).foreach(i => fail[Char](i) ==> s"Cannot convert int value $i to Char (input position 0)")
+  }
+
   case class Qux0()
   test("Zero-Member Case Class") {
     implicit val quxCodec: Codec[Qux0] = Codec.forProduct[Qux0]
