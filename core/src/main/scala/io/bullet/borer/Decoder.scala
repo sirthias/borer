@@ -407,13 +407,13 @@ object Decoder extends LowPrioDecoders:
     }
 
   given forTreeMap[A: Ordering: Decoder, B: Decoder]: Decoder[TreeMap[A, B]] =
-    constructForMap[A, B, TreeMap[A, B]](TreeMap.empty)
+    constructForMap[A, B, TreeMap[A, B]]
 
   given forListMap[A: Decoder, B: Decoder]: Decoder[ListMap[A, B]] =
-    constructForMap[A, B, ListMap[A, B]](ListMap.empty)
+    constructForMap[A, B, ListMap[A, B]]
 
   given forHashMap[A: Decoder, B: Decoder]: Decoder[HashMap[A, B]] =
-    constructForMap[A, B, HashMap[A, B]](HashMap.empty)
+    constructForMap[A, B, HashMap[A, B]]
 
   inline given forTuple[T <: Tuple: Mirror.ProductOf]: Decoder[T] = Decoder.forProduct[T]
 
@@ -572,21 +572,34 @@ sealed abstract class LowPrioDecoders:
   transparent inline given forLiteralType[T <: Singleton]: Decoder[T] = ${ internal.LiteralMacros.decoder[T] }
 
   given forMap[A: Decoder, B: Decoder]: Decoder[Map[A, B]] =
-    constructForMap[A, B, Map[A, B]](Map.empty)
+    constructForMap[A, B, Map[A, B]]
 
-  final def constructForMap[A: Decoder, B: Decoder, M <: Map[A, B]](empty: M): Decoder[M] =
+  /**
+   * Constructs a [[Decoder]] for the immutable map type `M`, which reads a CBOR or JSON map and collects
+   * its entries with a builder created by the given `factory`.
+   * For each entry the key is decoded before the value.
+   * With the builders of the standard library maps a key occurring several times in the input gets the last value,
+   * while keeping the position of its first occurrence in maps with an insertion order (like [[ListMap]]).
+   */
+  final def constructForMap[A: Decoder, B: Decoder, M <: Map[A, B]](using factory: Factory[(A, B), M]): Decoder[M] =
     Decoder { r =>
       if (r.hasMapHeader)
-        @tailrec def rec(remaining: Int, map: Map[A, B]): M =
-          if (remaining > 0) rec(remaining - 1, map.updated(r[A], r[B])) else map.asInstanceOf[M]
+        @tailrec def rec(remaining: Int, b: mutable.Builder[(A, B), M]): M =
+          if (remaining > 0)
+            val key = r[A]
+            rec(remaining - 1, b += ((key, r[B])))
+          else b.result()
         val size = r.readMapHeader()
-        if (size <= Int.MaxValue) rec(size.toInt, empty)
+        if (size <= Int.MaxValue) rec(size.toInt, factory.newBuilder)
         else r.overflow(s"Cannot deserialize Map with size $size (> Int.MaxValue)")
       else if (r.hasMapStart)
         r.readMapStart()
-        @tailrec def rec(map: Map[A, B]): M =
-          if (r.tryReadBreak()) map.asInstanceOf[M] else rec(map.updated(r[A], r[B]))
-        rec(empty)
+        @tailrec def rec(b: mutable.Builder[(A, B), M]): M =
+          if (r.tryReadBreak()) b.result()
+          else
+            val key = r[A]
+            rec(b += ((key, r[B])))
+        rec(factory.newBuilder)
       else r.unexpectedDataItem(expected = "Map")
     }
 

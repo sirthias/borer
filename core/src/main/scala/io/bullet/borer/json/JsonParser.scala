@@ -650,7 +650,10 @@ final private[borer] class JsonParser[Bytes](val input: Input[Bytes], val config
         skip8()      // so there are probably (lots) more coming
       else c
 
-    if (nextChar <= 0x20) skip1() else nextChar
+    if (nextChar <= 0x20)
+      if (nextChar == '\n') skip8() // a newline is usually followed by indentation, so scan 8 chars at a time
+      else skip1()
+    else nextChar
 
   private inline def ensureCharsLen(len: Int): Unit =
     def grow(): Unit =

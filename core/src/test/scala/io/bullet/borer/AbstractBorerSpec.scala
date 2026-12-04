@@ -8,6 +8,8 @@
 
 package io.bullet.borer
 
+import scala.collection.immutable.{HashMap, ListMap, TreeMap}
+
 abstract class AbstractBorerSpec extends BorerSuite with TestUtils:
 
   def encode[T: Encoder](value: T): String
@@ -31,6 +33,30 @@ abstract class AbstractBorerSpec extends BorerSuite with TestUtils:
     val decoded = decode(encoded)
     if (!equals(decoded, expectedValue))
       fail(s"`$encoded` decodes to `${escape(decoded)}` rather than `${escape(expectedValue)}`")
+
+  /**
+   * Verifies that `encoded` decodes to a `Map`, `HashMap`, `ListMap` and `TreeMap` holding the `expectedEntries`.
+   * The `expectedEntries` must be given in the order expected for the `ListMap`,
+   * the `TreeMap` is decoded with a reverse ordering to verify that the given `Ordering` is used.
+   */
+  final def verifyMapDecodings(encoded: String, expectedEntries: (String, Int)*)(using munit.Location): Unit =
+    val expectedMap = expectedEntries.toMap
+    assertEquals(expectedMap.size, expectedEntries.size, "duplicate keys in `expectedEntries`")
+
+    val map: Map[String, Int] = decode[Map[String, Int]](encoded)
+    assertEquals(map, expectedMap)
+
+    val hashMap: HashMap[String, Int] = decode[HashMap[String, Int]](encoded)
+    assertEquals(hashMap, HashMap.from(expectedMap))
+
+    val listMap: ListMap[String, Int] = decode[ListMap[String, Int]](encoded)
+    assertEquals(listMap.toList, expectedEntries.toList)
+
+    val reverseOrdering               = Ordering.String.reverse
+    given Ordering[String]            = reverseOrdering
+    val treeMap: TreeMap[String, Int] = decode[TreeMap[String, Int]](encoded)
+    assert(treeMap.ordering eq reverseOrdering)
+    assertEquals(treeMap.toList, expectedEntries.sortBy(_._1)(using reverseOrdering).toList)
 
   final def equals[T](a: T, b: T): Boolean =
     (a, b) match

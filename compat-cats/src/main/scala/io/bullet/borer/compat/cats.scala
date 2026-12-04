@@ -71,7 +71,7 @@ object cats {
     Encoder.forMap[K, V, SortedMap].contramap(_.toSortedMap)
 
   implicit def nemDecoder[K: Decoder: Order, V: Decoder]: Decoder[NonEmptyMap[K, V]] =
-    Decoder.constructForMap[K, V, SortedMap[K, V]](SortedMap.empty).mapWithReader { (r, sortedMap) =>
+    Decoder.constructForMap[K, V, SortedMap[K, V]].mapWithReader { (r, sortedMap) =>
       if (sortedMap.nonEmpty) NonEmptyMap.fromMapUnsafe(sortedMap)
       else r.unexpectedDataItem("non-empty map", "empty map")
     }

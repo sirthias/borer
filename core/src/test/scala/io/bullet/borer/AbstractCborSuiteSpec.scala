@@ -174,6 +174,44 @@ abstract class AbstractCborSuiteSpec extends AbstractBorerSpec:
       TreeMap("a" -> "A", "b" -> "B", "c" -> "C", "d" -> "D", "e" -> "E"))
   }
 
+  test("Map Types and Duplicate Keys") {
+    // sized (map header)
+    verifyMapDecodings("a0")
+    verifyMapDecodings("a1616101", "a" -> 1)
+
+    verifyMapDecodings("a2616201616102", "b" -> 1, "a" -> 2)
+    // {"b":1,"a":2,"b":3}: last value wins, the key keeps its first position
+    verifyMapDecodings("a3616201616102616203", "b" -> 3, "a" -> 2)
+    // {"a":1,"b":2,"c":3,"d":4,"e":5,"f":6,"a":7,"e":8,"g":9}, exceeds the small-map sizes of `Map`
+    verifyMapDecodings(
+      "a9616101616202616303616404616505616606616107616508616709",
+      "a" -> 7,
+      "b" -> 2,
+      "c" -> 3,
+      "d" -> 4,
+      "e" -> 8,
+      "f" -> 6,
+      "g" -> 9)
+
+    // unsized (map start ... break)
+    verifyMapDecodings("bfff")
+    verifyMapDecodings("bf616101ff", "a" -> 1)
+
+    verifyMapDecodings("bf616201616102616203ff", "b" -> 3, "a" -> 2)
+    verifyMapDecodings(
+      "bf616101616202616303616404616505616606616107616508616709ff",
+      "a" -> 7,
+      "b" -> 2,
+      "c" -> 3,
+      "d" -> 4,
+      "e" -> 8,
+      "f" -> 6,
+      "g" -> 9)
+
+    intercept[Borer.Error.InvalidInputData[?]](decode[Map[String, Int]]("80")).getMessage ==>
+    "Expected Map but got Array-Header(0) (input position 0)"
+  }
+
   test("Unbounded Data Items") {
     import Writer.Script._
 

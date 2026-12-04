@@ -293,6 +293,28 @@ abstract class AbstractJsonSuiteSpec extends AbstractBorerSpec:
       ListMap("addr" -> "1x6YnuBVeeE65dQRZztRWgUPwyBjHCA5g"))
   }
 
+  test("Map Types and Duplicate Keys") {
+    verifyMapDecodings("{}")
+    verifyMapDecodings("""{"a":1}""", "a" -> 1)
+
+    verifyMapDecodings("""{"b":1,"a":2}""", "b" -> 1, "a" -> 2)
+    // last value wins, the key keeps its first position
+    verifyMapDecodings("""{"b":1,"a":2,"b":3}""", "b" -> 3, "a" -> 2)
+    // exceeds the small-map sizes of `Map`
+    verifyMapDecodings(
+      """{"a":1,"b":2,"c":3,"d":4,"e":5,"f":6,"a":7,"e":8,"g":9}""",
+      "a" -> 7,
+      "b" -> 2,
+      "c" -> 3,
+      "d" -> 4,
+      "e" -> 8,
+      "f" -> 6,
+      "g" -> 9)
+
+    intercept[Borer.Error.InvalidInputData[?]](decode[Map[String, Int]]("[]")).getMessage ==>
+    "Expected Map but got Start of unbounded Array (input position 0)"
+  }
+
   test("Whitespace") {
     val wschars    = " \t\n\r"
     val random     = new Random()
@@ -301,6 +323,40 @@ abstract class AbstractJsonSuiteSpec extends AbstractBorerSpec:
     def ws         = wsStrings.next()
     val list       = List(1, 2, 3)
     (1 to 100).foreach(_ => verifyDecoding(s"$ws[${ws}1$ws,${ws}2$ws,${ws}3$ws]$ws", list))
+  }
+
+  test("Pretty-Printed Whitespace Layouts") {
+    val list = List(1, 2)
+    val map  = ListMap("a" -> List(1), "b" -> Nil)
+
+    // newlines followed by indentations of all lengths (incl. none) in all positions relative to 8-byte blocks,
+    // combined with various trailers placing whitespace at (or as) the end of the input
+    for {
+      newline <- List("\n", "\r\n")
+      indent  <- List(" ", "\t")
+      level   <- 0 to 17
+      trailer <- List("", "\n", "\r\n", "\n\n", " \n", "\n" + indent * level)
+    } {
+      val ind  = indent * level
+      val ind2 = ind * 2
+      verifyDecoding(s"[$newline${ind}1,$newline${ind}2$newline]$trailer", list)
+      verifyDecoding(s"$newline$ind[${ind}1,${ind}2$newline$ind]$trailer", list)
+      verifyDecoding(s"{$newline$ind\"a\": [$newline${ind2}1$newline$ind],$newline$ind\"b\": []$newline}$trailer", map)
+      verifyDecoding(s"$newline${ind}42$trailer", 42)
+      verifyDecoding(s"$newline${ind}\"foo\"$trailer", "foo")
+    }
+
+    // newline directly followed by a token
+    verifyDecoding("[\n1,\n2\n]", list)
+    verifyDecoding("{\n\"a\":\n[\n1\n],\n\"b\":\n[\n]\n}\n", map)
+
+    // mixed whitespace runs after a newline
+    verifyDecoding("[\n \t \r\n\t\t1,\n\n\n\n\n\n\n\n\n2\r\n\r\n\t]\n\t \r\n", list)
+
+    intercept[Borer.Error.InvalidInputData[?]](decode[List[Int]]("[1,\n")).getMessage ==>
+    "Expected JSON value but got end of input (input position 4)"
+    intercept[Borer.Error.InvalidInputData[?]](decode[List[Int]]("[1,\n        ")).getMessage ==>
+    "Expected JSON value but got end of input (input position 12)"
   }
 
   case class Foo(int: Int, string: String, doubleOpt: Option[java.lang.Double])
