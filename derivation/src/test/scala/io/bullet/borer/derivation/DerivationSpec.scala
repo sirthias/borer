@@ -12,7 +12,6 @@ import io.bullet.borer.*
 
 import scala.annotation.unused
 import scala.util.{Failure, Try}
-import scala.util.control.NonFatal
 
 object ADT {
   sealed trait Animal
@@ -28,7 +27,7 @@ object AdtWithKeyCollision {
   @key(42) case class Mouse(tail: Boolean)                                extends Animal
 }
 
-abstract class DerivationSpec(target: Target) extends AbstractBorerSpec {
+abstract class DerivationSpec extends AbstractBorerSpec {
   import Dom._
 
   def tryDecode[T: Decoder](encoded: String): Try[T]
@@ -423,27 +422,22 @@ abstract class DerivationSpec(target: Target) extends AbstractBorerSpec {
     test("<map-based> ADT") {
       import ADT._
 
-      try {
-        given Codec[Dog]    = deriveCodec
-        given Codec[Cat]    = deriveCodec
-        given Codec[Mouse]  = deriveCodec
-        given Codec[Animal] = deriveCodec
+      given Codec[Dog]    = deriveCodec
+      given Codec[Cat]    = deriveCodec
+      given Codec[Mouse]  = deriveCodec
+      given Codec[Animal] = deriveCodec
 
-        val animals: List[Animal] = List(
-          Dog(12, "Fred"),
-          Cat(weight = 1.0, color = "none", home = "there"),
-          Dog(4, "Lolle"),
-          Mouse(true)
-        )
+      val animals: List[Animal] = List(
+        Dog(12, "Fred"),
+        Cat(weight = 1.0, color = "none", home = "there"),
+        Dog(4, "Lolle"),
+        Mouse(true)
+      )
 
-        val encoded = encode(animals)
-        decode[Element](encoded) ==> mapBasedAnimalsDom
-        decode[List[Animal]](encoded) ==> animals
-      } catch {
-        case NonFatal(e) if target == Json =>
-          // JSON map keys are strings, so the numeric type id of `Mouse` cannot be matched (yet)
-          e.getMessage ==> "Expected type id key for subtype of `Animal` but got Chars (input position 124)"
-      }
+      // on JSON the numeric type id of `Mouse` becomes a string map key
+      val encoded = encode(animals)
+      decode[Element](encoded) ==> mapBasedAnimalsDom
+      decode[List[Animal]](encoded) ==> animals
     }
 
     test("<map-based> ADT Key Collision") {

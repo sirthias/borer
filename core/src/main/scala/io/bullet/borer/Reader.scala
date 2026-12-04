@@ -125,76 +125,55 @@ final class InputReader[Config <: Reader.Config](
   def tryReadUndefined(): Boolean = clearIfTrue(hasUndefined)
 
   def readBoolean(): Boolean =
-    if (hasBoolean)
+    if (has(DI.Boolean))
       clearDataItem()
       receptacle.boolValue
-    else
-      val result = jsonMapKeyAsBoolean()
-      clearDataItem()
-      result
-  def hasBoolean: Boolean                     = has(DI.Boolean)
-  def hasBoolean(value: Boolean): Boolean     = hasBoolean && receptacle.boolValue == value
+    else if (isJsonMapKeyBoolean) ret(jsonMapKeyBooleanValue)
+    else failExpected("Bool")
+  def hasBoolean: Boolean                     = has(DI.Boolean) || isJsonMapKeyBoolean
+  def hasBoolean(value: Boolean): Boolean     = hasBoolean && boolValue == value
   def tryReadBoolean(value: Boolean): Boolean = clearIfTrue(hasBoolean(value))
 
   def readChar(): Char =
-    if (hasChar)
-      clearDataItem()
-      receptacle.intValue.toChar
-    else unexpectedDataItem(expected = "Char")
-  def hasChar: Boolean                  = hasInt && Util.isChar(receptacle.intValue)
-  def hasChar(value: Char): Boolean     = hasChar && receptacle.intValue == value.toInt
+    if (hasChar) ret(intValue.toChar)
+    else failExpected("Char")
+  def hasChar: Boolean                  = hasInt && Util.isChar(intValue)
+  def hasChar(value: Char): Boolean     = hasChar && intValue == value.toInt
   def tryReadChar(value: Char): Boolean = clearIfTrue(hasChar(value))
 
   def readByte(): Byte =
-    if (hasByte)
-      clearDataItem()
-      receptacle.intValue.toByte
-    else
-      val result = jsonMapKeyAsInt("Byte")
-      if (!Util.isByte(result)) unexpectedMapKey("Byte", result.toString)
-      clearDataItem()
-      result.toByte
-  def hasByte: Boolean                  = hasInt && Util.isByte(receptacle.intValue)
-  def hasByte(value: Byte): Boolean     = hasByte && receptacle.intValue == value.toInt
+    if (hasByte) ret(intValue.toByte)
+    else failExpected("Byte")
+  def hasByte: Boolean                  = hasInt && Util.isByte(intValue)
+  def hasByte(value: Byte): Boolean     = hasByte && intValue == value.toInt
   def tryReadByte(value: Byte): Boolean = clearIfTrue(hasByte(value))
 
   def readShort(): Short =
-    if (hasShort)
-      clearDataItem()
-      receptacle.intValue.toShort
-    else
-      val result = jsonMapKeyAsInt("Short")
-      if (!Util.isShort(result)) unexpectedMapKey("Short", result.toString)
-      clearDataItem()
-      result.toShort
-  def hasShort: Boolean                   = hasInt && Util.isShort(receptacle.intValue)
-  def hasShort(value: Short): Boolean     = hasShort && receptacle.intValue == value.toInt
+    if (hasShort) ret(intValue.toShort)
+    else failExpected("Short")
+  def hasShort: Boolean                   = hasInt && Util.isShort(intValue)
+  def hasShort(value: Short): Boolean     = hasShort && intValue == value.toInt
   def tryReadShort(value: Short): Boolean = clearIfTrue(hasShort(value))
 
   def readInt(): Int =
-    if (hasInt)
+    if (has(DI.Int))
       clearDataItem()
       receptacle.intValue
-    else
-      val result = jsonMapKeyAsInt()
-      clearDataItem()
-      result
-  def hasInt: Boolean                 = has(DI.Int)
-  def hasInt(value: Int): Boolean     = hasInt && receptacle.intValue == value
+    else if (isJsonMapKeyInt) ret(jsonMapKeyLong.toInt)
+    else failExpected("Int")
+  def hasInt: Boolean                 = has(DI.Int) || isJsonMapKeyInt
+  def hasInt(value: Int): Boolean     = hasInt && intValue == value
   def tryReadInt(value: Int): Boolean = clearIfTrue(hasInt(value))
 
   def readLong(): Long =
-    if (hasLong)
-      val result = if (hasInt) receptacle.intValue.toLong else receptacle.longValue
+    if (hasAnyOf(DI.Int | DI.Long))
+      val result = if (has(DI.Int)) receptacle.intValue.toLong else receptacle.longValue
       clearDataItem()
       result
-    else
-      val result = jsonMapKeyAsLong()
-      clearDataItem()
-      result
-  def hasLong: Boolean              = hasAnyOf(DI.Int | DI.Long)
-  def hasLong(value: Long): Boolean =
-    hasInt && (receptacle.intValue.toLong == value) || hasLong && (receptacle.longValue == value)
+    else if (isJsonMapKeyLong) ret(jsonMapKeyLong)
+    else failExpected("Long")
+  def hasLong: Boolean                  = hasAnyOf(DI.Int | DI.Long) || isJsonMapKeyLong
+  def hasLong(value: Long): Boolean     = hasLong && longValue == value
   def tryReadLong(value: Long): Boolean = clearIfTrue(hasLong(value))
 
   /**
@@ -205,9 +184,7 @@ final class InputReader[Config <: Reader.Config](
    * - one if the next data item is a Long > `value`
    */
   def longCompare(value: Long): Int =
-    if (hasLong)
-      val long = if (hasInt) receptacle.intValue.toLong else receptacle.longValue
-      java.lang.Long.compare(long, value)
+    if (hasLong) java.lang.Long.compare(longValue, value)
     else Int.MaxValue
 
   def tryReadLongCompare(value: Long): Int =
@@ -244,15 +221,17 @@ final class InputReader[Config <: Reader.Config](
         case DI.Int if configReadIntegersAlsoAsFloatingPoint  => receptacle.intValue.toFloat
         case DI.Long if configReadIntegersAlsoAsFloatingPoint => receptacle.longValue.toFloat
         case DI.NumberString                                  => java.lang.Float.parseFloat(receptacle.stringValue)
-        case _                                                => jsonMapKeyAsFloat()
+        case _ if isJsonMapKeyFloatingPoint                   => java.lang.Float.parseFloat(jsonMapKeyString)
+        case _                                                => failExpected("Float")
     clearDataItem()
     result
 
   def hasFloat: Boolean =
     hasAnyOf(DI.Float16 | DI.Float | DI.NumberString) ||
-      configReadIntegersAlsoAsFloatingPoint && hasLong ||
-      configReadDoubleAlsoAsFloat && has(DI.Double)
-  def hasFloat(value: Float): Boolean     = hasFloat && receptacle.floatValue == value
+      configReadIntegersAlsoAsFloatingPoint && hasAnyOf(DI.Int | DI.Long) ||
+      configReadDoubleAlsoAsFloat && has(DI.Double) ||
+      isJsonMapKeyFloatingPoint
+  def hasFloat(value: Float): Boolean     = hasFloat && floatValue == value
   def tryReadFloat(value: Float): Boolean = clearIfTrue(hasFloat(value))
 
   def readDouble(): Double =
@@ -262,21 +241,51 @@ final class InputReader[Config <: Reader.Config](
       case DI.Int if configReadIntegersAlsoAsFloatingPoint  => receptacle.intValue.toDouble
       case DI.Long if configReadIntegersAlsoAsFloatingPoint => receptacle.longValue.toDouble
       case DI.NumberString                                  => java.lang.Double.parseDouble(receptacle.stringValue)
-      case _                                                => jsonMapKeyAsDouble()
+      case _ if isJsonMapKeyFloatingPoint                   => java.lang.Double.parseDouble(jsonMapKeyString)
+      case _                                                => failExpected("Double")
     clearDataItem()
     result
 
   def hasDouble: Boolean =
-    hasAnyOf(DI.Float16 | DI.Float | DI.Double | DI.NumberString) || configReadIntegersAlsoAsFloatingPoint && hasLong
-  def hasDouble(value: Double): Boolean     = hasDouble && receptacle.doubleValue == value
+    hasAnyOf(DI.Float16 | DI.Float | DI.Double | DI.NumberString) ||
+      configReadIntegersAlsoAsFloatingPoint && hasAnyOf(DI.Int | DI.Long) ||
+      isJsonMapKeyFloatingPoint
+  def hasDouble(value: Double): Boolean     = hasDouble && doubleValue == value
   def tryReadDouble(value: Double): Boolean = clearIfTrue(hasDouble(value))
 
   def readNumberString(): String =
-    if (hasNumberString) ret(receptacle.stringValue)
-    else ret(jsonMapKeyAsNumberString())
-  def hasNumberString: Boolean                    = has(DI.NumberString)
+    if (has(DI.NumberString)) ret(receptacle.stringValue)
+    else if (isJsonMapKeyNumber) ret(jsonMapKeyString)
+    else failExpected("NumberString")
+  def hasNumberString: Boolean                    = has(DI.NumberString) || isJsonMapKeyNumber
   def hasNumberString(value: String): Boolean     = hasNumberString && stringCompare(value) == 0
   def tryReadNumberString(value: String): Boolean = clearIfTrue(hasNumberString(value))
+
+  // The values of the current data item, as seen by the respective `read...` methods.
+  // Only valid if the respective `has...` method has just returned `true`.
+  private def boolValue: Boolean = if (has(DI.Boolean)) receptacle.boolValue else jsonMapKeyBooleanValue
+  private def intValue: Int      = if (has(DI.Int)) receptacle.intValue else jsonMapKeyLong.toInt
+  private def longValue: Long    =
+    _dataItem match
+      case DI.Int  => receptacle.intValue.toLong
+      case DI.Long => receptacle.longValue
+      case _       => jsonMapKeyLong
+  private def floatValue: Float =
+    _dataItem match
+      case DI.Float16 | DI.Float => receptacle.floatValue
+      case DI.Double             => receptacle.doubleValue.toFloat
+      case DI.Int                => receptacle.intValue.toFloat
+      case DI.Long               => receptacle.longValue.toFloat
+      case DI.NumberString       => java.lang.Float.parseFloat(receptacle.stringValue)
+      case _                     => java.lang.Float.parseFloat(jsonMapKeyString)
+  private def doubleValue: Double =
+    _dataItem match
+      case DI.Double             => receptacle.doubleValue
+      case DI.Float16 | DI.Float => receptacle.floatValue.toDouble
+      case DI.Int                => receptacle.intValue.toDouble
+      case DI.Long               => receptacle.longValue.toDouble
+      case DI.NumberString       => java.lang.Double.parseDouble(receptacle.stringValue)
+      case _                     => java.lang.Double.parseDouble(jsonMapKeyString)
 
   def readByteArray(): Array[Byte] = readBytes[Array[Byte]]()
   inline def hasByteArray: Boolean = hasBytes
@@ -717,8 +726,12 @@ final class InputReader[Config <: Reader.Config](
 
   // JSON only supports strings as map keys, so non-string scalar map keys (booleans and numbers) are encoded as
   // JSON strings holding their regular JSON representation (see `JsonRenderer`).
-  // The following methods are the slow paths of the respective `read...` methods, which accept such map keys.
-  // They do not consume the current data item.
+  // The `has...` and `read...` methods for these types therefore also accept such strings, but only for JSON
+  // and only in map key position. The following methods are their slow paths. They never consume the current
+  // data item, but they might change its representation from a `String` or text bytes to `Chars`.
+
+  // the value of the current data item, if the last call to `isJsonMapKeyLong` has returned true
+  private var jsonMapKeyLong: Long = scala.compiletime.uninitialized
 
   /**
    * True if the current data item is a map key of a JSON input (which is always a string).
@@ -727,46 +740,91 @@ final class InputReader[Config <: Reader.Config](
   private[borer] def isJsonMapKey: Boolean =
     readingJson && hasString && receptacle.pos == Receiver.Pos.MapKey
 
-  // returns the current data item if it is a JSON map key, fails with an error about `expected` otherwise
-  private def jsonMapKey(expected: String): String =
+  // true if the current data item is a JSON map key, which is then guaranteed to be available as `Chars`
+  private def isJsonMapKeyChars: Boolean =
+    isJsonMapKey && {
+      _dataItem match
+        case DI.Chars  => // nothing to do
+        case DI.String =>
+          receptacle.setChars(receptacle.stringValue.toCharArray)
+          _dataItem = DI.Chars
+        case _ => decodeTextBytes() // text bytes can only appear when transcoding
+      true
+    }
+
+  // the current data item as a String, only valid if `isJsonMapKeyChars` has returned true
+  private def jsonMapKeyString: String = new String(receptacle.charBufValue, 0, receptacle.intValue)
+
+  private def isJsonMapKeyBoolean: Boolean =
+    isJsonMapKeyChars && {
+      val chars = receptacle.charBufValue
+      receptacle.intValue match
+        case 4 => chars(0) == 't' && chars(1) == 'r' && chars(2) == 'u' && chars(3) == 'e'
+        case 5 => chars(0) == 'f' && chars(1) == 'a' && chars(2) == 'l' && chars(3) == 's' && chars(4) == 'e'
+        case _ => false
+    }
+
+  // only valid if `isJsonMapKeyBoolean` has returned true
+  private def jsonMapKeyBooleanValue: Boolean = receptacle.charBufValue(0) == 't'
+
+  // parses the current data item into `jsonMapKeyLong`, if it is a JSON map key holding a JSON integer
+  // that fits into a Long, without allocation
+  private def isJsonMapKeyLong: Boolean =
+    isJsonMapKeyChars && {
+      val chars    = receptacle.charBufValue
+      val len      = receptacle.intValue
+      val negative = len > 0 && chars(0) == '-'
+      var ix       = if (negative) 1 else 0
+      var ok       = ix < len && (chars(ix) != '0' || ix + 1 == len) && len - ix <= jsonMaxMantissaDigits
+      var acc      = 0L // the negative of the value accumulated so far, which allows for covering `Long.MinValue`
+      while (ok && ix < len)
+        val digit = chars(ix) - '0'
+        // `acc * 10 - digit >= Long.MinValue` (integer division of negative numbers rounds towards zero)
+        ok = 0 <= digit && digit <= 9 && acc >= (Long.MinValue + digit) / 10
+        acc = acc * 10 - digit
+        ix += 1
+      ok && (negative || acc != Long.MinValue) && {
+        jsonMapKeyLong = if (negative) acc else -acc
+        true
+      }
+    }
+
+  private def isJsonMapKeyInt: Boolean = isJsonMapKeyLong && Util.isInt(jsonMapKeyLong)
+
+  // true if the current data item is a JSON map key holding a JSON number
+  // (on JSON inputs the numbers must respect the same limits as regular JSON number values)
+  private def isJsonMapKeyNumber: Boolean =
+    isJsonMapKeyChars && Util.isJsonNumber(jsonMapKeyString, jsonMaxMantissaDigits, jsonMaxAbsExponent)
+
+  // true if the current data item is a JSON map key holding a JSON number that can be read as a floating point value
+  private def isJsonMapKeyFloatingPoint: Boolean =
+    isJsonMapKeyNumber && (configReadIntegersAlsoAsFloatingPoint || {
+      val chars = receptacle.charBufValue
+      var ix    = receptacle.intValue - 1
+      while (ix >= 0 && chars(ix) != '.' && (chars(ix) | 0x20) != 'e') ix -= 1
+      ix >= 0 // not an integer
+    })
+
+  // only transcoding inputs (with non-JSON configs) have not been parsed from JSON and therefore don't need limits
+  private def jsonMaxMantissaDigits: Int =
+    config match
+      case c: JsonParser.Config => c.maxNumberMantissaDigits
+      case _                    => Int.MaxValue
+
+  private def jsonMaxAbsExponent: Int =
+    config match
+      case c: JsonParser.Config => c.maxNumberAbsExponent
+      case _                    => Int.MaxValue
+
+  // the error for a `read...` call whose `has...` counterpart is false
+  private def failExpected(expected: String): Nothing =
     if (isJsonMapKey)
-      decodeTextBytes() // text bytes can only appear when transcoding
-      dataItem() match
+      decodeTextBytes()
+      val key = dataItem() match
         case DI.Chars => new String(receptacle.charBufValue, 0, receptacle.intValue)
         case _        => receptacle.stringValue
+      unexpectedDataItem(expected, s"""map key "${if (key.length > 20) key.take(20) + "..." else key}"""")
     else unexpectedDataItem(expected)
-
-  private def jsonMapKeyAsBoolean(): Boolean =
-    jsonMapKey("Bool") match
-      case "true"  => true
-      case "false" => false
-      case key     => unexpectedMapKey("Bool", key)
-
-  private def jsonMapKeyAsInt(expected: String = "Int"): Int =
-    val key = jsonMapKeyAsNumberString(expected)
-    try Integer.parseInt(key)
-    catch case _: NumberFormatException => unexpectedMapKey(expected, key)
-
-  private def jsonMapKeyAsLong(): Long =
-    val key = jsonMapKeyAsNumberString("Long")
-    try java.lang.Long.parseLong(key)
-    catch case _: NumberFormatException => unexpectedMapKey("Long", key)
-
-  private def jsonMapKeyAsFloat(): Float = java.lang.Float.parseFloat(jsonMapKeyAsNumberString("Float"))
-
-  private def jsonMapKeyAsDouble(): Double = java.lang.Double.parseDouble(jsonMapKeyAsNumberString("Double"))
-
-  // returns the current data item if it is a JSON map key holding a JSON number, fails otherwise
-  // (on JSON inputs the numbers must respect the same limits as regular JSON number values)
-  private def jsonMapKeyAsNumberString(expected: String = "NumberString"): String =
-    val key   = jsonMapKey(expected)
-    val valid = config match
-      case c: JsonParser.Config => Util.isJsonNumber(key, c.maxNumberMantissaDigits, c.maxNumberAbsExponent)
-      case _                    => Util.isJsonNumber(key) // transcoding, the keys have not been parsed from JSON
-    if (valid) key else unexpectedMapKey(expected, key)
-
-  private def unexpectedMapKey(expected: String, key: String): Nothing =
-    unexpectedDataItem(expected, s"""map key "${if (key.length > 20) key.take(20) + "..." else key}"""")
 
   def validationFailure(msg: String): Nothing = throw new Borer.Error.ValidationFailure(position, msg)
 

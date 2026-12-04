@@ -45,6 +45,14 @@ class MiscCborSpec extends ByteArrayCborSpec:
     List(-1, 65536).foreach(i => fail[Char](i) ==> s"Cannot convert int value $i to Char (input position 0)")
   }
 
+  test("hasFloat(value) and hasDouble(value) on integer data items") {
+    def probe[T](value: Long)(f: Reader => T): T =
+      Cbor.decode(Cbor.encode(value).toByteArray).to(using Decoder(r => f(r))).value
+    probe(1)(r => (r.hasFloat(1.0f), r.hasDouble(1.0), r.hasDouble(2.0), r.tryReadDouble(1.0))) ==>
+    (true, true, false, true)
+    probe(1L << 40)(r => (r.hasFloat((1L << 40).toFloat), r.tryReadDouble((1L << 40).toDouble))) ==> (true, true)
+  }
+
   case class Qux0()
   test("Zero-Member Case Class") {
     implicit val quxCodec: Codec[Qux0] = Codec.forProduct[Qux0]

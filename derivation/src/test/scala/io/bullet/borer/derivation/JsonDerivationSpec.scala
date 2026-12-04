@@ -12,7 +12,7 @@ import java.nio.charset.StandardCharsets
 
 import io.bullet.borer.{Decoder, Dom, Encoder, Json}
 
-class JsonDerivationSpec extends DerivationSpec(Json) {
+class JsonDerivationSpec extends DerivationSpec {
   import Dom._
 
   def encode[T: Encoder](value: T): String =

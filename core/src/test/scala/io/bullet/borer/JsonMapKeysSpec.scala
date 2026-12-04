@@ -133,6 +133,52 @@ class JsonMapKeysSpec extends ByteArrayJsonSpec:
     ).getMessage ==> "Expected Int but got Text (input position 1)"
   }
 
+  test("`has...`, `tryRead...` and `...Compare` methods consider JSON map keys") {
+    // runs `f` on the first key of the given JSON map
+    def onKey[T](json: String)(f: Reader => T): T =
+      Json.decode(json.getBytes).withPrefixOnly.to(using Decoder { r => r.readMapStart(); f(r) }).value
+
+    onKey("""{"42":0}""") { r =>
+      (r.hasInt, r.hasInt(42), r.hasInt(43), r.hasLong, r.hasLong(42), r.hasByte, r.hasShort(42), r.hasChar) ==>
+      (true, true, false, true, true, true, true, true)
+      (r.hasFloat, r.hasFloat(42), r.hasDouble, r.hasDouble(42), r.hasNumberString, r.hasNumberString("42")) ==>
+      (true, true, true, true, true, true)
+      (r.hasBoolean, r.hasString, r.hasString("42"), r.longCompare(41), r.longCompare(42), r.longCompare(43)) ==>
+      (false, true, true, 1, 0, -1)
+      (r.tryReadInt(43), r.tryReadLongCompare(43), r.tryReadInt(42)) ==> (false, -1, true)
+      r.hasMapStart ==> false // the key has been consumed
+    }
+    onKey("""{"-9223372036854775808":0}""")(r => (r.hasInt, r.hasLong(Long.MinValue))) ==> (false, true)
+    onKey("""{"9223372036854775808":0}""")(r => (r.hasLong, r.hasDouble, r.hasNumberString)) ==> (false, true, true)
+    onKey("""{"1.5":0}""")(r => (r.hasLong, r.longCompare(1), r.hasDouble(1.5), r.tryReadFloat(1.5f))) ==>
+    (false, Int.MaxValue, true, true)
+    onKey("""{"true":0}""")(r => (r.hasBoolean, r.hasBoolean(false), r.tryReadBoolean(true))) ==> (true, false, true)
+    onKey("""{"foo":0}""") { r =>
+      (r.hasBoolean, r.hasInt, r.hasLong, r.hasDouble, r.hasNumberString, r.longCompare(0)) ==>
+      (false, false, false, false, false, Int.MaxValue)
+      r.tryReadString("foo") ==> true
+    }
+
+    // map values are not affected
+    onKey("""{"a":"42"}""") { r =>
+      r.readString("a")
+      (r.hasInt, r.hasLong, r.hasDouble, r.hasNumberString, r.hasBoolean, r.readString())
+    } ==> (false, false, false, false, false, "42")
+  }
+
+  test("integer keys are only read as floating point values if `readIntegersAlsoAsFloatingPoint` is enabled") {
+    def decode[T: Decoder](json: String) =
+      Json
+        .decode(json.getBytes)
+        .withConfig(Json.DecodingConfig.default.copy(readIntegersAlsoAsFloatingPoint = false))
+        .to[T]
+        .valueEither
+    decode[Map[Double, Int]]("""{"1.0":1}""") ==> Right(Map(1.0 -> 1))
+    decode[Map[Double, Int]]("""{"1e3":1}""") ==> Right(Map(1000.0 -> 1))
+    decode[Map[Double, Int]]("""{"1":1}""").left.map(_.getMessage) ==>
+    Left("""Expected Double but got map key "1" (input position 1)""")
+  }
+
   test("Util.isJsonNumber") {
     List("0", "-0", "1", "-1", "10", "1.5", "-0.5", "1e5", "1E+5", "1e-5", "1.5e10", "0.0", "123456789012345678901")
       .foreach(s => assert(Util.isJsonNumber(s), s))

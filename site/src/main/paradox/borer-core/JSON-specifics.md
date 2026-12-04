@@ -42,6 +42,10 @@ holding exactly their regular [JSON] representation:
 
 When decoding, the `Reader` accepts such strings for numbers and booleans, but only in map key position and only if
 they hold a valid [JSON] number (e.g. `"1"` or `"1.5e3"`) or exactly `"true"` or `"false"`.
+This applies to the `read...` methods as well as to their `has...`, `tryRead...` and `...Compare` counterparts,
+so that @ref:[map-based codecs](../borer-derivation/map-based.md) with numeric `@key` annotations
+(on case class members or ADT sub-types) work with [JSON] as well.
+
 `null` values, arrays and maps cannot be used as map keys in [JSON] and are rejected with an exception.
 
 

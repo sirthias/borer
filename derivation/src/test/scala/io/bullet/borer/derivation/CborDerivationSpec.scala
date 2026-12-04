@@ -10,7 +10,7 @@ package io.bullet.borer.derivation
 
 import io.bullet.borer.*
 
-class CborDerivationSpec extends DerivationSpec(Cbor) {
+class CborDerivationSpec extends DerivationSpec {
   import Dom.*
 
   def encode[T: Encoder](value: T): String =

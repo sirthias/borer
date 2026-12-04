@@ -275,6 +275,11 @@ object MapBasedCodecs extends DerivationApi {
             }
             val fieldKeyNames = Expr.ofList(keysAndFields.iterator.map(t => Expr(t._1.toString)).toList)
 
+            // Long keys are sorted before String keys and the binary search over the keys relies on all Long data
+            // items comparing as smaller than all String keys. Since JSON map keys holding numbers are both, a String
+            // and a Long, we need to explicitly prioritize the Long interpretation if there are Long keys at all.
+            val hasLongKeys = keysAndFields.exists(_._1.isInstanceOf[Long])
+
             def gen(r: Expr[Reader], nonBasicDecoders: IArray[Option[Val]])(using Quotes): Expr[T] =
 
               def failDup(key: Long | String) = key match
@@ -295,8 +300,9 @@ object MapBasedCodecs extends DerivationApi {
                     case x: String => '{ $r.tryReadString(${ Expr(x) }) }
                 def tryReadKeyCompare(key: Long | String)(using Quotes): Expr[Int] =
                   key match
-                    case x: Long   => '{ $r.tryReadLongCompare(${ Expr(x) }) }
-                    case x: String => '{ $r.tryReadStringCompare(${ Expr(x) }) }
+                    case x: Long                => '{ $r.tryReadLongCompare(${ Expr(x) }) }
+                    case x: String if !hasLongKeys => '{ $r.tryReadStringCompare(${ Expr(x) }) }
+                    case x: String => '{ if ($r.hasLong) Int.MinValue else $r.tryReadStringCompare(${ Expr(x) }) }
                 def defaultOrNull[A: Type](field: Field)(using Quotes): Expr[A] =
                   field.defaultValue[A].getOrElse('{ null.asInstanceOf[A] })
 
@@ -502,14 +508,18 @@ object MapBasedCodecs extends DerivationApi {
               rootNode,
               r => '{ if ($r.readMapOpen(0)) while (! $r.tryReadBreak()) $r.skipElement() })
 
+            // see the comment on `hasLongKeys` in `deriveForCaseClass`
+            val hasLongTypeIds = rootNode.allSubs.exists(_.key.isInstanceOf[Long])
+
             def read0(self: Expr[DerivedAdtDecoder[T]], r: Expr[Reader])(using Quotes) =
               methodBody.derive(
                 self,
                 r,
                 identity,
                 {
-                  case x: Long   => '{ $r.tryReadLongCompare(${ Expr(x) }) }
-                  case x: String => '{ $r.tryReadStringCompare(${ Expr(x) }) }
+                  case x: Long                   => '{ $r.tryReadLongCompare(${ Expr(x) }) }
+                  case x: String if !hasLongTypeIds => '{ $r.tryReadStringCompare(${ Expr(x) }) }
+                  case x: String => '{ if ($r.hasLong) Int.MinValue else $r.tryReadStringCompare(${ Expr(x) }) }
                 })
 
             def read1(self: Expr[DerivedAdtDecoder[T]], r: Expr[Reader], typeId: Expr[Long])(using Quotes) =
