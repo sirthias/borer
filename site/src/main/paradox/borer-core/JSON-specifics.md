@@ -30,6 +30,21 @@ and
 Decoders, your application will support both [CBOR] and [JSON] at the same time without any special casing whatsoever.
 
 
+Non-String Map Keys
+-------------------
+
+[JSON] only supports strings as map keys, while [CBOR] allows any data item to be used as a map key.
+In order to still support maps with non-string scalar keys, like `Map[Int, T]`, _borer_ renders numbers
+(integers, floating point values and big numbers) as well as booleans as [JSON] strings, if they appear as map keys,
+holding exactly their regular [JSON] representation:
+
+@@snip [-]($test$/JsonSpecificsSpec.scala) { #non-string-map-keys }
+
+When decoding, the `Reader` accepts such strings for numbers and booleans, but only in map key position and only if
+they hold a valid [JSON] number (e.g. `"1"` or `"1.5e3"`) or exactly `"true"` or `"false"`.
+`null` values, arrays and maps cannot be used as map keys in [JSON] and are rejected with an exception.
+
+
 Base Encodings for Binary Data
 ------------------------------
 

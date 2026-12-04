@@ -110,6 +110,43 @@ private[borer] object Util:
     rec(0)
 
   /**
+   * Returns true if the given string is a number literal according to the JSON grammar (RFC 8259, section 6),
+   * i.e. `-? (0 | [1-9][0-9]*) (\.[0-9]+)? ([eE][+-]?[0-9]+)?`, without any surrounding whitespace,
+   * that has at most `maxMantissaDigits` digits before the exponent and an exponent with an absolute value of
+   * at most `maxAbsExponent`.
+   */
+  def isJsonNumber(s: String, maxMantissaDigits: Int = Int.MaxValue, maxAbsExponent: Int = Int.MaxValue): Boolean =
+    val len                    = s.length
+    var ix                     = if (len > 0 && s.charAt(0) == '-') 1 else 0
+    inline def isDigit(i: Int) = i < len && { val c = s.charAt(i); '0' <= c && c <= '9' }
+    inline def isChar(c: Char) = ix < len && s.charAt(ix) == c
+    def digits(): Int          = // consumes all digits at the current index and returns their count
+      val start = ix
+      while (isDigit(ix)) ix += 1
+      ix - start
+    def exponentOk(): Boolean = // consumes the exponent digits and checks their value
+      var exp = 0L
+      while (isDigit(ix) && exp <= maxAbsExponent)
+        exp = exp * 10 + (s.charAt(ix) - '0')
+        ix += 1
+      exp <= maxAbsExponent
+
+    var mantissaDigits = 1
+    if (isChar('0')) ix += 1 // a leading zero must not be followed by more integer digits
+    else mantissaDigits = digits()
+    if (mantissaDigits > 0 && isChar('.'))
+      ix += 1
+      val fractionDigits = digits()
+      mantissaDigits = if (fractionDigits > 0) mantissaDigits + fractionDigits else 0
+    mantissaDigits > 0 && mantissaDigits <= maxMantissaDigits && {
+      if (ix < len && (s.charAt(ix) | 0x20) == 'e')
+        ix += 1
+        if (isChar('+') || isChar('-')) ix += 1
+        isDigit(ix) && exponentOk() && ix == len
+      else ix == len
+    }
+
+  /**
    * Returns a positive number if the first `charsLen` characters of `chars` compare greater than `string`,
    * zero if equal, and a negative number if less.
    */

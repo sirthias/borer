@@ -176,7 +176,14 @@ class JsonDerivationSpec extends DerivationSpec(Json) {
       ArrayElem.Unsized(StringElem("Dog"), ArrayElem.Unsized(IntElem(4), StringElem("Lolle"))),
       ArrayElem.Unsized(IntElem(42), BooleanElem.True))
 
-  def mapBasedAnimalsDom = ???
+  def mapBasedAnimalsDom =
+    ArrayElem.Unsized(
+      MapElem.Unsized("Dog" -> MapElem.Unsized("age" -> IntElem(12), "name" -> StringElem("Fred"))),
+      MapElem.Unsized(
+        "TheCAT" -> MapElem
+          .Unsized("weight" -> DoubleElem(1.0), "color" -> StringElem("none"), "home" -> StringElem("there"))),
+      MapElem.Unsized("Dog" -> MapElem.Unsized("age" -> IntElem(4), "name" -> StringElem("Lolle"))),
+      MapElem.Unsized("42"  -> MapElem.Unsized("tail" -> BooleanElem.True)))
 
   def arrayBasedCaseObjectAdtDom =
     ArrayElem.Unsized(

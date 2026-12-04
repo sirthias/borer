@@ -407,6 +407,21 @@ class ReceiverPosSpec extends BorerSuite with TestUtils:
     jsonRoundTrip(_.writeMapStart().writeBreak(), "{}", "MapStart@Root Break(MapStart)@Root End")
   }
 
+  test("JSON: non-string scalar map keys are rendered and decoded as strings") {
+    val (encEvents, json) = jsonEncode(
+      _.writeMapStart()
+        .writeInt(1)
+        .writeBoolean(true)
+        .writeBoolean(false)
+        .writeDouble(1.5)
+        .writeBreak())
+    json ==> """{"1":true,"false":1.5}"""
+    encEvents ==> events(
+      "MapStart@Root Int(1)@MapKey Bool(true)@MapValue Bool(false)@MapKey Double(1.5)@MapValue Break(MapStart)@Root End")
+    jsonDecode[Dom.Element](json)._1 ==> events(
+      "MapStart@Root Str(1)@MapKey Bool(true)@MapValue Str(false)@MapKey Double(1.5)@MapValue Break(MapStart)@Root End")
+  }
+
   test("JSON: raw values on all levels") {
     val (encEvents, json) = jsonEncode(
       _.writeArrayStart()
@@ -499,7 +514,11 @@ class ReceiverPosSpec extends BorerSuite with TestUtils:
     ).getMessage ==> "Expected 1 more data items of definite-length array but got BREAK (null)"
     intercept[Borer.Error.ValidationFailure[?]](
       jsonEncode(
-        _.writeMapStart().writeInt(1).writeInt(2).writeBreak())).getMessage ==> "JSON does not support integer values as a map key (Output.ToByteArray index 1)"
+        _.writeMapStart()
+          .writeArrayStart()
+          .writeBreak()
+          .writeInt(2)
+          .writeBreak())).getMessage ==> "JSON does not support arrays as a map key (Output.ToByteArray index 1)"
   }
 
   test("JSON: encoder and parser support the same maximum nesting depth") {

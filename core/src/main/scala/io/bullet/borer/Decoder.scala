@@ -271,11 +271,18 @@ object Decoder extends LowPrioDecoders:
           if (r.overLongNegative) value.not else value
         case DI.NumberString if r.target == Json                   => fromString(r.readNumberString())
         case _ if r.hasString && r.target == Json && acceptStrings => fromString(r.readString())
+        case _ if r.isJsonMapKey                                   => fromMapKey(r, "BigInteger", fromString)
         case _ if r.tryReadTag(Tag.PositiveBigNum)                 => fromByteArray()
         case _ if r.tryReadTag(Tag.NegativeBigNum)                 => fromByteArray().not
         case _                                                     => r.unexpectedDataItem(expected = "BigInteger")
       }
     }
+
+  // decodes a JSON map key holding a number (JSON only supports strings as map keys, see `JsonRenderer`)
+  private def fromMapKey[T](r: Reader, expected: String, fromString: String => T): T =
+    val key = r.readNumberString() // fails if the key is not a JSON number
+    try fromString(key)
+    catch case _: NumberFormatException => r.validationFailure(s"Cannot convert map key \"$key\" to $expected")
 
   given _forJBigInteger: Decoder[JBigInteger] = forJBigInteger()
 
@@ -299,6 +306,7 @@ object Decoder extends LowPrioDecoders:
         case DI.Double                                                        => JBigDecimal.valueOf(r.readDouble())
         case DI.NumberString if r.target == Json                              => fromString(r.readNumberString())
         case _ if r.hasString && r.target == Json && acceptStrings            => fromString(r.readString())
+        case _ if r.isJsonMapKey                                              => fromMapKey(r, "BigDecimal", fromString)
         case _ if r.hasTag(Tag.PositiveBigNum) | r.hasTag(Tag.NegativeBigNum) => fromBigInteger()
         case _ if r.tryReadTag(Tag.DecimalFraction)                           =>
           if (r.hasArrayHeader) {

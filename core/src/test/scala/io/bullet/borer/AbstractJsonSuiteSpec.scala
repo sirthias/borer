@@ -256,7 +256,8 @@ abstract class AbstractJsonSuiteSpec extends AbstractBorerSpec:
     import Codec.ForEither.default
 
     roundTrip("{}", Map.empty[Int, String])
-    intercept[Borer.Error.ValidationFailure[? <: AnyRef]](encode(ListMap(1 -> 2)))
+    roundTrip("""{"1":2}""", ListMap(1 -> 2))
+    intercept[Borer.Error.ValidationFailure[? <: AnyRef]](encode(ListMap(List(1) -> 2)))
     roundTrip("""{"":2,"foo":4}""", ListMap("" -> 2, "foo" -> 4))
     roundTrip("""{"a":[0,1],"b":[1,[2,3]]}""", ListMap("a" -> Left(1), "b" -> Right(Vector(2, 3))))
     roundTrip("""[[1,"a"],[0,{"b":"c"}]]""", Vector(Right("a"), Left(ListMap("b" -> "c"))))

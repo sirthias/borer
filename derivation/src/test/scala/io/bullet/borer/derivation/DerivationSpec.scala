@@ -441,7 +441,8 @@ abstract class DerivationSpec(target: Target) extends AbstractBorerSpec {
         decode[List[Animal]](encoded) ==> animals
       } catch {
         case NonFatal(e) if target == Json =>
-          e.getMessage ==> "JSON does not support integer values as a map key (Output.ToByteArray index 124)"
+          // JSON map keys are strings, so the numeric type id of `Mouse` cannot be matched (yet)
+          e.getMessage ==> "Expected type id key for subtype of `Animal` but got Chars (input position 124)"
       }
     }
 

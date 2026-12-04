@@ -18,8 +18,12 @@ import scala.annotation.tailrec
  * Also performs inline UTF-8 encoding to raw bytes.
  *
  * Relies on the position context (`pos`) and break kinds of the incoming data items for deciding on separators,
- * rejecting non-string map keys and closing arrays and maps. The structural validity of the stream (incl. the
- * maximum nesting depth of 64 levels) is ensured upstream by the [[JsonTracker]].
+ * quoting or rejecting non-string map keys and closing arrays and maps. The structural validity of the stream
+ * (incl. the maximum nesting depth of 64 levels) is ensured upstream by the [[JsonTracker]].
+ *
+ * Since JSON only supports strings as map keys, scalar map keys (booleans, integers, OverLongs, floating point
+ * values and number strings) are rendered as JSON strings holding their regular JSON representation,
+ * e.g. the Int `42` as a map key becomes `"42"`. `null`, arrays and maps are rejected as map keys.
  *
  * This [[Receiver]] only renders data items that can be directly represented in JSON, specifically
  * - null
@@ -67,58 +71,41 @@ final private[borer] class JsonRenderer(var out: Output, indent: Int) extends Re
     out.failUnsupported("the `undefined` value")
 
   def onBoolean(value: Boolean, pos: Pos): Unit =
-    if (pos != Pos.MapKey)
-      var o = out.writeSep(pos)
-      o =
-        if (value) o.writeAsBytes('t', 'r', 'u', 'e')
-        else o.writeAsByte('f').writeAsBytes('a', 'l', 's', 'e')
-      out = o.count()
-    else out.failCannotBeMapKey("boolean values")
+    if (pos != Pos.MapKey) out = out.writeSep(pos).writeBoolean(value).count()
+    else out = out.writeSep(pos).writeAsByte('"').writeBoolean(value).writeAsByte('"').count()
 
   def onInt(value: Int, pos: Pos): Unit =
     onLong(value.toLong, pos)
 
   def onLong(value: Long, pos: Pos): Unit =
-    if (pos != Pos.MapKey)
-      out = out.writeSep(pos).writeLongStr(value).count()
-    else out.failCannotBeMapKey("integer values")
+    if (pos != Pos.MapKey) out = out.writeSep(pos).writeLongStr(value).count()
+    else out = out.writeSep(pos).writeAsByte('"').writeLongStr(value).writeAsByte('"').count()
 
   def onOverLong(negative: Boolean, value: Long, pos: Pos): Unit =
-    if (pos != Pos.MapKey)
-      var o = out.writeSep(pos)
-      o = if (negative)
-        val v = value + 1
-        if (v == 0) o.writeStringAsAsciiBytes("-18446744073709551616")
-        else o.writeAsByte('-').writeOverLong(v)
-      else o.writeOverLong(value)
-      out = o.count()
-    else out.failCannotBeMapKey("an Overlong")
+    if (pos != Pos.MapKey) out = out.writeSep(pos).writeOverLong(negative, value).count()
+    else out = out.writeSep(pos).writeAsByte('"').writeOverLong(negative, value).writeAsByte('"').count()
 
   def onFloat16(value: Float, pos: Pos): Unit =
     out.failUnsupported("Float16 values")
 
   def onFloat(value: Float, pos: Pos): Unit =
-    if (pos != Pos.MapKey)
-      if (!value.isNaN)
-        if (!value.isInfinity)
-          out = out.writeSep(pos).writeStringAsAsciiBytes(Util.floatToString(value)).count()
-        else out.failUnsupported("`Infinity` floating point values")
-      else out.failUnsupported("`NaN` floating point values")
-    else out.failCannotBeMapKey("floating point values")
+    if (!value.isNaN)
+      if (!value.isInfinity) writeNumberStr(Util.floatToString(value), pos)
+      else out.failUnsupported("`Infinity` floating point values")
+    else out.failUnsupported("`NaN` floating point values")
 
   def onDouble(value: Double, pos: Pos): Unit =
-    if (pos != Pos.MapKey)
-      if (!value.isNaN)
-        if (!value.isInfinity)
-          out = out.writeSep(pos).writeStringAsAsciiBytes(Util.doubleToString(value)).count()
-        else out.failUnsupported("`Infinity` floating point values")
-      else out.failUnsupported("`NaN` floating point values")
-    else out.failCannotBeMapKey("floating point values")
+    if (!value.isNaN)
+      if (!value.isInfinity) writeNumberStr(Util.doubleToString(value), pos)
+      else out.failUnsupported("`Infinity` floating point values")
+    else out.failUnsupported("`NaN` floating point values")
 
   def onNumberString(value: String, pos: Pos): Unit =
-    if (pos != Pos.MapKey)
-      out = out.writeSep(pos).writeStringAsAsciiBytes(value).count()
-    else out.failCannotBeMapKey("number strings")
+    writeNumberStr(value, pos)
+
+  private def writeNumberStr(value: String, pos: Pos): Unit =
+    if (pos != Pos.MapKey) out = out.writeSep(pos).writeStringAsAsciiBytes(value).count()
+    else out = out.writeSep(pos).writeAsByte('"').writeStringAsAsciiBytes(value).writeAsByte('"').count()
 
   def onBytes[Bytes: ByteAccess](value: Bytes, pos: Pos): Unit =
     out.failUnsupported("byte strings")
@@ -287,7 +274,18 @@ final private[borer] class JsonRenderer(var out: Output, indent: Int) extends Re
       }
       if (ci > 0) o.writeAsByte(' ') else o
 
-    private def writeOverLong(v: Long) =
+    private def writeBoolean(value: Boolean): Output =
+      if (value) out.writeAsBytes('t', 'r', 'u', 'e')
+      else out.writeAsByte('f').writeAsBytes('a', 'l', 's', 'e')
+
+    private def writeOverLong(negative: Boolean, value: Long): Output =
+      if (negative)
+        val v = value + 1
+        if (v == 0) out.writeStringAsAsciiBytes("-18446744073709551616")
+        else out.writeAsByte('-').writeOverLong(v)
+      else out.writeOverLong(value)
+
+    private def writeOverLong(v: Long): Output =
       val q = (v >>> 1) / 5           // value / 10
       val r = v - (q << 3) - (q << 1) // value - 10*q
       out.writeLongStr(q).writeAsByte('0' + r.toInt)

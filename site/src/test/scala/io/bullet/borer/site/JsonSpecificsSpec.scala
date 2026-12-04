@@ -121,4 +121,18 @@ class JsonSpecificsSpec extends BorerSuite {
        |]""".stripMargin
     // #json-pretty-printing
   }
+
+  test("non-string map keys") {
+    // #non-string-map-keys
+    import io.bullet.borer.Json
+    import scala.collection.immutable.ListMap
+
+    val map = ListMap(1 -> "one", -2 -> "minus two")
+
+    val json = Json.encode(map).toUtf8String
+    json ==> """{"1":"one","-2":"minus two"}"""
+
+    Json.decode(json.getBytes).to[ListMap[Int, String]].value ==> map
+    // #non-string-map-keys
+  }
 }
