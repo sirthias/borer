@@ -127,7 +127,7 @@ val `akka-stream`   = Def.setting("com.typesafe.akka" %%  "akka-stream"       % 
 val `akka-http`     = Def.setting("com.typesafe.akka" %%  "akka-http"         % "10.5.3")
 val `pekko-actor`   = Def.setting("org.apache.pekko"  %%  "pekko-actor-typed" % "2.0.0")
 val `pekko-stream`  = Def.setting("org.apache.pekko"  %%  "pekko-stream"      % "2.0.0")
-val `pekko-http`    = Def.setting("org.apache.pekko"  %%  "pekko-http"        % "2.0.0")
+val `pekko-http`    = Def.setting("org.apache.pekko"  %%  "pekko-http"        % "2.0.1")
 val `cats-core`     = Def.setting("org.typelevel"     %%  "cats-core"         % "2.13.0")
 val `circe-core`    = Def.setting("io.circe"          %%  "circe-core"        % "0.14.17")
 val `circe-parser`  = Def.setting("io.circe"          %%  "circe-parser"      % "0.14.17")
@@ -137,8 +137,8 @@ val munit           = Def.setting("org.scalameta"     %%  "munit"             % 
 val macrolizer      = Def.setting("io.bullet"         %%  "macrolizer"        % "0.6.2" % "compile-internal, test-internal")
 
 // only used by the `benchmarks` module
-val `jsoniter-scala-core`        = Def.setting("com.github.plokhotnyuk.jsoniter-scala" %% "jsoniter-scala-core"        % "2.43.0")
-val `jsoniter-scala-macros`      = Def.setting("com.github.plokhotnyuk.jsoniter-scala" %% "jsoniter-scala-macros"      % "2.43.0" % Provided)
+val `jsoniter-scala-core`        = Def.setting("com.github.plokhotnyuk.jsoniter-scala" %% "jsoniter-scala-core"        % "2.45.0")
+val `jsoniter-scala-macros`      = Def.setting("com.github.plokhotnyuk.jsoniter-scala" %% "jsoniter-scala-macros"      % "2.45.0" % Provided)
 val `jackson-module-scala`       = Def.setting("tools.jackson.module"                  %% "jackson-module-scala"       % "3.3.0")
 val `jackson-module-afterburner` = Def.setting("tools.jackson.module"                   % "jackson-module-afterburner" % "3.3.0")
 val upickle                      = Def.setting("com.lihaoyi"                           %% "upickle"                    % "4.4.3")
