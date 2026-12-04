@@ -9,16 +9,18 @@
 package io.bullet.borer.cbor
 
 import io.bullet.borer.*
-import io.bullet.borer.internal.{Renderer, Util}
+import io.bullet.borer.internal.{DirectByteArrayAccess, Renderer, Util}
 
 import java.nio.charset.StandardCharsets.UTF_8
 
 /**
  * Encapsulates basic CBOR encoding logic.
- * Has no internal state and can therefore be a singleton object.
  */
 final private[borer] class CborRenderer(var out: Output) extends Renderer:
   import Receiver.{BreakKind, Pos}
+
+  // reusable buffer for assembling 9-byte data item heads before writing them to `out` in bulk
+  private val scratch = new Array[Byte](CborRenderer.ScratchBufferSize)
 
   def onNull(pos: Pos): Unit =
     out = out.writeAsByte(0xF6)
@@ -36,7 +38,7 @@ final private[borer] class CborRenderer(var out: Output) extends Renderer:
     out = if (value < 0) writeInteger(~value, 0x20) else writeInteger(value, 0x00)
 
   def onOverLong(negative: Boolean, value: Long, pos: Pos): Unit =
-    out = out.writeAsByte(if (negative) 0x3B else 0x1B).writeLong(value)
+    out = writeHead9(if (negative) 0x3B else 0x1B, value)
 
   def onFloat16(value: Float, pos: Pos): Unit =
     out = out.writeAsByte(0xF9).writeShort(Float16.floatToShort(value).toShort)
@@ -99,23 +101,29 @@ final private[borer] class CborRenderer(var out: Output) extends Renderer:
 
   def onEndOfInput(): Unit = () // no actual action here
 
+  /*
+   * Writes the head of a data item with the given major type (already shifted into the upper three bits) and the
+   * given (unsigned) argument with as few `Output` calls as possible:
+   * heads of up to three bytes with a single (multi-byte) write, 5-byte heads with a single-byte and a 4-byte write
+   * (in local runs of `BorerCborEncodingBenchmark.encodeInts` at least as fast as a bulk write from `scratch`,
+   * mostly faster) and 9-byte heads with a single bulk write from `scratch`.
+   */
   private def writeInteger(value: Long, majorType: Int): Output =
-    var v = value
-    (if (v > 23) {
-       if (v >> 8 != 0) {
-         (if (v >> 16 != 0) {
-            (if (v >> 32 != 0) {
-               out
-                 .writeAsByte(0x1B + majorType)
-                 .writeInt((v >> 32).toInt)
-             } else out.writeAsByte(0x1A + majorType))
-              .writeShort((v >> 16).toShort)
-          } else out.writeAsByte(0x19 + majorType))
-           .writeByte((v >> 8).toByte)
-       } else out.writeAsByte(0x18 + majorType)
-     } else {
-       v += majorType; out
-     }).writeByte(v.toByte)
+    if (value <= 23) out.writeAsByte(majorType + value.toInt)
+    else if (value >> 8 == 0) out.writeBytes((0x18 + majorType).toByte, value.toByte)
+    else if (value >> 16 == 0) out.writeBytes((0x19 + majorType).toByte, (value >> 8).toByte, value.toByte)
+    else if (value >> 32 == 0) out.writeAsByte(0x1A + majorType).writeInt(value.toInt)
+    else writeHead9(0x1B + majorType, value)
+
+  // writes the given initial byte followed by the given 64-bit argument (in network byte order)
+  private def writeHead9(initialByte: Int, value: Long): Output =
+    val buf = scratch
+    buf(0) = initialByte.toByte
+    DirectByteArrayAccess.setOctaByteBigEndian(buf, 1, value)
+    out.writeBytes(buf, 0, 9)
 
 object CborRenderer extends ((Output, Borer.EncodingConfig) => CborRenderer):
   def apply(out: Output, config: Borer.EncodingConfig) = new CborRenderer(out)
+
+  // the size of the scratch buffer, which must be able to hold a 9-byte head
+  private inline val ScratchBufferSize = 16
