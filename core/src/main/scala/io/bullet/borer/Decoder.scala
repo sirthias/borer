@@ -214,7 +214,14 @@ object Decoder extends LowPrioDecoders:
       else jsonBaseEncoding.decode(r.readChars())
     }
 
-  given forChar: Decoder[Char] = forChar(forInt)
+  // an Int in the range of Char values or a single-character String (see `Reader.readChar`)
+  given forChar: Decoder[Char] =
+    Decoder { r =>
+      if (r.hasChar) r.readChar()
+      else
+        val int = r.readInt() // fails if the data item is no Int
+        r.validationFailure(s"Cannot convert int value $int to Char")
+    }
 
   def forChar(intDecoder: Decoder[Int]): Decoder[Char] =
     intDecoder.mapWithReader { (r, int) =>
@@ -507,7 +514,7 @@ object Decoder extends LowPrioDecoders:
     given floatDecoder: Decoder[Float] = Decoder(r => if (r.hasString) r.readString().toFloat else r.readFloat())
 
     given doubleDecoder: Decoder[Double] = Decoder(r => if (r.hasString) r.readString().toDouble else r.readDouble())
-    given charDecoder: Decoder[Char]     = Decoder.forChar(intDecoder)
+    given charDecoder: Decoder[Char]     = Decoder.forChar // `Encoder.StringNumbers` writes Chars as 1-char strings
     given byteDecoder: Decoder[Byte]     = Decoder.forByte(intDecoder)
     given shortDecoder: Decoder[Short]   = Decoder.forShort(intDecoder)
 

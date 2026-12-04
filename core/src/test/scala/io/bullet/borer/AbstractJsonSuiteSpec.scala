@@ -239,6 +239,29 @@ abstract class AbstractJsonSuiteSpec extends AbstractBorerSpec:
     roundTrip(all.map(_.replace("\n", "\\n")).mkString("[\"", "\",\"", "\"]"), all)
   }
 
+  test("Chars") {
+    roundTrip("\"x\"", 'x')
+    roundTrip("\"7\"", '7')
+    roundTrip("\"\\u0000\"", '\u0000')
+    roundTrip("\"\\\"\"", '"')
+    roundTrip("\"\u00fc\"", '\u00fc')
+    roundTrip("\"\uffff\"", '\uffff')
+    roundTrip("55296", '\ud800') // lone surrogates cannot be represented as JSON strings
+    roundTrip("57343", '\udfff')
+    roundTrip("[\"a\",\"b\"]", List('a', 'b'))
+    roundTrip("\"x\"", Character.valueOf('x'))
+    verifyDecoding("120", 'x') // the previous JSON encoding (as an Int) is still accepted
+    verifyDecoding("0", '\u0000')
+    verifyDecoding("65535", '\uffff')
+
+    intercept[Borer.Error.InvalidInputData[? <: AnyRef]](decode[Char]("\"\"")).getMessage ==>
+    "Expected Int but got Chars (input position 0)"
+    intercept[Borer.Error.InvalidInputData[? <: AnyRef]](decode[Char]("\"ab\"")).getMessage ==>
+    "Expected Int but got Chars (input position 0)"
+    intercept[Borer.Error.ValidationFailure[? <: AnyRef]](decode[Char]("65536")).getMessage ==>
+    "Cannot convert int value 65536 to Char (input position 0)"
+  }
+
   test("Arrays") {
     intercept[Borer.Error.Unsupported[? <: AnyRef]](encode(Writer.Script(_.writeArrayHeader(0))))
     roundTrip("[]", List.empty[String])

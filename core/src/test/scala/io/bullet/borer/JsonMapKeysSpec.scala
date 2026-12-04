@@ -46,6 +46,12 @@ class JsonMapKeysSpec extends ByteArrayJsonSpec:
     verifyDecoding("""{"1":1,"-2":2}""", ListMap(1.0f -> 1, -2.0f -> 2))
   }
 
+  test("Char keys") {
+    roundTrip("{\"a\":1,\"7\":2,\"\\u0000\":3}", ListMap('a' -> 1, '7' -> 2, '\u0000' -> 3))
+    roundTrip("""{"55296":1}""", ListMap('\ud800' -> 1)) // lone surrogates cannot be JSON strings
+    verifyDecoding("""{"97":1}""", ListMap('a' -> 1))
+  }
+
   test("BigInt and BigDecimal keys") {
     val big = BigInt("123456789012345678901234567890")
     roundTrip(s"""{"42":1,"$big":2}""", ListMap(BigInt(42) -> 1, big -> 2))

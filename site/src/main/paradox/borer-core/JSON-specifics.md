@@ -30,13 +30,27 @@ and
 Decoders, your application will support both [CBOR] and [JSON] at the same time without any special casing whatsoever.
 
 
+Chars
+-----
+
+[CBOR] and [JSON] have no dedicated data item for single characters.
+In [CBOR] _borer_ encodes a `Char` compactly as an integer (its UTF-16 code unit), in [JSON], however, as a string
+holding exactly this one character, e.g. `'x'` becomes `"x"`.
+(The only exception are lone UTF-16 surrogates, which cannot be represented in [JSON] strings and are therefore
+encoded as integers in [JSON] as well.)
+
+When decoding a `Char` _borer_ accepts both representations, an integer in the range of `Char` values as well as a
+string with exactly one character, in [CBOR] as well as in [JSON].
+
+
 Non-String Map Keys
 -------------------
 
 [JSON] only supports strings as map keys, while [CBOR] allows any data item to be used as a map key.
 In order to still support maps with non-string scalar keys, like `Map[Int, T]`, _borer_ renders numbers
 (integers, floating point values and big numbers) as well as booleans as [JSON] strings, if they appear as map keys,
-holding exactly their regular [JSON] representation:
+holding exactly their regular [JSON] representation. (`Char` map keys are simply encoded like any other `Char`,
+i.e. as single-character strings.)
 
 @@snip [-]($test$/JsonSpecificsSpec.scala) { #non-string-map-keys }
 

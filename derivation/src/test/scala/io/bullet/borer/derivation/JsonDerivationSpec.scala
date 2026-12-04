@@ -24,7 +24,7 @@ class JsonDerivationSpec extends DerivationSpec {
 
   def arrayBasedFooDom =
     ArrayElem.Unsized(
-      IntElem(120),
+      StringElem("x"),
       IntElem(66),
       IntElem(-10000),
       IntElem(1234567),
@@ -43,7 +43,7 @@ class JsonDerivationSpec extends DerivationSpec {
 
   def mapBasedFooDom =
     MapElem.Unsized(
-      "char"   -> IntElem(120),
+      "char"   -> StringElem("x"),
       "byte"   -> IntElem(66),
       "short"  -> IntElem(-10000),
       "int"    -> IntElem(1234567),
@@ -64,7 +64,7 @@ class JsonDerivationSpec extends DerivationSpec {
   def mapBased100Dom =
     MapElem.Unsized(
       "x00" -> BooleanElem(false),
-      "x01" -> IntElem(120),
+      "x01" -> StringElem("x"),
       "x02" -> IntElem(66),
       "x03" -> IntElem(-10000),
       "x04" -> IntElem(1234567),
@@ -74,7 +74,7 @@ class JsonDerivationSpec extends DerivationSpec {
       "x08" -> StringElem("borer"),
       "x09" -> MapElem.Unsized("red" -> IntElem(0), "green" -> IntElem(0), "blue" -> IntElem(0), "alpha" -> IntElem(255)),
       "x10" -> BooleanElem(false),
-      "x11" -> IntElem(120),
+      "x11" -> StringElem("x"),
       "x12" -> IntElem(66),
       "x13" -> IntElem(-10000),
       "x14" -> IntElem(1234567),
@@ -84,7 +84,7 @@ class JsonDerivationSpec extends DerivationSpec {
       "x18" -> StringElem("borer"),
       "x19" -> MapElem.Unsized("red" -> IntElem(0), "green" -> IntElem(0), "blue" -> IntElem(0), "alpha" -> IntElem(255)),
       "x20" -> BooleanElem(false),
-      "x21" -> IntElem(120),
+      "x21" -> StringElem("x"),
       "x22" -> IntElem(66),
       "x23" -> IntElem(-10000),
       "x24" -> IntElem(1234567),
@@ -94,7 +94,7 @@ class JsonDerivationSpec extends DerivationSpec {
       "x28" -> StringElem("borer"),
       "x29" -> MapElem.Unsized("red" -> IntElem(0), "green" -> IntElem(0), "blue" -> IntElem(0), "alpha" -> IntElem(255)),
       "x30" -> BooleanElem(false),
-      "x31" -> IntElem(120),
+      "x31" -> StringElem("x"),
       "x32" -> IntElem(66),
       "x33" -> IntElem(-10000),
       "x34" -> IntElem(1234567),
@@ -104,7 +104,7 @@ class JsonDerivationSpec extends DerivationSpec {
       "x38" -> StringElem("borer"),
       "x39" -> MapElem.Unsized("red" -> IntElem(0), "green" -> IntElem(0), "blue" -> IntElem(0), "alpha" -> IntElem(255)),
       "x40" -> BooleanElem(false),
-      "x41" -> IntElem(120),
+      "x41" -> StringElem("x"),
       "x42" -> IntElem(66),
       "x43" -> IntElem(-10000),
       "x44" -> IntElem(1234567),
@@ -114,7 +114,7 @@ class JsonDerivationSpec extends DerivationSpec {
       "x48" -> StringElem("borer"),
       "x49" -> MapElem.Unsized("red" -> IntElem(0), "green" -> IntElem(0), "blue" -> IntElem(0), "alpha" -> IntElem(255)),
       "x50" -> BooleanElem(false),
-      "x51" -> IntElem(120),
+      "x51" -> StringElem("x"),
       "x52" -> IntElem(66),
       "x53" -> IntElem(-10000),
       "x54" -> IntElem(1234567),
@@ -124,7 +124,7 @@ class JsonDerivationSpec extends DerivationSpec {
       "x58" -> StringElem("borer"),
       "x59" -> MapElem.Unsized("red" -> IntElem(0), "green" -> IntElem(0), "blue" -> IntElem(0), "alpha" -> IntElem(255)),
       "x60" -> BooleanElem(false),
-      "x61" -> IntElem(120),
+      "x61" -> StringElem("x"),
       "x62" -> IntElem(66),
       "x63" -> IntElem(-10000),
       "x64" -> IntElem(1234567),
@@ -134,7 +134,7 @@ class JsonDerivationSpec extends DerivationSpec {
       "x68" -> StringElem("borer"),
       "x69" -> MapElem.Unsized("red" -> IntElem(0), "green" -> IntElem(0), "blue" -> IntElem(0), "alpha" -> IntElem(255)),
       "x70" -> BooleanElem(false),
-      "x71" -> IntElem(120),
+      "x71" -> StringElem("x"),
       "x72" -> IntElem(66),
       "x73" -> IntElem(-10000),
       "x74" -> IntElem(1234567),
@@ -144,7 +144,7 @@ class JsonDerivationSpec extends DerivationSpec {
       "x78" -> StringElem("borer"),
       "x79" -> MapElem.Unsized("red" -> IntElem(0), "green" -> IntElem(0), "blue" -> IntElem(0), "alpha" -> IntElem(255)),
       "x80" -> BooleanElem(false),
-      "x81" -> IntElem(120),
+      "x81" -> StringElem("x"),
       "x82" -> IntElem(66),
       "x83" -> IntElem(-10000),
       "x84" -> IntElem(1234567),
@@ -154,7 +154,7 @@ class JsonDerivationSpec extends DerivationSpec {
       "x88" -> StringElem("borer"),
       "x89" -> MapElem.Unsized("red" -> IntElem(0), "green" -> IntElem(0), "blue" -> IntElem(0), "alpha" -> IntElem(255)),
       "x90" -> BooleanElem(false),
-      "x91" -> IntElem(120),
+      "x91" -> StringElem("x"),
       "x92" -> IntElem(66),
       "x93" -> IntElem(-10000),
       "x94" -> IntElem(1234567),
@@ -166,7 +166,7 @@ class JsonDerivationSpec extends DerivationSpec {
     )
   // format: ON
 
-  def mapBased100DomNoDefaults = MapElem.Unsized("x47" -> DoubleElem(26.8), "x91" -> IntElem(120))
+  def mapBased100DomNoDefaults = MapElem.Unsized("x47" -> DoubleElem(26.8), "x91" -> StringElem("x"))
 
   def arrayBasedAnimalsDom =
     ArrayElem.Unsized(

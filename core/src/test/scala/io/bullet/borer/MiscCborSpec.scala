@@ -42,6 +42,9 @@ class MiscCborSpec extends ByteArrayCborSpec:
     List(-32769, 32768, 65535).foreach(i =>
       fail[Short](i) ==> s"Cannot convert int value $i to Short (input position 0)")
     List(0, 65535).foreach(i => decode[Char](encode(i)) ==> i.toChar)
+    roundTrip("1861", 'a')           // CBOR encodes Chars as Ints
+    decode[Char]("6161") ==> 'a'     // but also accepts single-character strings
+    decode[Char]("7f6161ff") ==> 'a' // incl. unsized text bytes
     List(-1, 65536).foreach(i => fail[Char](i) ==> s"Cannot convert int value $i to Char (input position 0)")
   }
 

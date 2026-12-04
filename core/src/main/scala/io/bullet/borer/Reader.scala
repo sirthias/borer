@@ -134,11 +134,15 @@ final class InputReader[Config <: Reader.Config](
   def hasBoolean(value: Boolean): Boolean     = hasBoolean && boolValue == value
   def tryReadBoolean(value: Boolean): Boolean = clearIfTrue(hasBoolean(value))
 
+  /**
+   * Reads a [[Char]], which is either an Int in the range of [[Char]] values or a single-character String
+   * (which is how [[Writer.writeChar]] writes [[Char]]s in JSON).
+   */
   def readChar(): Char =
-    if (hasChar) ret(intValue.toChar)
+    if (hasChar) ret(charValue)
     else failExpected("Char")
-  def hasChar: Boolean                  = hasInt && Util.isChar(intValue)
-  def hasChar(value: Char): Boolean     = hasChar && intValue == value.toInt
+  def hasChar: Boolean                  = isSingleCharString || hasInt && Util.isChar(intValue)
+  def hasChar(value: Char): Boolean     = hasChar && charValue == value
   def tryReadChar(value: Char): Boolean = clearIfTrue(hasChar(value))
 
   def readByte(): Byte =
@@ -264,8 +268,12 @@ final class InputReader[Config <: Reader.Config](
   // The values of the current data item, as seen by the respective `read...` methods.
   // Only valid if the respective `has...` method has just returned `true`.
   private def boolValue: Boolean = if (has(DI.Boolean)) receptacle.boolValue else jsonMapKeyBooleanValue
-  private def intValue: Int      = if (has(DI.Int)) receptacle.intValue else jsonMapKeyLong.toInt
-  private def longValue: Long    =
+  private def charValue: Char    =
+    if (isSingleCharString)
+      if (has(DI.Chars)) receptacle.charBufValue(0) else receptacle.stringValue.charAt(0)
+    else intValue.toChar
+  private def intValue: Int   = if (has(DI.Int)) receptacle.intValue else jsonMapKeyLong.toInt
+  private def longValue: Long =
     _dataItem match
       case DI.Int  => receptacle.intValue.toLong
       case DI.Long => receptacle.longValue
@@ -721,6 +729,15 @@ final class InputReader[Config <: Reader.Config](
   def readMapClose[T](unbounded: Boolean, value: T): T =
     if (unbounded) readBreak()
     value
+
+  // true if the current data item is a String with exactly one character,
+  // which is the JSON encoding of a `Char` (see `Writer.writeChar`)
+  private def isSingleCharString: Boolean =
+    dataItem() match
+      case DI.Chars               => receptacle.intValue == 1
+      case DI.String              => receptacle.stringValue.length == 1
+      case DI.Text | DI.TextStart => decodeTextBytes().isSingleCharString
+      case _                      => false
 
   ////////////////////////// JSON map keys //////////////////////////
 

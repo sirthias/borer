@@ -24,3 +24,10 @@ class StringNumbersSpec extends ByteArrayJsonSpec:
   test("BigDecimal") {
     verifyDecoding(""""42.18"""", BigDecimal("42.18"))
   }
+
+  test("Char") {
+    import Encoder.StringNumbers.given
+    roundTrip("\"a\"", 'a')
+    roundTrip("\"a\"", Character.valueOf('a'))
+    Cbor.decode(Cbor.encode('a').toByteArray).to[Char].value ==> 'a'
+  }

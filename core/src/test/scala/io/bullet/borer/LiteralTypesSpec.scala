@@ -58,8 +58,9 @@ class LiteralTypesSpec extends BorerSuite:
   }
 
   test("Char literal") {
-    json['x']('x') ==> "120"
-    fromJson['x']("120") ==> Right('x')
+    json['x']('x') ==> "\"x\""
+    fromJson['x']("\"x\"") ==> Right('x')
+    fromJson['x']("120") ==> Right('x') // the previous JSON encoding (as an Int)
     cborRoundTrip['x']('x') ==> 'x'
   }
 

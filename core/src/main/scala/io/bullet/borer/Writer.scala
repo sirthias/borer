@@ -62,7 +62,14 @@ final class Writer private[borer] (
     if (s eq null) tracker.onBoolean(value) else s.onBoolean(value)
     this
 
-  def writeChar(value: Char): this.type   = writeInt(value.toInt)
+  /**
+   * Writes the given [[Char]] as an Int (in CBOR) or as a single-character String (in JSON).
+   * Since JSON strings cannot hold lone UTF-16 surrogates these are written as Ints in JSON as well.
+   */
+  def writeChar(value: Char): this.type =
+    if (writingJson && !Character.isSurrogate(value)) writeString(String.valueOf(value))
+    else writeInt(value.toInt)
+
   def writeByte(value: Byte): this.type   = writeInt(value.toInt)
   def writeShort(value: Short): this.type = writeInt(value.toInt)
   def writeInt(value: Int): this.type     =
