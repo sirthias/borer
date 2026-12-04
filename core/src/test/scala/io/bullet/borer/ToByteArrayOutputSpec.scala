@@ -169,3 +169,23 @@ class ToByteArrayOutputSpec extends BorerSuite:
       Cbor.encode(value).withConfig(config).toByteArray ==> expected
       ByteAccess.ForByteBuffer.toByteArray(Cbor.encode(value).withConfig(config).toByteBuffer) ==> expected
   }
+
+  test("ByteBuffer writes within and across chunk boundaries") {
+    val random = new scala.util.Random(42)
+    for (bufferSize <- Seq(8, 9, 16, 100))
+      val out      = new Output.ToByteArray(bufferSize, allowBufferCaching = false)
+      val expected = new mutable.ArrayBuilder.ofByte
+      for (_ <- 1 to 500)
+        val array = Array.fill(random.nextInt(60))(random.nextInt().toByte)
+        // a buffer whose position and limit don't span its whole backing array
+        val bb = java.nio.ByteBuffer.allocate(array.length + 6)
+        bb.position(3)
+        bb.put(array)
+        bb.flip().position(3)
+        out.writeBytes(bb)
+        bb.position() ==> 3 // the written value must not be modified
+        bb.remaining() ==> array.length
+        expected ++= array
+        out.size ==> expected.length.toLong
+      out.result() ==> expected.result()
+  }

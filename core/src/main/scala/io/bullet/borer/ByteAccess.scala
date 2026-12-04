@@ -147,21 +147,33 @@ object ByteAccess:
       bytes.reset()
       byteArray
 
+    // `bytes` itself is never modified (neither its position nor its mark),
+    // the returned rest is a view sharing the content of `bytes`
     def copyToByteArray(bytes: ByteBuffer, byteArray: Array[Byte], startIndex: Int): ByteBuffer =
-      bytes.mark()
-      bytes.get(byteArray, startIndex, byteArray.length - startIndex)
-      bytes.reset()
-      bytes
+      val srcRemaining = bytes.remaining
+      val dstRemaining = byteArray.length - startIndex
+      if (srcRemaining <= dstRemaining)
+        bytes.duplicate().get(byteArray, startIndex, srcRemaining)
+        empty
+      else
+        val rest = bytes.duplicate()
+        rest.get(byteArray, startIndex, dstRemaining)
+        rest
 
+    // `bytes` itself is never modified (neither its position nor its mark),
+    // the returned rest is a view sharing the content of `bytes`
     def copyToByteBuffer(bytes: ByteBuffer, byteBuffer: ByteBuffer): ByteBuffer =
       val srcRemaining = bytes.remaining
       val dstRemaining = byteBuffer.remaining
       if (srcRemaining <= dstRemaining)
-        bytes.mark()
-        byteBuffer.put(bytes)
-        bytes.reset()
-      else byteBuffer.put(bytes.slice.limit(dstRemaining).asInstanceOf[ByteBuffer])
-      bytes
+        byteBuffer.put(bytes.duplicate())
+        empty
+      else
+        val rest = bytes.duplicate()
+        rest.limit(rest.position() + dstRemaining)
+        byteBuffer.put(rest)
+        rest.limit(bytes.limit())
+        rest
 
     def concat(a: ByteBuffer, b: ByteBuffer): ByteBuffer =
       if (a.hasRemaining)
