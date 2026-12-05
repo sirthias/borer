@@ -10,7 +10,7 @@ package io.bullet.borer.json
 
 import io.bullet.borer.Json
 
-private[borer] object DirectParser {
+// direct parsing is not used on Scala.js, the `DirectJsonParser` is therefore never instantiated here
+private[borer] object DirectParser:
 
   def apply(inputValue: Any, config: Json.DecodingConfig): DirectJsonParser = null
-}

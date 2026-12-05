@@ -163,9 +163,9 @@ lazy val borer = (project in file("."))
     onLoadMessage  := welcomeMessage.value
   )
 
-lazy val `core-jvm`    = core.jvm.enablePlugins(SpecializeJsonParserPlugin)
+lazy val `core-jvm`    = core.jvm
 lazy val `core-js`     = core.js
-lazy val `core-native` = core.native.enablePlugins(SpecializeJsonParserPlugin)
+lazy val `core-native` = core.native
 lazy val core          = crossProject(JSPlatform, NativePlatform, JVMPlatform)
   .withoutSuffixFor(JVMPlatform)
   .crossType(CrossType.Pure)
@@ -178,11 +178,7 @@ lazy val core          = crossProject(JSPlatform, NativePlatform, JVMPlatform)
   )
   .jvmSettings(
     // `JsonTestSuite` lists the test resources directory, which doesn't work from a jar (sbt 2 default)
-    Test / exportJars := false,
-    Compile / specializeJsonParser / sourceDirectory := baseDirectory.value.getParentFile / "src" / "main"
-  )
-  .nativeSettings(
-    Compile / specializeJsonParser / sourceDirectory := baseDirectory.value.getParentFile / "src" / "main"
+    Test / exportJars := false
   )
   .jsSettings(scalajsSettings*)
 
