@@ -99,7 +99,7 @@ class LiteralTypesSpec extends BorerSuite:
 
   test("decoding values of the wrong base type") {
     // these fail in the decoder of the base type, with its regular error message
-    jsonError[1]("\"1\"") ==> "Expected Int but got Chars (input position 0)"
+    jsonError[1]("\"1\"") ==> "Expected Int but got String (input position 0)"
     jsonError["1"]("1") ==> "Expected String or Text-Bytes but got Int (input position 0)"
     jsonError[1]("1.0") ==> "Expected Int but got Double (input position 0)"
   }

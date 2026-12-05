@@ -128,9 +128,9 @@ class JsonMapKeysSpec extends ByteArrayJsonSpec:
 
   test("strings that are not map keys are not converted") {
     def fail[T: Decoder](json: String) = intercept[Borer.Error[?]](decode[T](json)).getMessage
-    fail[Int](""""1"""") ==> "Expected Int but got Chars (input position 0)"
-    fail[List[Int]]("""["1"]""") ==> "Expected Int but got Chars (input position 1)"
-    fail[Map[String, Int]]("""{"a":"1"}""") ==> "Expected Int but got Chars (input position 5)"
+    fail[Int](""""1"""") ==> "Expected Int but got String (input position 0)"
+    fail[List[Int]]("""["1"]""") ==> "Expected Int but got String (input position 1)"
+    fail[Map[String, Int]]("""{"a":"1"}""") ==> "Expected Int but got String (input position 5)"
   }
 
   test("CBOR is unaffected") {

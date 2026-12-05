@@ -852,7 +852,10 @@ final class InputReader[Config <: Reader.Config](
       case DI.ArrayHeader => s"Array-Header(${receptacle.longValue})"
       case DI.MapHeader   => s"Map-Header(${receptacle.longValue})"
       case DI.Tag         => "Tag: " + receptacle.tagValue
-      case _              => DI.stringify(_dataItem)
+      // `Chars` is merely an internal representation of a `String`, which is only used for some strings,
+      // depending on parser and input type, so we don't let it leak into error messages
+      case DI.Chars => "String"
+      case _        => DI.stringify(_dataItem)
     unexpectedDataItem(expected, actual)
 
   def unexpectedDataItem(expected: String, actual: String): Nothing =

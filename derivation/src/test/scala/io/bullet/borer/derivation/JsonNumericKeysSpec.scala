@@ -60,6 +60,6 @@ class JsonNumericKeysSpec extends AbstractBorerSpec {
 
   test("unknown numeric type id") {
     intercept[Borer.Error.InvalidInputData[?]](decode[Animal]("""{"8":{"age":1}}""")).getMessage ==>
-    "Expected type id key for subtype of `Animal` but got Chars (input position 1)"
+    "Expected type id key for subtype of `Animal` but got String (input position 1)"
   }
 }

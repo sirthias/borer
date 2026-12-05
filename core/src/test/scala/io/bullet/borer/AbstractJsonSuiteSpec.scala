@@ -255,9 +255,9 @@ abstract class AbstractJsonSuiteSpec extends AbstractBorerSpec:
     verifyDecoding("65535", '\uffff')
 
     intercept[Borer.Error.InvalidInputData[? <: AnyRef]](decode[Char]("\"\"")).getMessage ==>
-    "Expected Int but got Chars (input position 0)"
+    "Expected Int but got String (input position 0)"
     intercept[Borer.Error.InvalidInputData[? <: AnyRef]](decode[Char]("\"ab\"")).getMessage ==>
-    "Expected Int but got Chars (input position 0)"
+    "Expected Int but got String (input position 0)"
     intercept[Borer.Error.ValidationFailure[? <: AnyRef]](decode[Char]("65536")).getMessage ==>
     "Cannot convert int value 65536 to Char (input position 0)"
   }

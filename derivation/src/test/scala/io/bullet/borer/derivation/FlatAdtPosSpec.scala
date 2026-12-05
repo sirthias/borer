@@ -88,6 +88,12 @@ class FlatAdtPosSpec extends BorerSuite:
       r.skipDataItem()
     log.toList
 
+  // the `DirectJsonParser` (only used on the JVM and Scala Native) produces pure-ASCII string values as `String`,
+  // the regular `JsonParser` as `Chars`
+  val asciiStringValueKind =
+    if (io.bullet.borer.json.DirectParser(Array.emptyByteArray, Json.DecodingConfig.default) ne null) "String"
+    else "Chars"
+
   test("flat ADT decoding: positions of the items read from the stash (JSON)") {
     val decoder = Decoder { r =>
       r.readArrayStart()
@@ -99,7 +105,7 @@ class FlatAdtPosSpec extends BorerSuite:
       "String@MapKey",                    // (from the stash)
       "Int@MapValue",                     // (from the stash)
       "Chars@MapKey",                     // from here on: from the parser
-      "Chars@MapValue",
+      s"$asciiStringValueKind@MapValue",
       "BREAK@ArrayElem",
       "BREAK@Root")
 

@@ -24,6 +24,10 @@ import scala.annotation.{switch, tailrec}
  *
  * Only used on the JVM and Scala Native (see the platform-specific `DirectParser` objects).
  *
+ * In contrast to the [[JsonParser]] this parser dispatches JSON strings in value position (i.e. not map keys)
+ * that consist solely of ASCII characters without escapes as `String` data items, which are created directly
+ * from the input bytes. All other strings (incl. all map keys) are dispatched as `Chars`.
+ *
  * This [[Receiver]] only produces data items that can be directly represented in JSON, specifically
  * - null
  * - Boolean
@@ -51,10 +55,12 @@ import scala.annotation.{switch, tailrec}
  *
  * @see https://tools.ietf.org/html/rfc8259
  */
-final private[borer] class DirectJsonParser(val input: Input.FromByteArray, val config: JsonParser.Config)
+final private[borer] class DirectJsonParser(bytes: Array[Byte], val config: JsonParser.Config)
     extends Parser[Array[Byte]]:
 
   import JsonParser.*
+
+  val input: Input.FromByteArray = new Input.FromByteArray(bytes)
 
   private val allowDoubleParsing = !config.readDecimalNumbersOnlyAsNumberStrings
 
@@ -489,6 +495,62 @@ final private[borer] class DirectJsonParser(val input: Input.FromByteArray, val 
           failSyntaxError(-2 - unreadCount, "JSON string character")
       else parseUtf8String(newCursor) // we have written 8 normal chars, so recurse
 
+    // Parses a JSON string in value position (i.e. not a map key) and dispatches it to the receiver.
+    // Fast path: As long as the string contains only "normal" ASCII chars (no escapes, no 8-bit chars) we merely scan
+    // the input with the same SWAR logic as `parseUtf8String` but without writing anything to `chars`.
+    // Upon reaching the terminating '"' we then create the String directly from the input bytes, which already have
+    // exactly the layout of the resulting String's internal (LATIN1) representation.
+    // If we hit an escape or 8-bit char we copy the ASCII prefix scanned so far into `chars` and continue with the
+    // regular char-based logic.
+    def parseStringValue(pos: Pos): Int =
+      val start = input.cursor.toInt // the index of the first byte after the opening '"'
+
+      def dispatchChars(len: Int): Int =
+        receiver.onChars(chars, len, pos)
+        DataItem.Chars
+
+      // `len` is the number of (ASCII) chars of the string we have already scanned
+      @tailrec def scan(len: Int): Int =
+        // fetch 8 bytes (chars) at the same time with the first becoming the (left-most) MSB of the `octa` long
+        val octa = input.readOctaByteBigEndianPadded(this)
+
+        // see `parseUtf8String` for an explanation of the masking logic
+        val qMask = (octa ^ 0x5D5D5D5D5D5D5D5DL) + 0x0101010101010101L
+        val bMask = (octa ^ 0x2323232323232323L) + 0x0101010101010101L
+        val cMask = (octa | 0x1F1F1F1F1F1F1F1FL) - 0x2020202020202020L
+        val mask  = (qMask | bMask | octa | cMask) & 0x8080808080808080L
+        val nlz   = JLong.numberOfLeadingZeros(mask)
+
+        if (nlz < 64) // do we have a special char anywhere?
+          val charCount   = nlz >> 3                 // the number of "good" normal chars before a special char [0..7]
+          val strLen      = len + charCount
+          val stopChar0   = octa << nlz
+          val stopChar    = (stopChar0 >>> 56).toInt // the first special char after `charCount` good chars
+          val unreadCount = 6 - charCount
+          if (stopChar == '"')
+            if (strLen > config.maxStringLength) failStringTooLong(-(len + 8)) // point to the string start
+            val c = stopChar0 << 8 >>> 56 // the char after the '"' (or zero, if we haven't read it yet)
+            nextChar = if (c <= 0x20) // c is whitespace or not yet read
+              unread(unreadCount + 1) // move the cursor to the char after the '"'
+              nextCharAfterWhitespace()
+            else
+              unread(unreadCount)
+              c.toInt // we already have c and it isn't whitespace
+            receiver.onString(new String(bytes, start, strLen, StandardCharsets.ISO_8859_1), pos)
+            DataItem.String
+          else if (stopChar == '\\')
+            unread(unreadCount + 1) // move the cursor to the char after the backslash
+            dispatchChars(parseUtf8String(parseEscapeSeq(copyAsciiPrefix(start, strLen))))
+          else if (stopChar > 127)
+            unread(unreadCount + 1) // move the cursor to the char after the first 8-bit char
+            val charCursor = copyAsciiPrefix(start, strLen)
+            dispatchChars(parseUtf8String(parseMultiByteUtf8Char(stopChar.toByte.toInt, charCursor)))
+          else // stopChar char is a ctrl char
+            failSyntaxError(-2 - unreadCount, "JSON string character")
+        else scan(len + 8) // we have scanned 8 normal chars, so recurse
+
+      scan(0)
+
     def pushMap(pos: Pos): Int =
       if (level < 64)
         levelType = (levelType << 1) | 1
@@ -532,10 +594,7 @@ final private[borer] class DirectJsonParser(val input: Input.FromByteArray, val 
     // consumes the subsequent character and leaves it in `nextChar`
     def parseValue(nextStateAfterComma: Int, nextStateNoComma: Int, pos: Pos): Int =
       val result = (TokenTable(nextChar): @switch) match
-        case DQUOTE =>
-          val len = parseUtf8String(0)
-          receiver.onChars(chars, len, pos)
-          DataItem.Chars
+        case DQUOTE      => parseStringValue(pos)
         case MAP_START   => return pushMap(pos)
         case ARRAY_START => return pushArray(pos)
         case LOWER_N     => parseNull(pos)
@@ -663,6 +722,17 @@ final private[borer] class DirectJsonParser(val input: Input.FromByteArray, val 
       val newLen = math.max(chars.length << 1, len)
       chars = util.Arrays.copyOf(chars, newLen)
     if (len > chars.length) grow()
+
+  // copies the `len` ASCII chars of the input starting at index `start` into `chars` (widening them to 16 bit)
+  // and returns `len`
+  private def copyAsciiPrefix(start: Int, len: Int): Int =
+    ensureCharsLen(len)
+    val buf = chars
+    var i   = 0
+    while (i < len)
+      buf(i) = bytes(start + i).toChar // we know that the byte is < 128, so we don't need to mask it with 0xFF
+      i += 1
+    len
 
   private inline def unread(count: Int): Unit =
     def unreadWithExtra(): Unit =

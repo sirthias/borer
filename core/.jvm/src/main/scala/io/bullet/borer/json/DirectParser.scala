@@ -8,12 +8,12 @@
 
 package io.bullet.borer.json
 
-import io.bullet.borer.{Input, Json}
+import io.bullet.borer.Json
 
 private[borer] object DirectParser:
 
   def apply(inputValue: Any, config: Json.DecodingConfig): DirectJsonParser =
     inputValue match
       case input: Array[Byte] if config.allowDirectParsing =>
-        new DirectJsonParser(new Input.FromByteArray(input), config)
+        new DirectJsonParser(input, config)
       case _ => null

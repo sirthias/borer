@@ -114,7 +114,7 @@ class JsonFlatAdtEncodingSpec extends AbstractBorerSpec {
 
     intercept[Borer.Error.InvalidInputData[?]] {
       verifyDecoding(""""red"""", fish: Animal)
-    }.getMessage ==> "Expected Map for decoding an instance of type `Animal` but got Chars (input position 0)"
+    }.getMessage ==> "Expected Map for decoding an instance of type `Animal` but got String (input position 0)"
 
     intercept[Borer.Error.InvalidInputData[?]] {
       verifyDecoding("{}", fish: Animal)
