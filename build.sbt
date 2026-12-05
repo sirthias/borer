@@ -79,7 +79,6 @@ lazy val commonSettings = Seq(
 
   // file headers
   headerLicense := Some(HeaderLicense.MPLv2("2019-2026", "Mathias Doenitz")),
-  testFrameworks += new TestFramework("utest.runner.Framework"),
   console / initialCommands := """import io.bullet.borer._""",
 
   // publishing
