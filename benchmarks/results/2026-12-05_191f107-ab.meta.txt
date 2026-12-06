@@ -1,0 +1,57 @@
+note: A/B base for e879fee (2026-12-05_e879fee-ab). Commit 9c93a4f = 191f107 (same borer code as the 82fe702 A/B run) plus
+      HEAD's benchmark sources (CBOR benchmarks backported from 27f242c), local branch bench/ab-base-191f107-cbor.
+      Run in 3 chunks interleaved with the new commit: model base->new, dom new->base, coding base->new.
+
+run-id: 2026-12-05T1727Z_9c93a4f-ab-model-base
+commit: 9c93a4fb2a7ac961b516022730ddd0ccf1270623
+commit-subject: Backport CBOR encoding benchmarks onto 191f107 (A/B baseline only)
+commit-date: 2026-12-05T18:20:17+01:00
+describe: 9c93a4f
+version.sbt: ThisBuild / version := "2.0.0-SNAPSHOT"
+host: temp-compute / Linux 6.12.117+deb13-cloud-amd64 x86_64
+cpu: AMD EPYC-Milan Processor, nproc=2, threads-per-core=2, hypervisor=KVM
+memory: 7.6Gi
+java: openjdk version "26.0.2.1" 2026-08-18 OpenJDK Runtime Environment Temurin-26.0.2.1+1 (build 26.0.2.1+1) OpenJDK 64-Bit Server VM Temurin-26.0.2.1+1 (build 26.0.2.1+1, mixed mode, sharing) 
+sbt: sbt.version=2.1.2
+jmh-args: -f 3 -t 1 -wi 15 -w 2s -i 8 -r 2s
+group-custom-regex: io\.bullet\.borer\.benchmarks\.Borer(Cbor)?ModelBenchmark\.
+jmh-benchmark-methods: 55
+started: 2026-12-05T17:29:35Z
+group-custom: exit=0 duration=7541s results=54
+finished: 2026-12-05T19:35:16Z
+
+run-id: 2026-12-05T2308Z_9c93a4f-ab-dom-base
+commit: 9c93a4fb2a7ac961b516022730ddd0ccf1270623
+commit-subject: Backport CBOR encoding benchmarks onto 191f107 (A/B baseline only)
+commit-date: 2026-12-05T18:20:17+01:00
+describe: 9c93a4f
+version.sbt: ThisBuild / version := "2.0.0-SNAPSHOT"
+host: temp-compute / Linux 6.12.117+deb13-cloud-amd64 x86_64
+cpu: AMD EPYC-Milan Processor, nproc=2, threads-per-core=2, hypervisor=KVM
+memory: 7.6Gi
+java: openjdk version "26.0.2.1" 2026-08-18 OpenJDK Runtime Environment Temurin-26.0.2.1+1 (build 26.0.2.1+1) OpenJDK 64-Bit Server VM Temurin-26.0.2.1+1 (build 26.0.2.1+1, mixed mode, sharing) 
+sbt: sbt.version=2.1.2
+jmh-args: -f 3 -t 1 -wi 15 -w 2s -i 8 -r 2s
+group-custom-regex: io\.bullet\.borer\.benchmarks\.BorerDomBenchmark\.
+jmh-benchmark-methods: 55
+started: 2026-12-05T23:10:03Z
+group-custom: exit=0 duration=5027s results=36
+finished: 2026-12-06T00:33:50Z
+
+run-id: 2026-12-06T0033Z_9c93a4f-ab-coding-base
+commit: 9c93a4fb2a7ac961b516022730ddd0ccf1270623
+commit-subject: Backport CBOR encoding benchmarks onto 191f107 (A/B baseline only)
+commit-date: 2026-12-05T18:20:17+01:00
+describe: 9c93a4f
+version.sbt: ThisBuild / version := "2.0.0-SNAPSHOT"
+host: temp-compute / Linux 6.12.117+deb13-cloud-amd64 x86_64
+cpu: AMD EPYC-Milan Processor, nproc=2, threads-per-core=2, hypervisor=KVM
+memory: 7.6Gi
+java: openjdk version "26.0.2.1" 2026-08-18 OpenJDK Runtime Environment Temurin-26.0.2.1+1 (build 26.0.2.1+1) OpenJDK 64-Bit Server VM Temurin-26.0.2.1+1 (build 26.0.2.1+1, mixed mode, sharing) 
+sbt: sbt.version=2.1.2
+jmh-args: -f 3 -t 1 -wi 15 -w 2s -i 8 -r 2s
+group-custom-regex: io\.bullet\.borer\.benchmarks\.Borer(Cbor)?(De|En)codingBenchmark\.
+jmh-benchmark-methods: 55
+started: 2026-12-06T00:35:35Z
+group-custom: exit=0 duration=1681s results=12
+finished: 2026-12-06T01:03:36Z

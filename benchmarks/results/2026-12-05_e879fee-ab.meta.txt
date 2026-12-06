@@ -1,0 +1,55 @@
+note: A/B 'new' side, compared with 2026-12-05_191f107-ab. Run in 3 chunks interleaved with the base commit.
+
+run-id: 2026-12-05T1935Z_e879fee-ab-model-new
+commit: e879fee05a18b3849699df85c73c8e87313317a7
+commit-subject: Add AGENTS.md with a project overview for coding agents
+commit-date: 2026-12-05T18:09:08+01:00
+describe: e879fee
+version.sbt: ThisBuild / version := "2.0.0-SNAPSHOT"
+host: temp-compute / Linux 6.12.117+deb13-cloud-amd64 x86_64
+cpu: AMD EPYC-Milan Processor, nproc=2, threads-per-core=2, hypervisor=KVM
+memory: 7.6Gi
+java: openjdk version "26.0.2.1" 2026-08-18 OpenJDK Runtime Environment Temurin-26.0.2.1+1 (build 26.0.2.1+1) OpenJDK 64-Bit Server VM Temurin-26.0.2.1+1 (build 26.0.2.1+1, mixed mode, sharing) 
+sbt: sbt.version=2.1.2
+jmh-args: -f 3 -t 1 -wi 15 -w 2s -i 8 -r 2s
+group-custom-regex: io\.bullet\.borer\.benchmarks\.Borer(Cbor)?ModelBenchmark\.
+jmh-benchmark-methods: 55
+started: 2026-12-05T19:37:05Z
+group-custom: exit=0 duration=7541s results=54
+finished: 2026-12-05T21:42:46Z
+
+run-id: 2026-12-05T2142Z_e879fee-ab-dom-new
+commit: e879fee05a18b3849699df85c73c8e87313317a7
+commit-subject: Add AGENTS.md with a project overview for coding agents
+commit-date: 2026-12-05T18:09:08+01:00
+describe: e879fee
+version.sbt: ThisBuild / version := "2.0.0-SNAPSHOT"
+host: temp-compute / Linux 6.12.117+deb13-cloud-amd64 x86_64
+cpu: AMD EPYC-Milan Processor, nproc=2, threads-per-core=2, hypervisor=KVM
+memory: 7.6Gi
+java: openjdk version "26.0.2.1" 2026-08-18 OpenJDK Runtime Environment Temurin-26.0.2.1+1 (build 26.0.2.1+1) OpenJDK 64-Bit Server VM Temurin-26.0.2.1+1 (build 26.0.2.1+1, mixed mode, sharing) 
+sbt: sbt.version=2.1.2
+jmh-args: -f 3 -t 1 -wi 15 -w 2s -i 8 -r 2s
+group-custom-regex: io\.bullet\.borer\.benchmarks\.BorerDomBenchmark\.
+jmh-benchmark-methods: 55
+started: 2026-12-05T21:44:31Z
+group-custom: exit=0 duration=5027s results=36
+finished: 2026-12-05T23:08:18Z
+
+run-id: 2026-12-06T0103Z_e879fee-ab-coding-new
+commit: e879fee05a18b3849699df85c73c8e87313317a7
+commit-subject: Add AGENTS.md with a project overview for coding agents
+commit-date: 2026-12-05T18:09:08+01:00
+describe: e879fee
+version.sbt: ThisBuild / version := "2.0.0-SNAPSHOT"
+host: temp-compute / Linux 6.12.117+deb13-cloud-amd64 x86_64
+cpu: AMD EPYC-Milan Processor, nproc=2, threads-per-core=2, hypervisor=KVM
+memory: 7.6Gi
+java: openjdk version "26.0.2.1" 2026-08-18 OpenJDK Runtime Environment Temurin-26.0.2.1+1 (build 26.0.2.1+1) OpenJDK 64-Bit Server VM Temurin-26.0.2.1+1 (build 26.0.2.1+1, mixed mode, sharing) 
+sbt: sbt.version=2.1.2
+jmh-args: -f 3 -t 1 -wi 15 -w 2s -i 8 -r 2s
+group-custom-regex: io\.bullet\.borer\.benchmarks\.Borer(Cbor)?(De|En)codingBenchmark\.
+jmh-benchmark-methods: 55
+started: 2026-12-06T01:05:24Z
+group-custom: exit=0 duration=1681s results=12
+finished: 2026-12-06T01:33:25Z
