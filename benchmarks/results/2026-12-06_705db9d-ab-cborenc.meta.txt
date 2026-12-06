@@ -1,0 +1,20 @@
+note: CBOR encoding A/B 'new' side (be48f2b CborRenderer micro-optimization, measured at 705db9d which only adds
+      result files on top), compared with 2026-12-06_7260f8b-ab-cborenc. Run back-to-back before the base, not interleaved.
+
+run-id: 2026-12-06T1942Z_705db9d-cborenc
+commit: 705db9dfb064300c8928aa4e9507f28d3aaa173d
+commit-subject: Add CBOR decoding A/B benchmark results for 7260f8b vs. 191f107
+commit-date: 2026-12-06T20:35:17+01:00
+describe: 705db9d
+version.sbt: ThisBuild / version := "2.0.0-SNAPSHOT"
+host: temp-compute / Linux 6.12.117+deb13-cloud-amd64 x86_64
+cpu: AMD EPYC-Milan Processor, nproc=2, threads-per-core=2, hypervisor=KVM
+memory: 7.6Gi
+java: openjdk version "26.0.2.1" 2026-08-18 OpenJDK Runtime Environment Temurin-26.0.2.1+1 (build 26.0.2.1+1) OpenJDK 64-Bit Server VM Temurin-26.0.2.1+1 (build 26.0.2.1+1, mixed mode, sharing) 
+sbt: sbt.version=2.1.2
+jmh-args: -f 3 -t 1 -wi 15 -w 2s -i 8 -r 2s
+group-custom-regex: io\.bullet\.borer\.benchmarks\.BorerCbor(EncodingBenchmark\.|ModelBenchmark\.encodeModel)
+jmh-benchmark-methods: 60
+started: 2026-12-06T19:44:34Z
+group-custom: exit=0 duration=3075s results=22
+finished: 2026-12-06T20:35:49Z
