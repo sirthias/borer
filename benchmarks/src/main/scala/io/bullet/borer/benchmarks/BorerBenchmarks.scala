@@ -105,6 +105,28 @@ class BorerDecodingBenchmark extends DecodingBenchmark:
   @Benchmark
   def decodeEmptyArray: List[Int] = Json.decode(emptyArrayJson).to[List[Int]](using intsDecoder).value
 
+// CBOR counterpart of `BorerDecodingBenchmark`, the CBOR inputs are encoded once at instance creation.
+// There are two `Foo` inputs since the two codecs write different CBOR: the `Manual` one uses indefinite-length
+// maps/arrays, the `Derived` one definite-length map headers. So each decoder reads what its own encoder writes.
+class BorerCborDecodingBenchmark extends DecodingBenchmark:
+
+  private val foosCborD: Array[Byte]      = Cbor.encode(foos)(using Derived.foosEncoder).toByteArray
+  private val foosCborM: Array[Byte]      = Cbor.encode(foos)(using Manual.foosEncoder).toByteArray
+  private val intsCbor: Array[Byte]       = Cbor.encode(ints)(using intsEncoder).toByteArray
+  private val emptyArrayCbor: Array[Byte] = Cbor.encode(List.empty[Int])(using intsEncoder).toByteArray
+
+  @Benchmark
+  def decodeFoosD: Map[String, Foo] = Cbor.decode(foosCborD).to[Map[String, Foo]](using Derived.foosDecoder).value
+
+  @Benchmark
+  def decodeFoosM: Map[String, Foo] = Cbor.decode(foosCborM).to[Map[String, Foo]](using Manual.foosDecoder).value
+
+  @Benchmark
+  def decodeInts: List[Int] = Cbor.decode(intsCbor).to[List[Int]](using intsDecoder).value
+
+  @Benchmark
+  def decodeEmptyArray: List[Int] = Cbor.decode(emptyArrayCbor).to[List[Int]](using intsDecoder).value
+
 class BorerDomBenchmark extends DomBenchmark:
 
   private var root: Dom.Element = uninitialized
@@ -286,11 +308,21 @@ class BorerModelBenchmark extends AbstractBorerModelBenchmark:
   @Benchmark
   def decodeModel: Product = Json.decode(fileBytes).to[Product].value
 
-// CBOR counterpart of `BorerModelBenchmark.encodeModel`: the model is decoded once from the JSON file and then
-// encoded to CBOR. Not part of the (JSON-only) Borer-vs-X comparison of `benchmarkResults`.
+// CBOR counterpart of `BorerModelBenchmark`: in the setup the model is decoded once from the JSON file and encoded
+// once to CBOR, `encodeModel` encodes the model to CBOR and `decodeModel` decodes these CBOR bytes.
+// Not part of the (JSON-only) Borer-vs-X comparison of `benchmarkResults`.
 class BorerCborModelBenchmark extends AbstractBorerModelBenchmark:
 
   private val encodingConfig = Cbor.EncodingConfig(bufferSize = 16384)
 
+  private var cborBytes: Array[Byte] = uninitialized
+
+  override def setup(): Unit =
+    super.setup()
+    cborBytes = Cbor.encode(root).withConfig(encodingConfig).toByteArray
+
   @Benchmark
   def encodeModel: Array[Byte] = Cbor.encode(root).withConfig(encodingConfig).toByteArray
+
+  @Benchmark
+  def decodeModel: Product = Cbor.decode(cborBytes).to[Product].value

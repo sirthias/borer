@@ -14,7 +14,7 @@
 #   JMH_OPTS='-f 1 -t 1 -wi 10 -w 2s -i 5 -r 2s -p fileName=a.json,b.json'   replaces the JMH settings
 #   ONLY='<regex>'   runs a single group `custom` with this benchmark regex instead of the standard groups
 #   LIBS='Borer'     space-separated subset of the libraries for the standard groups (e.g. 'Borer Jackson'),
-#                    `BorerCbor` selects borer's CBOR benchmarks (Model and Encoding only)
+#                    `BorerCbor` selects borer's CBOR benchmarks (Model, Decoding and Encoding; no Dom)
 #   LABEL=<name>     suffix for the run id (default: `smoke` with SMOKE=1, `custom` with ONLY)
 #
 # Results go to `/root/bench/results/<YYYY-MM-DDTHHMMZ>_<sha7>[-<label>]/` (symlinked as `results/latest`).
@@ -27,9 +27,9 @@ export HOME=/root
 export JAVA_HOME=/root/.sdkman/candidates/java/current
 export PATH="$JAVA_HOME/bin:/root/.sdkman/candidates/sbt/current/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
 
-# Default JMH settings: quick profile, 378 runs in ~100 min incl. build. Note: 5 x 1s warmup is NOT enough for
+# Default JMH settings: quick profile, 400 runs in ~105 min incl. build. Note: 5 x 1s warmup is NOT enough for
 # some Borer Model benchmarks (late JIT jumps after 15-20s), see `benchmarks/AGENTS.md`. For a solid baseline
-# use e.g. JMH_OPTS='-f 3 -t 1 -wi 15 -w 2s -i 8 -r 2s' (~15h).
+# use e.g. JMH_OPTS='-f 3 -t 1 -wi 15 -w 2s -i 8 -r 2s' (~16h).
 JMH_ARGS=(-f 1 -t 1 -wi 5 -w 1s -i 5 -r 2s)
 # One group (= one JMH invocation and one `<group>.json`) per benchmark family and library, so that an
 # interrupted run only loses the group in progress (JMH writes its JSON file only at the very end).
