@@ -140,6 +140,7 @@ val `jsoniter-scala-core`        = Def.setting("com.github.plokhotnyuk.jsoniter-
 val `jsoniter-scala-macros`      = Def.setting("com.github.plokhotnyuk.jsoniter-scala" %% "jsoniter-scala-macros"      % "2.45.0" % Provided)
 val `jackson-module-scala`       = Def.setting("tools.jackson.module"                  %% "jackson-module-scala"       % "3.3.0")
 val `jackson-module-afterburner` = Def.setting("tools.jackson.module"                   % "jackson-module-afterburner" % "3.3.0")
+val `jackson-dataformat-cbor`    = Def.setting("tools.jackson.dataformat"              % "jackson-dataformat-cbor"    % "3.3.0")
 val upickle                      = Def.setting("com.lihaoyi"                           %% "upickle"                    % "4.4.3")
 // format: ON
 
@@ -311,6 +312,7 @@ lazy val benchmarks = project
       `jsoniter-scala-macros`.value,
       `jackson-module-scala`.value,
       `jackson-module-afterburner`.value,
+      `jackson-dataformat-cbor`.value,
       upickle.value,
       `circe-core`.value,
       `circe-parser`.value,

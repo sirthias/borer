@@ -13,7 +13,6 @@ object Analysis {
         .sortBy(_.name)
         .flatMap(Json.decode(_).to[List[RootInterface]].value)
         .filter(_.benchmark.contains("ModelBenchmark"))
-        .filterNot(_.benchmark.contains("CborModelBenchmark")) // the Borer-vs-X comparison is about JSON only
 
     val results =
       fileModels.map { model =>
@@ -27,16 +26,16 @@ object Analysis {
         Score(libary, method, param, score)
       }
 
-    def showResults(method: String) = {
+    def showResults(method: String, base: String, others: Seq[String], format: String) = {
       def perf(library: String): Map[String, Double] =
         results.filter(x => x.library == library && x.method == method).map(x => x.param -> x.score).toMap
 
-      val borerPerf = perf("Borer").toList
+      val basePerf = perf(base).toList
 
       def showLibraryResult(library: String): Unit = {
         val libPerf = perf(library)
-        val factors = borerPerf.collect {
-          case (param, borerScore) if libPerf.contains(param) => param -> (borerScore / libPerf(param))
+        val factors = basePerf.collect {
+          case (param, baseScore) if libPerf.contains(param) => param -> (baseScore / libPerf(param))
         }
         if (factors.nonEmpty) {
           val avg    = factors.map(_._2).sum / factors.size
@@ -59,24 +58,38 @@ object Analysis {
         }
       }
 
-      println()
-      println("Borer performance factors (i.e. by what factor does Borer outperform the ")
-      println(s"respective lib over a set of ${borerPerf.size} diverse, real-world JSON data files):")
-      println()
-      showLibraryResult("Circe")
-      showLibraryResult("Jackson")
-      showLibraryResult("JsoniterScala")
-      showLibraryResult("UPickle")
+      if (basePerf.nonEmpty) {
+        println()
+        println(s"$base performance factors (i.e. by what factor does $base outperform the ")
+        println(s"respective lib over a set of ${basePerf.size} diverse, real-world $format data files):")
+        println()
+        others.foreach(showLibraryResult)
+      }
     }
 
-    println()
-    println("ENCODING")
-    println("========")
-    showResults("encodeModel")
+    def showComparison(title: String, base: String, others: Seq[String], format: String): Unit =
+      if (results.exists(_.library == base)) {
+        println()
+        println(title)
+        println("=" * title.length)
+        for ((label, method) <- Seq("ENCODING" -> "encodeModel", "DECODING" -> "decodeModel")) {
+          println()
+          println(label)
+          println("-" * label.length)
+          showResults(method, base, others, format)
+        }
+      }
 
-    println()
-    println("DECODING")
-    println("========")
-    showResults("decodeModel")
+    // the libraries' JSON benchmarks, compared to Borer's
+    showComparison("JSON", "Borer", Seq("Circe", "Jackson", "JsoniterScala", "UPickle"), "JSON")
+
+    // the CBOR benchmarks: Borer (with default settings, and with Jackson-compatible settings: no float compression,
+    // `None` as `null`, see `BorerCborJacksonCompat` in the benchmarks module) compared to Jackson's CBOR module
+    showComparison("CBOR", "BorerCbor", Seq("JacksonCbor"), "CBOR-encoded JSON")
+    showComparison(
+      "CBOR (Borer with Jackson-compatible settings)",
+      "BorerCborJacksonCompat",
+      Seq("JacksonCbor"),
+      "CBOR-encoded JSON")
   }
 }

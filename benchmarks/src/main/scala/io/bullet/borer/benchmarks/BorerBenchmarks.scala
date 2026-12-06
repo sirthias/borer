@@ -91,6 +91,20 @@ class BorerCborEncodingBenchmark extends EncodingBenchmark:
   @Benchmark
   def encodeEmptyArray: Array[Byte] = Cbor.encode(List.empty[Int])(using intsEncoder).toByteArray
 
+// `BorerCborEncodingBenchmark` with the Jackson-compatible settings (see `BorerCborJacksonCompat.scala`). `Foo` has
+// no `Option` members, so here this is only `compressFloatingPointValues = false`, i.e. all `Double`s are written as
+// 64-bit values (like Jackson does), not as 32- or 16-bit values where this is lossless.
+// Only the `Foo` benchmarks, since the others don't contain floating-point values.
+class BorerCborJacksonCompatEncodingBenchmark extends EncodingBenchmark:
+
+  @Benchmark
+  def encodeFoosD: Array[Byte] =
+    Cbor.encode(foos)(using Derived.foosEncoder).withConfig(CborSupport.noFloatCompression).toByteArray
+
+  @Benchmark
+  def encodeFoosM: Array[Byte] =
+    Cbor.encode(foos)(using Manual.foosEncoder).withConfig(CborSupport.noFloatCompression).toByteArray
+
 class BorerDecodingBenchmark extends DecodingBenchmark:
 
   @Benchmark
@@ -127,6 +141,22 @@ class BorerCborDecodingBenchmark extends DecodingBenchmark:
   @Benchmark
   def decodeEmptyArray: List[Int] = Cbor.decode(emptyArrayCbor).to[List[Int]](using intsDecoder).value
 
+// `BorerCborDecodingBenchmark` on inputs encoded with the Jackson-compatible settings
+// (see `BorerCborJacksonCompatEncodingBenchmark`).
+class BorerCborJacksonCompatDecodingBenchmark extends DecodingBenchmark:
+
+  private val foosCborD: Array[Byte] =
+    Cbor.encode(foos)(using Derived.foosEncoder).withConfig(CborSupport.noFloatCompression).toByteArray
+
+  private val foosCborM: Array[Byte] =
+    Cbor.encode(foos)(using Manual.foosEncoder).withConfig(CborSupport.noFloatCompression).toByteArray
+
+  @Benchmark
+  def decodeFoosD: Map[String, Foo] = Cbor.decode(foosCborD).to[Map[String, Foo]](using Derived.foosDecoder).value
+
+  @Benchmark
+  def decodeFoosM: Map[String, Foo] = Cbor.decode(foosCborM).to[Map[String, Foo]](using Manual.foosDecoder).value
+
 class BorerDomBenchmark extends DomBenchmark:
 
   private var root: Dom.Element = uninitialized
@@ -138,13 +168,32 @@ class BorerDomBenchmark extends DomBenchmark:
   @Benchmark
   def decodeDom: Dom.Element = Json.decode(fileBytes).to[Dom.Element].value
 
+// CBOR counterpart of `BorerDomBenchmark`. `decodeDom` decodes the shared CBOR Dom input (see `CborSupport.domInput`),
+// which `JacksonCborDomBenchmark` decodes as well, `encodeDom` encodes the Dom decoded from it, without float
+// compression (like Jackson), so that both libraries write the same CBOR.
+class BorerCborDomBenchmark extends DomBenchmark:
+
+  private var cborBytes: Array[Byte] = uninitialized
+  private var root: Dom.Element      = uninitialized
+
+  def setup(): Unit =
+    cborBytes = CborSupport.domInput(fileBytes)
+    root = Cbor.decode(cborBytes).to[Dom.Element].value
+    CborSupport.checkDom(fileName, cborBytes, encodeDom)
+
+  @Benchmark
+  def encodeDom: Array[Byte] = Cbor.encode(root).withConfig(CborSupport.noFloatCompression).toByteArray
+
+  @Benchmark
+  def decodeDom: Dom.Element = Cbor.decode(cborBytes).to[Dom.Element].value
+
 // the models of the 18 JSON files and their codecs, shared by the JSON and CBOR model benchmarks
 abstract class AbstractBorerModelBenchmark extends DomBenchmark:
 
   protected var root: Product = uninitialized
 
   // format: OFF
-  private lazy val codec: Codec[Product] =
+  protected lazy val codec: Codec[Product] =
     val c = fileName match
       case "australia-abc.json" =>
         given Codec[Australia.Geometry] = deriveCodec[Australia.Geometry]
@@ -311,18 +360,30 @@ class BorerModelBenchmark extends AbstractBorerModelBenchmark:
 // CBOR counterpart of `BorerModelBenchmark`: in the setup the model is decoded once from the JSON file and encoded
 // once to CBOR, `encodeModel` encodes the model to CBOR and `decodeModel` decodes these CBOR bytes.
 // Not part of the (JSON-only) Borer-vs-X comparison of `benchmarkResults`.
-class BorerCborModelBenchmark extends AbstractBorerModelBenchmark:
+abstract class AbstractBorerCborModelBenchmark(encodingConfig: Cbor.EncodingConfig) extends AbstractBorerModelBenchmark:
 
-  private val encodingConfig = Cbor.EncodingConfig(bufferSize = 16384)
+  // the codec for the CBOR encoding and decoding, `root` is always decoded from JSON with the default `codec`
+  protected def cborCodec: Codec[Product] = codec
 
-  private var cborBytes: Array[Byte] = uninitialized
+  private var cborEncoder: Encoder[Product] = uninitialized
+  private var cborDecoder: Decoder[Product] = uninitialized
+  private var cborBytes: Array[Byte]        = uninitialized
 
   override def setup(): Unit =
     super.setup()
-    cborBytes = Cbor.encode(root).withConfig(encodingConfig).toByteArray
+    cborEncoder = cborCodec.encoder
+    cborDecoder = cborCodec.decoder
+    cborBytes = encodeModel
+    val decoded = decodeModel
+    require(decoded == root, s"borer CBOR round trip of the $fileName model doesn't reproduce the model")
 
   @Benchmark
-  def encodeModel: Array[Byte] = Cbor.encode(root).withConfig(encodingConfig).toByteArray
+  def encodeModel: Array[Byte] = Cbor.encode(root)(using cborEncoder).withConfig(encodingConfig).toByteArray
 
   @Benchmark
-  def decodeModel: Product = Cbor.decode(cborBytes).to[Product].value
+  def decodeModel: Product = Cbor.decode(cborBytes).to[Product](using cborDecoder).value
+
+  // not a benchmark, used by `CborComparison` to decode Jackson's CBOR encoding of the model
+  def decode(bytes: Array[Byte]): Product = Cbor.decode(bytes).to[Product](using cborDecoder).value
+
+class BorerCborModelBenchmark extends AbstractBorerCborModelBenchmark(Cbor.EncodingConfig(bufferSize = 16384))
