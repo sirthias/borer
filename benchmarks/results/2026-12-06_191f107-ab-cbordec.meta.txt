@@ -1,0 +1,39 @@
+note: CBOR decoding A/B base for 7260f8b (2026-12-06_7260f8b-ab-cbordec). Commit be627f3 = 191f107 plus the benchmark
+      sources of 7260f8b (CBOR (de)coding benchmarks backported), local branch bench/ab-base-191f107-cbor.
+      Interleaved chunks: decodeModel base->new, BorerCborDecodingBenchmark new->base.
+
+run-id: 2026-12-06T1656Z_be627f3-ab-cbordec-model-base
+commit: be627f3b7e22371d48c8c52804f196e8287cc3f0
+commit-subject: Backport CBOR decoding benchmarks onto 191f107 (A/B baseline only)
+commit-date: 2026-12-06T17:52:35+01:00
+describe: be627f3
+version.sbt: ThisBuild / version := "2.0.0-SNAPSHOT"
+host: temp-compute / Linux 6.12.117+deb13-cloud-amd64 x86_64
+cpu: AMD EPYC-Milan Processor, nproc=2, threads-per-core=2, hypervisor=KVM
+memory: 7.6Gi
+java: openjdk version "26.0.2.1" 2026-08-18 OpenJDK Runtime Environment Temurin-26.0.2.1+1 (build 26.0.2.1+1) OpenJDK 64-Bit Server VM Temurin-26.0.2.1+1 (build 26.0.2.1+1, mixed mode, sharing) 
+sbt: sbt.version=2.1.2
+jmh-args: -f 3 -t 1 -wi 15 -w 2s -i 8 -r 2s
+group-custom-regex: io\.bullet\.borer\.benchmarks\.BorerCborModelBenchmark\.decodeModel
+jmh-benchmark-methods: 60
+started: 2026-12-06T16:58:40Z
+group-custom: exit=0 duration=2516s results=18
+finished: 2026-12-06T17:40:36Z
+
+run-id: 2026-12-06T1835Z_be627f3-ab-cbordec-coding-base
+commit: be627f3b7e22371d48c8c52804f196e8287cc3f0
+commit-subject: Backport CBOR decoding benchmarks onto 191f107 (A/B baseline only)
+commit-date: 2026-12-06T17:52:35+01:00
+describe: be627f3
+version.sbt: ThisBuild / version := "2.0.0-SNAPSHOT"
+host: temp-compute / Linux 6.12.117+deb13-cloud-amd64 x86_64
+cpu: AMD EPYC-Milan Processor, nproc=2, threads-per-core=2, hypervisor=KVM
+memory: 7.6Gi
+java: openjdk version "26.0.2.1" 2026-08-18 OpenJDK Runtime Environment Temurin-26.0.2.1+1 (build 26.0.2.1+1) OpenJDK 64-Bit Server VM Temurin-26.0.2.1+1 (build 26.0.2.1+1, mixed mode, sharing) 
+sbt: sbt.version=2.1.2
+jmh-args: -f 3 -t 1 -wi 15 -w 2s -i 8 -r 2s
+group-custom-regex: io\.bullet\.borer\.benchmarks\.BorerCborDecodingBenchmark\.
+jmh-benchmark-methods: 60
+started: 2026-12-06T18:37:14Z
+group-custom: exit=0 duration=561s results=4
+finished: 2026-12-06T18:46:35Z
