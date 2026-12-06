@@ -12,6 +12,7 @@ import io.bullet.borer.*
 import io.bullet.borer.internal.{DirectByteArrayAccess, Renderer, Util}
 
 import java.nio.charset.StandardCharsets.UTF_8
+import scala.annotation.tailrec
 
 /**
  * Encapsulates basic CBOR encoding logic.
@@ -20,7 +21,7 @@ final private[borer] class CborRenderer(var out: Output) extends Renderer:
   import Receiver.{BreakKind, Pos}
 
   // reusable buffer for assembling 9-byte data item heads and (short) text strings before writing them to `out` in bulk
-  private val scratch = new Array[Byte](CborRenderer.ScratchBufferSize)
+  private var _scratch: Array[Byte] = scala.compiletime.uninitialized
 
   def onNull(pos: Pos): Unit =
     out = out.writeAsByte(0xF6)
@@ -64,15 +65,26 @@ final private[borer] class CborRenderer(var out: Output) extends Renderer:
 
   def onString(value: String, pos: Pos): Unit =
     val len       = value.length
-    val byteCount = if (len <= CborRenderer.MaxFastPathStringChars) putUtf8(len, ix => value.charAt(ix), false) else -1
-    if (byteCount >= 0) out = writeTextFromScratch(byteCount)
-    else onText(value.getBytes(UTF_8), pos)
+    val byteCount =
+      if (len > CborRenderer.MaxFastPathStringChars) -1
+      else putUtf8(len, ix => value.charAt(ix), false)
+    if (byteCount >= 0)
+      out = writeTextFromScratch(byteCount)
+    else
+      onText(value.getBytes(UTF_8), pos)
 
   def onChars(buffer: Array[Char], length: Int, pos: Pos): Unit =
-    val byteCount = if (length <= CborRenderer.MaxFastPathChars) putUtf8(length, ix => buffer(ix), true) else -1
-    if (byteCount >= 0) out = writeTextFromScratch(byteCount)
-    else
-      onText(Utf8.encode(if (length == buffer.length) buffer else java.util.Arrays.copyOfRange(buffer, 0, length)), pos)
+    val byteCount =
+      if (length > CborRenderer.MaxFastPathChars) -1
+      else putUtf8(length, ix => buffer(ix), true)
+    if (byteCount >= 0)
+      out = writeTextFromScratch(byteCount)
+    else {
+      val chars =
+        if (length == buffer.length) buffer
+        else java.util.Arrays.copyOfRange(buffer, 0, length)
+      onText(Utf8.encode(chars), pos)
+    }
 
   /**
    * Encodes the `len` chars provided by `charAt` (with `len <= CborRenderer.MaxFastPathChars`) as UTF-8 into
@@ -88,55 +100,70 @@ final private[borer] class CborRenderer(var out: Output) extends Renderer:
    */
   private inline def putUtf8(len: Int, inline charAt: Int => Char, inline fromCharArray: Boolean): Int =
     val buf = scratch
-    var n   = CborRenderer.TextStart
-    var ix  = 0
-    var c   = 0
-    // ASCII fast path, which never runs out of space since `len <= CborRenderer.MaxFastPathChars`
-    while (ix < len && { c = charAt(ix).toInt; c < 0x80 })
-      buf(n) = c.toByte
-      n += 1
-      ix += 1
-    if (n + 3 * (len - ix) > buf.length) -1
-    else
-      while (ix < len)
-        c = charAt(ix).toInt
+
+    def write2ByteCodepoint(n: Int, c: Int): Int =
+      buf(n) = (0xC0 | (c >> 6)).toByte
+      buf(n + 1) = (0x80 | (c & 0x3F)).toByte
+      n + 2
+
+    def write3ByteCodepoint(n: Int, c: Int): Int =
+      buf(n) = (0xE0 | (c >> 12)).toByte
+      buf(n + 1) = (0x80 | ((c >> 6) & 0x3F)).toByte
+      buf(n + 2) = (0x80 | (c & 0x3F)).toByte
+      n + 3
+
+    def writeSurrogates(ix: Int, n: Int, c: Int): Int =
+      if (c < 0xDC00 && ix + 1 < len && (fromCharArray || Character.isLowSurrogate(charAt(ix + 1))))
+        // UTF-16 high surrogate (i.e. first of pair) followed by a low surrogate (or, for char arrays, any char)
+        val codePoint = Character.toCodePoint(c.toChar, charAt(ix + 1))
+        buf(n) = (0xF0 | (codePoint >> 18)).toByte
+        buf(n + 1) = (0x80 | ((codePoint >> 12) & 0x3F)).toByte
+        buf(n + 2) = (0x80 | ((codePoint >> 6) & 0x3F)).toByte
+        buf(n + 3) = (0x80 | (codePoint & 0x3F)).toByte
+        4
+      else
+        // unpaired surrogate
+        if (fromCharArray) sys.error {
+          if (c >= 0xDC00) s"Invalid surrogate pair at index $ix"
+          else "Truncated UTF-16 surrogate pair at end of char array"
+        } else {
+          buf(n) = '?'.toByte
+          1
+        }
+
+    @tailrec def rec1(ix: Int, n: Int): Int =
+      if (ix < len) {
+        val c = charAt(ix).toInt
+        val ix1 = ix + 1
         if (c < 0x80)
           buf(n) = c.toByte
-          n += 1
-        else if (c < 0x800) // 2-byte UTF-8 codepoint
-          buf(n) = (0xC0 | (c >> 6)).toByte
-          buf(n + 1) = (0x80 | (c & 0x3F)).toByte
-          n += 2
-        else if (c < 0xD800 || c >= 0xE000) // 3-byte UTF-8 codepoint
-          buf(n) = (0xE0 | (c >> 12)).toByte
-          buf(n + 1) = (0x80 | ((c >> 6) & 0x3F)).toByte
-          buf(n + 2) = (0x80 | (c & 0x3F)).toByte
-          n += 3
-        else if (c < 0xDC00 && ix + 1 < len && (fromCharArray || Character.isLowSurrogate(charAt(ix + 1))))
-          // UTF-16 high surrogate (i.e. first of pair) followed by a low surrogate (or, for char arrays, any char)
-          val codePoint = Character.toCodePoint(c.toChar, charAt(ix + 1))
-          buf(n) = (0xF0 | (codePoint >> 18)).toByte
-          buf(n + 1) = (0x80 | ((codePoint >> 12) & 0x3F)).toByte
-          buf(n + 2) = (0x80 | ((codePoint >> 6) & 0x3F)).toByte
-          buf(n + 3) = (0x80 | (codePoint & 0x3F)).toByte
-          n += 4
-          ix += 1
-        else
-          // unpaired surrogate
-          inline if (fromCharArray)
-            if (c >= 0xDC00) sys.error(s"Invalid surrogate pair at index $ix")
-            else sys.error("Truncated UTF-16 surrogate pair at end of char array")
-          else
-            buf(n) = '?'.toByte
-            n += 1
-        ix += 1
-      n - CborRenderer.TextStart
+          rec1(ix1, n + 1)
+        else if (c < 0x800)
+          rec1(ix1, write2ByteCodepoint(n, c))
+        else if (c < 0xD800 || c >= 0xE000)
+          rec1(ix1, write3ByteCodepoint(n, c))
+        else {
+          val d = writeSurrogates(ix, n, c)
+          rec1(ix1 + (d >> 2), n + d)
+        }
+      } else n - CborRenderer.TextStart
+
+    @tailrec def rec0(ix: Int, n: Int): Int =
+      var c = 0
+      if (ix < len && { c = charAt(ix).toInt; c < 0x80 }) {
+        buf(n) = c.toByte
+        rec0(ix + 1, n + 1)
+      } else if (n + 3 * (len - ix) <= buf.length) {
+        rec1(ix, n)
+      } else -1
+
+    rec0(0, CborRenderer.TextStart)
 
   // writes the head of a text string with the given number of UTF-8 bytes (which are already in `scratch`, starting at
   // index `CborRenderer.TextStart`) backwards directly in front of the bytes, so head and bytes can be written to
   // `out` with a single bulk write
   private def writeTextFromScratch(byteCount: Int): Output =
-    val buf   = scratch
+    val buf   = _scratch
     val start =
       if (byteCount <= 23)
         buf(1) = (0x60 + byteCount).toByte
@@ -204,6 +231,13 @@ final private[borer] class CborRenderer(var out: Output) extends Renderer:
     buf(0) = initialByte.toByte
     DirectByteArrayAccess.setOctaByteBigEndian(buf, 1, value)
     out.writeBytes(buf, 0, 9)
+
+  private def scratch: Array[Byte] =
+    if (_scratch ne null) _scratch else allocateScratch()
+
+  private def allocateScratch(): Array[Byte] =
+    _scratch = new Array[Byte](CborRenderer.ScratchBufferSize)
+    _scratch
 
 object CborRenderer extends ((Output, Borer.EncodingConfig) => CborRenderer):
   def apply(out: Output, config: Borer.EncodingConfig) = new CborRenderer(out)
