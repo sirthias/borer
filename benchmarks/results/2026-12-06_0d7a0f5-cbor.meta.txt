@@ -1,0 +1,38 @@
+run-id: 2026-12-06T2246Z_0d7a0f5-cbor
+commit: 0d7a0f527393325ff462618b8587d551f8a09783
+commit-subject: Add CBOR encoding A/B benchmark results for 705db9d vs. 7260f8b
+commit-date: 2026-12-06T23:36:09+01:00
+describe: 0d7a0f5
+version.sbt: ThisBuild / version := "2.0.0-SNAPSHOT"
+host: temp-compute / Linux 6.12.117+deb13-cloud-amd64 x86_64
+cpu: AMD EPYC-Milan Processor, nproc=2, threads-per-core=2, hypervisor=KVM
+memory: 7.6Gi
+java: openjdk version "26.0.2.1" 2026-08-18 OpenJDK Runtime Environment Temurin-26.0.2.1+1 (build 26.0.2.1+1) OpenJDK 64-Bit Server VM Temurin-26.0.2.1+1 (build 26.0.2.1+1, mixed mode, sharing) 
+sbt: sbt.version=2.1.2
+jmh-args: -f 3 -t 1 -wi 15 -w 2s -i 8 -r 2s
+group-model-borercbor-regex: io\.bullet\.borer\.benchmarks\.BorerCborModelBenchmark\.
+group-model-borercborjacksoncompat-regex: io\.bullet\.borer\.benchmarks\.BorerCborJacksonCompatModelBenchmark\.
+group-model-jacksoncbor-regex: io\.bullet\.borer\.benchmarks\.JacksonCborModelBenchmark\.
+group-dom-borercbor-regex: io\.bullet\.borer\.benchmarks\.BorerCborDomBenchmark\.
+group-dom-borercborjacksoncompat-regex: io\.bullet\.borer\.benchmarks\.BorerCborJacksonCompatDomBenchmark\.
+group-dom-jacksoncbor-regex: io\.bullet\.borer\.benchmarks\.JacksonCborDomBenchmark\.
+group-decoding-borercbor-regex: io\.bullet\.borer\.benchmarks\.BorerCborDecodingBenchmark\.
+group-decoding-borercborjacksoncompat-regex: io\.bullet\.borer\.benchmarks\.BorerCborJacksonCompatDecodingBenchmark\.
+group-decoding-jacksoncbor-regex: io\.bullet\.borer\.benchmarks\.JacksonCborDecodingBenchmark\.
+group-encoding-borercbor-regex: io\.bullet\.borer\.benchmarks\.BorerCborEncodingBenchmark\.
+group-encoding-borercborjacksoncompat-regex: io\.bullet\.borer\.benchmarks\.BorerCborJacksonCompatEncodingBenchmark\.
+group-encoding-jacksoncbor-regex: io\.bullet\.borer\.benchmarks\.JacksonCborEncodingBenchmark\.
+jmh-benchmark-methods: 78
+started: 2026-12-06T22:48:35Z
+group-model-borercbor: exit=0 duration=5035s results=36
+group-model-borercborjacksoncompat: exit=0 duration=5038s results=36
+group-model-jacksoncbor: exit=0 duration=5117s results=36
+group-dom-borercbor: exit=0 duration=5037s results=36
+group-dom-jacksoncbor: exit=0 duration=5071s results=36
+group-decoding-borercbor: exit=0 duration=561s results=4
+group-decoding-borercborjacksoncompat: exit=0 duration=281s results=2
+group-decoding-jacksoncbor: exit=0 duration=426s results=3
+group-encoding-borercbor: exit=0 duration=560s results=4
+group-encoding-borercborjacksoncompat: exit=0 duration=281s results=2
+group-encoding-jacksoncbor: exit=0 duration=420s results=3
+finished: 2026-12-07T06:32:22Z
