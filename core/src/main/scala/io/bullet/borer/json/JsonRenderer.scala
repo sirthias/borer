@@ -95,11 +95,231 @@ final private[borer] class JsonRenderer(var out: Output, indent: Int) extends Re
       else putLongDigits(value, end)
     writeInteger(start, pos)
 
-  /*
-   * Integers are rendered backwards into `scratch`, ending at index `JsonRenderer.IntegerEnd`:
-   * first the closing quote (for map keys), then the digits, the minus sign (if negative), the opening quote
-   * (for map keys) and the separator (if `indent == 0`), so the result can be written to `out` with a single call.
+  def onFloat16(value: Float, pos: Pos): Unit =
+    out.failUnsupported("Float16 values")
+
+  def onFloat(value: Float, pos: Pos): Unit =
+    if (!value.isNaN)
+      if (!value.isInfinity) writeAsciiScalar(Util.floatToString(value), pos)
+      else out.failUnsupported("`Infinity` floating point values")
+    else out.failUnsupported("`NaN` floating point values")
+
+  def onDouble(value: Double, pos: Pos): Unit =
+    if (!value.isNaN)
+      if (!value.isInfinity) writeAsciiScalar(Util.doubleToString(value), pos)
+      else out.failUnsupported("`Infinity` floating point values")
+    else out.failUnsupported("`NaN` floating point values")
+
+  def onNumberString(value: String, pos: Pos): Unit =
+    writeAsciiScalar(value, pos)
+
+  def onBytes[Bytes: ByteAccess](value: Bytes, pos: Pos): Unit =
+    out.failUnsupported("byte strings")
+
+  def onBytesStart(pos: Pos): Unit =
+    out.failUnsupported("byte string streams")
+
+  def onString(value: String, pos: Pos): Unit =
+    writeString(value.length, ix => value.charAt(ix), pos)
+
+  def onChars(buffer: Array[Char], length: Int, pos: Pos): Unit =
+    writeString(length, ix => buffer(ix), pos)
+
+  def onText[Bytes: ByteAccess](value: Bytes, pos: Pos): Unit =
+    out.failUnsupported("text byte strings")
+
+  def onTextStart(pos: Pos): Unit =
+    out.failUnsupported("text byte string streams")
+
+  def onArrayHeader(length: Long, pos: Pos): Unit =
+    out.failUnsupported("definite-length arrays")
+
+  def onArrayStart(pos: Pos): Unit =
+    if (pos != Pos.MapKey) writeContainerStart('[', pos)
+    else out.failCannotBeMapKey("arrays")
+
+  def onMapHeader(length: Long, pos: Pos): Unit =
+    out.failUnsupported("definite-length maps")
+
+  def onMapStart(pos: Pos): Unit =
+    if (pos != Pos.MapKey) writeContainerStart('{', pos)
+    else out.failCannotBeMapKey("maps")
+
+  private def writeContainerStart(c: Char, pos: Pos): Unit =
+    if (indent == 0) out = if (sepRequired) out.writeBytes(compactSep(pos), c.toByte) else out.writeAsByte(c)
+    else
+      val o = out.writeSep(pos)
+      currentIndent += indent
+      indentPending = true
+      out = o.writeAsByte(c)
+    sepRequired = false
+
+  // we only ever receive ends of indefinite-length arrays and maps, since we don't support any other containers
+  def onBreak(kind: BreakKind, pos: Pos): Unit =
+    val c = if (kind == BreakKind.MapStart) '}' else ']'
+    currentIndent -= indent
+    val o =
+      if (indent > 0 && !indentPending) out.writeNewlineAndIndent(withComma = false) else { indentPending = false; out }
+    out = o.writeAsByte(c).count() // level-entering items are only counted when the level is exited, not when entered
+
+  def onTag(value: Tag, pos: Pos): Unit         = out.failUnsupported("CBOR tags")
+  def onSimpleValue(value: Int, pos: Pos): Unit = out.failUnsupported("CBOR Simple Values")
+
+  def onRawValue[Bytes: ByteAccess](value: Bytes, pos: Pos): Unit =
+    out = out.writeSep(pos).writeBytes(value).count()
+
+  def onEndOfInput(): Unit = ()
+
+  /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+  /**
+   * Renders the given string, which must consist of ASCII chars not requiring any escaping (like `null`, a boolean
+   * or a number string), as is or, for map keys, as a quoted JSON string.
+   * The bytes are assembled (together with the separator, if `indent == 0`) in the `scratch` buffer, which is
+   * flushed to `out` (in bulk) whenever it gets full.
    */
+  private def writeAsciiScalar(value: String, pos: Pos): Unit =
+    val buf = scratch
+    var o = out
+    var n = 0
+    if (indent == 0) {
+      if (sepRequired) {
+        buf(0) = compactSep(pos)
+        n = 1
+      }
+    } else o = o.writeSep(pos)
+    if (pos == Pos.MapKey)
+      buf(n) = '"'.toByte
+      n += 1
+    val len = value.length
+    var ix = 0
+    while (ix < len)
+      if (n == buf.length)
+        o = o.writeBytes(buf, 0, n)
+        n = 0
+      val runEnd = ix + Math.min(len - ix, buf.length - n)
+      while (ix < runEnd)
+        buf(n) = value.charAt(ix).toByte
+        n += 1
+        ix += 1
+    if (pos == Pos.MapKey)
+      if (n == buf.length)
+        o = o.writeBytes(buf, 0, n)
+        n = 0
+      buf(n) = '"'.toByte
+      n += 1
+    out = o.writeBytes(buf, 0, n).count()
+
+  end writeAsciiScalar
+
+  /**
+   * Renders the `len` chars provided by `charAt` as a quoted JSON string, incl. escaping and re-encoding of the
+   * characters (or surrogate pairs) from UTF-16 to UTF-8.
+   * The bytes are assembled in the `scratch` buffer, which is flushed to `out` (in bulk) whenever it gets full.
+   */
+  private inline def writeString(len: Int, inline charAt: Int => Char, pos: Pos): Unit =
+    val buf = scratch
+
+    def write2ByteCodepoint(n: Int, c: Int): Int =
+      buf(n) = (0xC0 | (c >> 6)).toByte
+      buf(n + 1) = (0x80 | (c & 0x3F)).toByte
+      n + 2
+
+    def write3ByteCodepoint(n: Int, c: Int): Int =
+      buf(n) = (0xE0 | (c >> 12)).toByte
+      buf(n + 1) = (0x80 | ((c >> 6) & 0x3F)).toByte
+      buf(n + 2) = (0x80 | (c & 0x3F)).toByte
+      n + 3
+
+    def writeSurrogates(o: Output, ix: Int, n: Int, c: Int): Unit =
+      if (c < 0xDC00) // UTF-16 high surrogate (i.e. first of pair)
+        if (ix + 1 < len)
+          val codePoint = Character.toCodePoint(c.toChar, charAt(ix + 1))
+          buf(n) = (0xF0 | (codePoint >> 18)).toByte
+          buf(n + 1) = (0x80 | ((codePoint >> 12) & 0x3F)).toByte
+          buf(n + 2) = (0x80 | ((codePoint >> 6) & 0x3F)).toByte
+          buf(n + 3) = (0x80 | (codePoint & 0x3F)).toByte
+        else o.writeBytes(buf, 0, n).failValidation("Truncated UTF-16 surrogate pair at end of string")
+      else o.writeBytes(buf, 0, n).failInvalidSurrogatePair(ix)
+
+    var o = out
+    val flushMark = buf.length - JsonRenderer.MaxBytesPerChar
+    var n = 0
+    if (indent == 0) {
+      if (sepRequired) {
+        buf(0) = compactSep(pos)
+        n = 1
+      }
+    } else o = o.writeSep(pos)
+    buf(n) = '"'.toByte
+    n += 1
+    var ix = 0
+    while (ix < len) {
+      // ASCII fast path: copy chars not requiring any special treatment for as long as they fit into `buf`
+      val runEnd = ix + Math.min(len - ix, buf.length - n)
+      var c = 0
+      while (ix < runEnd && {
+        c = charAt(ix).toInt; c >= 0x20 && c < 0x80 && c != '"' && c != '\\'
+      }) {
+        buf(n) = c.toByte
+        n += 1
+        ix += 1
+      }
+      if (ix < len) {
+        if (n > flushMark) {
+          o = o.writeBytes(buf, 0, n)
+          n = 0
+        }
+        if (ix < runEnd) { // the char `c` at index `ix` requires special treatment
+          n =
+            if (c < 0x80) putEscaped(c.toChar, n)
+            else if (c < 0x800) write2ByteCodepoint(n, c)
+            else if (c < 0xD800 || c >= 0xE000) write3ByteCodepoint(n, c)
+            else {
+              writeSurrogates(o, ix, n, c)
+              ix += 1
+              n + 4
+            }
+          ix += 1
+        }
+      }
+    }
+    if (n == buf.length) {
+      o = o.writeBytes(buf, 0, n)
+      n = 0
+    }
+    buf(n) = '"'.toByte
+    out = o.writeBytes(buf, 0, n + 1).count()
+
+  // writes the escaped representation of the given char (a '"', '\\' or control char) into `scratch` at index `n`,
+  // returns the index after the written bytes
+  private def putEscaped(c: Char, n: Int): Int =
+    val buf = scratch
+    val escaped =
+      c match
+        case '"' => '"'
+        case '\\' => '\\'
+        case '\b' => 'b'
+        case '\f' => 'f'
+        case '\n' => 'n'
+        case '\r' => 'r'
+        case '\t' => 't'
+        case _ => 'u'
+    buf(n) = '\\'.toByte
+    buf(n + 1) = escaped.toByte
+    if (escaped == 'u')
+      buf(n + 2) = '0'.toByte
+      buf(n + 3) = '0'.toByte
+      buf(n + 4) = lowerHexDigit(c.toInt >> 4).toByte
+      buf(n + 5) = lowerHexDigit(c.toInt).toByte
+      n + 6
+    else n + 2
+
+  /*
+     * Integers are rendered backwards into `scratch`, ending at index `JsonRenderer.IntegerEnd`:
+     * first the closing quote (for map keys), then the digits, the minus sign (if negative), the opening quote
+     * (for map keys) and the separator (if `indent == 0`), so the result can be written to `out` with a single call.
+     */
 
   // places the closing quote for map keys at the very end and returns the index at which the digits must end
   private def integerEnd(pos: Pos): Int =
@@ -112,8 +332,8 @@ final private[borer] class JsonRenderer(var out: Output, indent: Int) extends Re
   // and writes everything up to `JsonRenderer.IntegerEnd` to `out`
   private def writeInteger(start: Int, pos: Pos): Unit =
     val buf = scratch
-    var n   = start
-    var o   = out
+    var n = start
+    var o = out
     if (pos == Pos.MapKey)
       n -= 1
       buf(n) = '"'.toByte
@@ -164,203 +384,6 @@ final private[borer] class JsonRenderer(var out: Output, indent: Int) extends Re
     scratch(end - 2) = JsonRenderer.DigitPairs(ix)
     scratch(end - 1) = JsonRenderer.DigitPairs(ix + 1)
     end - 2
-
-  def onFloat16(value: Float, pos: Pos): Unit =
-    out.failUnsupported("Float16 values")
-
-  def onFloat(value: Float, pos: Pos): Unit =
-    if (!value.isNaN)
-      if (!value.isInfinity) writeAsciiScalar(Util.floatToString(value), pos)
-      else out.failUnsupported("`Infinity` floating point values")
-    else out.failUnsupported("`NaN` floating point values")
-
-  def onDouble(value: Double, pos: Pos): Unit =
-    if (!value.isNaN)
-      if (!value.isInfinity) writeAsciiScalar(Util.doubleToString(value), pos)
-      else out.failUnsupported("`Infinity` floating point values")
-    else out.failUnsupported("`NaN` floating point values")
-
-  def onNumberString(value: String, pos: Pos): Unit =
-    writeAsciiScalar(value, pos)
-
-  /**
-   * Renders the given string, which must consist of ASCII chars not requiring any escaping (like `null`, a boolean
-   * or a number string), as is or, for map keys, as a quoted JSON string.
-   * The bytes are assembled (together with the separator, if `indent == 0`) in the `scratch` buffer, which is
-   * flushed to `out` (in bulk) whenever it gets full.
-   */
-  private def writeAsciiScalar(value: String, pos: Pos): Unit =
-    val buf = scratch
-    var o   = out
-    var n   = 0
-    if (indent == 0) {
-      if (sepRequired) {
-        buf(0) = compactSep(pos)
-        n = 1
-      }
-    } else o = o.writeSep(pos)
-    if (pos == Pos.MapKey)
-      buf(n) = '"'.toByte
-      n += 1
-    val len = value.length
-    var ix  = 0
-    while (ix < len)
-      if (n == buf.length)
-        o = o.writeBytes(buf, 0, n)
-        n = 0
-      val runEnd = ix + Math.min(len - ix, buf.length - n)
-      while (ix < runEnd)
-        buf(n) = value.charAt(ix).toByte
-        n += 1
-        ix += 1
-    if (pos == Pos.MapKey)
-      if (n == buf.length)
-        o = o.writeBytes(buf, 0, n)
-        n = 0
-      buf(n) = '"'.toByte
-      n += 1
-    out = o.writeBytes(buf, 0, n).count()
-
-  def onBytes[Bytes: ByteAccess](value: Bytes, pos: Pos): Unit =
-    out.failUnsupported("byte strings")
-
-  def onBytesStart(pos: Pos): Unit =
-    out.failUnsupported("byte string streams")
-
-  def onString(value: String, pos: Pos): Unit =
-    writeString(value.length, ix => value.charAt(ix), pos)
-
-  def onChars(buffer: Array[Char], length: Int, pos: Pos): Unit =
-    writeString(length, ix => buffer(ix), pos)
-
-  /**
-   * Renders the `len` chars provided by `charAt` as a quoted JSON string, incl. escaping and re-encoding of the
-   * characters (or surrogate pairs) from UTF-16 to UTF-8.
-   * The bytes are assembled in the `scratch` buffer, which is flushed to `out` (in bulk) whenever it gets full.
-   */
-  private inline def writeString(len: Int, inline charAt: Int => Char, pos: Pos): Unit =
-    val buf       = scratch
-    val flushMark = buf.length - JsonRenderer.MaxBytesPerChar
-    var o         = out
-    var n         = 0
-    if (indent == 0) {
-      if (sepRequired) {
-        buf(0) = compactSep(pos)
-        n = 1
-      }
-    } else o = o.writeSep(pos)
-    buf(n) = '"'.toByte
-    n += 1
-    var ix = 0
-    while (ix < len)
-      // ASCII fast path: copy chars not requiring any special treatment for as long as they fit into `buf`
-      val runEnd = ix + Math.min(len - ix, buf.length - n)
-      var c      = 0
-      while (ix < runEnd && { c = charAt(ix).toInt; c >= 0x20 && c < 0x80 && c != '"' && c != '\\' })
-        buf(n) = c.toByte
-        n += 1
-        ix += 1
-      if (ix < len)
-        if (n > flushMark)
-          o = o.writeBytes(buf, 0, n)
-          n = 0
-        if (ix < runEnd) // the char `c` at index `ix` requires special treatment
-          if (c < 0x80) n = putEscaped(c.toChar, n)
-          else if (c < 0x800) // 2-byte UTF-8 codepoint
-            buf(n) = (0xC0 | (c >> 6)).toByte
-            buf(n + 1) = (0x80 | (c & 0x3F)).toByte
-            n += 2
-          else if (c < 0xD800 || c >= 0xE000) // 3-byte UTF-8 codepoint
-            buf(n) = (0xE0 | (c >> 12)).toByte
-            buf(n + 1) = (0x80 | ((c >> 6) & 0x3F)).toByte
-            buf(n + 2) = (0x80 | (c & 0x3F)).toByte
-            n += 3
-          else if (c < 0xDC00) // UTF-16 high surrogate (i.e. first of pair)
-            if (ix + 1 < len)
-              val codePoint = Character.toCodePoint(c.toChar, charAt(ix + 1))
-              buf(n) = (0xF0 | (codePoint >> 18)).toByte
-              buf(n + 1) = (0x80 | ((codePoint >> 12) & 0x3F)).toByte
-              buf(n + 2) = (0x80 | ((codePoint >> 6) & 0x3F)).toByte
-              buf(n + 3) = (0x80 | (codePoint & 0x3F)).toByte
-              n += 4
-              ix += 1
-            else o.writeBytes(buf, 0, n).failValidation("Truncated UTF-16 surrogate pair at end of string")
-          else o.writeBytes(buf, 0, n).failInvalidSurrogatePair(ix)
-          ix += 1
-    if (n == buf.length)
-      o = o.writeBytes(buf, 0, n)
-      n = 0
-    buf(n) = '"'.toByte
-    out = o.writeBytes(buf, 0, n + 1).count()
-
-  // writes the escaped representation of the given char (a '"', '\\' or control char) into `scratch` at index `n`,
-  // returns the index after the written bytes
-  private def putEscaped(c: Char, n: Int): Int =
-    val buf     = scratch
-    val escaped =
-      c match
-        case '"'  => '"'
-        case '\\' => '\\'
-        case '\b' => 'b'
-        case '\f' => 'f'
-        case '\n' => 'n'
-        case '\r' => 'r'
-        case '\t' => 't'
-        case _    => 'u'
-    buf(n) = '\\'.toByte
-    buf(n + 1) = escaped.toByte
-    if (escaped == 'u')
-      buf(n + 2) = '0'.toByte
-      buf(n + 3) = '0'.toByte
-      buf(n + 4) = lowerHexDigit(c.toInt >> 4).toByte
-      buf(n + 5) = lowerHexDigit(c.toInt).toByte
-      n + 6
-    else n + 2
-
-  def onText[Bytes: ByteAccess](value: Bytes, pos: Pos): Unit =
-    out.failUnsupported("text byte strings")
-
-  def onTextStart(pos: Pos): Unit =
-    out.failUnsupported("text byte string streams")
-
-  def onArrayHeader(length: Long, pos: Pos): Unit =
-    out.failUnsupported("definite-length arrays")
-
-  def onArrayStart(pos: Pos): Unit =
-    if (pos != Pos.MapKey) writeContainerStart('[', pos)
-    else out.failCannotBeMapKey("arrays")
-
-  def onMapHeader(length: Long, pos: Pos): Unit =
-    out.failUnsupported("definite-length maps")
-
-  def onMapStart(pos: Pos): Unit =
-    if (pos != Pos.MapKey) writeContainerStart('{', pos)
-    else out.failCannotBeMapKey("maps")
-
-  private def writeContainerStart(c: Char, pos: Pos): Unit =
-    if (indent == 0) out = if (sepRequired) out.writeBytes(compactSep(pos), c.toByte) else out.writeAsByte(c)
-    else
-      val o = out.writeSep(pos)
-      currentIndent += indent
-      indentPending = true
-      out = o.writeAsByte(c)
-    sepRequired = false
-
-  // we only ever receive ends of indefinite-length arrays and maps, since we don't support any other containers
-  def onBreak(kind: BreakKind, pos: Pos): Unit =
-    val c = if (kind == BreakKind.MapStart) '}' else ']'
-    currentIndent -= indent
-    val o =
-      if (indent > 0 && !indentPending) out.writeNewlineAndIndent(withComma = false) else { indentPending = false; out }
-    out = o.writeAsByte(c).count() // level-entering items are only counted when the level is exited, not when entered
-
-  def onTag(value: Tag, pos: Pos): Unit         = out.failUnsupported("CBOR tags")
-  def onSimpleValue(value: Int, pos: Pos): Unit = out.failUnsupported("CBOR Simple Values")
-
-  def onRawValue[Bytes: ByteAccess](value: Bytes, pos: Pos): Unit =
-    out = out.writeSep(pos).writeBytes(value).count()
-
-  def onEndOfInput(): Unit = ()
 
   extension (out: Output)
 
