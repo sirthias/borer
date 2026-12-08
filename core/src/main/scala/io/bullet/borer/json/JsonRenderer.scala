@@ -61,7 +61,8 @@ final private[borer] class JsonRenderer(var out: Output, indent: Int) extends Re
     scala.compiletime.uninitialized // true if the next array or map element must be prefixed with an indent
 
   // reusable buffer for assembling the bytes of a string, integer or other scalar before writing them to `out` in bulk
-  private val scratch = new Array[Byte](JsonRenderer.ScratchBufferSize)
+  // (allocated lazily, on first use, via `scratch`)
+  private var _scratch: Array[Byte] = scala.compiletime.uninitialized
 
   def onNull(pos: Pos): Unit =
     if (pos != Pos.MapKey) writeAsciiScalar("null", pos)
@@ -76,19 +77,24 @@ final private[borer] class JsonRenderer(var out: Output, indent: Int) extends Re
   def onInt(value: Int, pos: Pos): Unit = onLong(value.toLong, pos)
 
   def onLong(value: Long, pos: Pos): Unit =
+    val buf = scratch
     val end = integerEnd(pos)
     // for `Long.MinValue` the negation overflows to `Long.MinValue`, which, as an unsigned value, is the correct 2^63
     writeInteger(
-      if (value < 0) putMinus(Util.renderLongDigits(-value, scratch, end))
-      else Util.renderLongDigits(value, scratch, end),
+      if (value < 0) putMinus(Util.renderLongDigits(-value, buf, end))
+      else Util.renderLongDigits(value, buf, end),
       pos)
 
   def onOverLong(negative: Boolean, value: Long, pos: Pos): Unit =
     if (negative)
       val v = value + 1 // the (unsigned) magnitude of the value `-1 - value`, overflows to 0 for 2^64
-      if (v != 0) writeInteger(putMinus(Util.renderLongDigits(v, scratch, integerEnd(pos))), pos)
+      if (v != 0)
+        val buf = scratch
+        writeInteger(putMinus(Util.renderLongDigits(v, buf, integerEnd(pos))), pos)
       else writeAsciiScalar("-18446744073709551616", pos) // -2^64 doesn't fit into an (unsigned) Long
-    else writeInteger(Util.renderLongDigits(value, scratch, integerEnd(pos)), pos)
+    else
+      val buf = scratch
+      writeInteger(Util.renderLongDigits(value, buf, integerEnd(pos)), pos)
 
   def onFloat16(value: Float, pos: Pos): Unit =
     out.failUnsupported("Float16 values")
@@ -288,8 +294,9 @@ final private[borer] class JsonRenderer(var out: Output, indent: Int) extends Re
 
   // writes the escaped representation of the given char (a '"', '\\' or control char) into `scratch` at index `n`,
   // returns the index after the written bytes
+  // (only called from `writeString`, so `_scratch` is guaranteed to be allocated)
   private def putEscaped(c: Char, n: Int): Int =
-    val buf     = scratch
+    val buf     = _scratch
     val escaped =
       c match
         case '"'  => '"'
@@ -317,19 +324,20 @@ final private[borer] class JsonRenderer(var out: Output, indent: Int) extends Re
    * written to `out` with a single call.
    * Since `Util.renderLongDigits` overwrites up to 24 bytes before the end of the digits, everything preceding
    * the digits must only be written after them.
+   * All these helpers must only be called after `scratch` has been allocated, so they can access `_scratch` directly.
    */
 
   // places the closing quote for map keys at the very end and returns the index at which the digits must end
   private def integerEnd(pos: Pos): Int =
     if (pos == Pos.MapKey)
-      scratch(JsonRenderer.IntegerEnd - 1) = '"'.toByte
+      _scratch(JsonRenderer.IntegerEnd - 1) = '"'.toByte
       JsonRenderer.IntegerEnd - 1
     else JsonRenderer.IntegerEnd
 
   // prepends the opening quote (for map keys) and the separator to the integer bytes starting at index `start`
   // and writes everything up to `JsonRenderer.IntegerEnd` to `out`
   private def writeInteger(start: Int, pos: Pos): Unit =
-    val buf = scratch
+    val buf = _scratch
     var n   = start
     var o   = out
     if (pos == Pos.MapKey)
@@ -344,8 +352,15 @@ final private[borer] class JsonRenderer(var out: Output, indent: Int) extends Re
     out = o.writeBytes(buf, n, JsonRenderer.IntegerEnd - n).count()
 
   private def putMinus(start: Int): Int =
-    scratch(start - 1) = '-'.toByte
+    _scratch(start - 1) = '-'.toByte
     start - 1
+
+  private def scratch: Array[Byte] =
+    if (_scratch ne null) _scratch else allocateScratch()
+
+  private def allocateScratch(): Array[Byte] =
+    _scratch = new Array[Byte](JsonRenderer.ScratchBufferSize)
+    _scratch
 
   extension (out: Output)
 
