@@ -180,8 +180,8 @@ final private[borer] class JsonRenderer(var out: Output, indent: Int) extends Re
    */
   private def writeAsciiScalar(value: String, pos: Pos): Unit =
     val buf = scratch
-    var o = out
-    var n = 0
+    var o   = out
+    var n   = 0
     if (indent == 0) {
       if (sepRequired) {
         buf(0) = compactSep(pos)
@@ -192,7 +192,7 @@ final private[borer] class JsonRenderer(var out: Output, indent: Int) extends Re
       buf(n) = '"'.toByte
       n += 1
     val len = value.length
-    var ix = 0
+    var ix  = 0
     while (ix < len)
       if (n == buf.length)
         o = o.writeBytes(buf, 0, n)
@@ -242,9 +242,9 @@ final private[borer] class JsonRenderer(var out: Output, indent: Int) extends Re
         else o.writeBytes(buf, 0, n).failValidation("Truncated UTF-16 surrogate pair at end of string")
       else o.writeBytes(buf, 0, n).failInvalidSurrogatePair(ix)
 
-    var o = out
+    var o         = out
     val flushMark = buf.length - JsonRenderer.MaxBytesPerChar
-    var n = 0
+    var n         = 0
     if (indent == 0) {
       if (sepRequired) {
         buf(0) = compactSep(pos)
@@ -257,10 +257,10 @@ final private[borer] class JsonRenderer(var out: Output, indent: Int) extends Re
     while (ix < len) {
       // ASCII fast path: copy chars not requiring any special treatment for as long as they fit into `buf`
       val runEnd = ix + Math.min(len - ix, buf.length - n)
-      var c = 0
+      var c      = 0
       while (ix < runEnd && {
-        c = charAt(ix).toInt; c >= 0x20 && c < 0x80 && c != '"' && c != '\\'
-      }) {
+          c = charAt(ix).toInt; c >= 0x20 && c < 0x80 && c != '"' && c != '\\'
+        }) {
         buf(n) = c.toByte
         n += 1
         ix += 1
@@ -294,17 +294,17 @@ final private[borer] class JsonRenderer(var out: Output, indent: Int) extends Re
   // writes the escaped representation of the given char (a '"', '\\' or control char) into `scratch` at index `n`,
   // returns the index after the written bytes
   private def putEscaped(c: Char, n: Int): Int =
-    val buf = scratch
+    val buf     = scratch
     val escaped =
       c match
-        case '"' => '"'
+        case '"'  => '"'
         case '\\' => '\\'
         case '\b' => 'b'
         case '\f' => 'f'
         case '\n' => 'n'
         case '\r' => 'r'
         case '\t' => 't'
-        case _ => 'u'
+        case _    => 'u'
     buf(n) = '\\'.toByte
     buf(n + 1) = escaped.toByte
     if (escaped == 'u')
@@ -316,10 +316,10 @@ final private[borer] class JsonRenderer(var out: Output, indent: Int) extends Re
     else n + 2
 
   /*
-     * Integers are rendered backwards into `scratch`, ending at index `JsonRenderer.IntegerEnd`:
-     * first the closing quote (for map keys), then the digits, the minus sign (if negative), the opening quote
-     * (for map keys) and the separator (if `indent == 0`), so the result can be written to `out` with a single call.
-     */
+   * Integers are rendered backwards into `scratch`, ending at index `JsonRenderer.IntegerEnd`:
+   * first the closing quote (for map keys), then the digits, the minus sign (if negative), the opening quote
+   * (for map keys) and the separator (if `indent == 0`), so the result can be written to `out` with a single call.
+   */
 
   // places the closing quote for map keys at the very end and returns the index at which the digits must end
   private def integerEnd(pos: Pos): Int =
@@ -332,8 +332,8 @@ final private[borer] class JsonRenderer(var out: Output, indent: Int) extends Re
   // and writes everything up to `JsonRenderer.IntegerEnd` to `out`
   private def writeInteger(start: Int, pos: Pos): Unit =
     val buf = scratch
-    var n = start
-    var o = out
+    var n   = start
+    var o   = out
     if (pos == Pos.MapKey)
       n -= 1
       buf(n) = '"'.toByte
