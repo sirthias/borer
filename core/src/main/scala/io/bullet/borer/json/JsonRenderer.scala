@@ -73,27 +73,22 @@ final private[borer] class JsonRenderer(var out: Output, indent: Int) extends Re
   def onBoolean(value: Boolean, pos: Pos): Unit =
     writeAsciiScalar(if (value) "true" else "false", pos)
 
-  def onInt(value: Int, pos: Pos): Unit =
-    val end = integerEnd(pos)
-    // for `Int.MinValue` the negation overflows to `Int.MinValue`, which, as an unsigned value, is the correct 2^31
-    writeInteger(if (value < 0) putMinus(putIntDigits(-value, end)) else putIntDigits(value, end), pos)
+  def onInt(value: Int, pos: Pos): Unit = onLong(value.toLong, pos)
 
   def onLong(value: Long, pos: Pos): Unit =
     val end = integerEnd(pos)
     // for `Long.MinValue` the negation overflows to `Long.MinValue`, which, as an unsigned value, is the correct 2^63
-    writeInteger(if (value < 0) putMinus(putLongDigits(-value, end)) else putLongDigits(value, end), pos)
+    writeInteger(
+      if (value < 0) putMinus(Util.renderLongDigits(-value, scratch, end))
+      else Util.renderLongDigits(value, scratch, end),
+      pos)
 
   def onOverLong(negative: Boolean, value: Long, pos: Pos): Unit =
-    val end   = integerEnd(pos)
-    val start =
-      if (negative)
-        val v = value + 1 // the (unsigned) magnitude of the value `-1 - value`, overflows to 0 for 2^64
-        if (v == 0) // 2^64 doesn't fit into an (unsigned) Long, so we render it as "1844674407370955161" + "6"
-          scratch(end - 1) = '6'.toByte
-          putMinus(putLongDigits(1844674407370955161L, end - 1))
-        else putMinus(putLongDigits(v, end))
-      else putLongDigits(value, end)
-    writeInteger(start, pos)
+    if (negative)
+      val v = value + 1 // the (unsigned) magnitude of the value `-1 - value`, overflows to 0 for 2^64
+      if (v != 0) writeInteger(putMinus(Util.renderLongDigits(v, scratch, integerEnd(pos))), pos)
+      else writeAsciiScalar("-18446744073709551616", pos) // -2^64 doesn't fit into an (unsigned) Long
+    else writeInteger(Util.renderLongDigits(value, scratch, integerEnd(pos)), pos)
 
   def onFloat16(value: Float, pos: Pos): Unit =
     out.failUnsupported("Float16 values")
@@ -317,8 +312,11 @@ final private[borer] class JsonRenderer(var out: Output, indent: Int) extends Re
 
   /*
    * Integers are rendered backwards into `scratch`, ending at index `JsonRenderer.IntegerEnd`:
-   * first the closing quote (for map keys), then the digits, the minus sign (if negative), the opening quote
-   * (for map keys) and the separator (if `indent == 0`), so the result can be written to `out` with a single call.
+   * first the closing quote (for map keys), then the digits (via `Util.renderLongDigits`), the minus sign
+   * (if negative), the opening quote (for map keys) and the separator (if `indent == 0`), so the result can be
+   * written to `out` with a single call.
+   * Since `Util.renderLongDigits` overwrites up to 24 bytes before the end of the digits, everything preceding
+   * the digits must only be written after them.
    */
 
   // places the closing quote for map keys at the very end and returns the index at which the digits must end
@@ -348,42 +346,6 @@ final private[borer] class JsonRenderer(var out: Output, indent: Int) extends Re
   private def putMinus(start: Int): Int =
     scratch(start - 1) = '-'.toByte
     start - 1
-
-  // renders the decimal digits of the given value, interpreted as unsigned, into `scratch` ending before index `end`,
-  // returns the index of the first digit
-  private def putLongDigits(value: Long, end: Int): Int =
-    var l = value
-    var n = end
-    while ((l >>> 32) != 0) // only perform (expensive) Long divisions until the value fits into an unsigned Int
-      val q = (l >>> 1) / 50 // unsigned division by 100
-      n = putDigitPair((l - q * 100).toInt, n)
-      l = q
-    putIntDigits(l.toInt, n)
-
-  // renders the decimal digits of the given value, interpreted as unsigned, into `scratch` ending before index `end`,
-  // returns the index of the first digit
-  private def putIntDigits(value: Int, end: Int): Int =
-    var i = value
-    var n = end
-    if (i < 0) // the unsigned value is >= 2^31
-      val q = (i >>> 1) / 50 // unsigned division by 100
-      n = putDigitPair(i - q * 100, n)
-      i = q
-    while (i >= 100)
-      val q = i / 100
-      n = putDigitPair(i - q * 100, n)
-      i = q
-    if (i < 10)
-      scratch(n - 1) = ('0' + i).toByte
-      n - 1
-    else putDigitPair(i, n)
-
-  // renders the two decimal digits of the given value (0 to 99) into `scratch` ending before index `end`
-  private inline def putDigitPair(value: Int, end: Int): Int =
-    val ix = value << 1
-    scratch(end - 2) = JsonRenderer.DigitPairs(ix)
-    scratch(end - 1) = JsonRenderer.DigitPairs(ix + 1)
-    end - 2
 
   extension (out: Output)
 
@@ -448,13 +410,11 @@ object JsonRenderer extends ((Output, Borer.EncodingConfig) => JsonRenderer):
 
   private val ScratchBufferSize = 256
 
-  // the (exclusive) end index of the integer rendering region in the scratch buffer, which must hold at most:
-  // separator (1) + quote (1) + minus (1) + digits of 2^64 (20) + quote (1)
-  private inline val IntegerEnd = 24
-
-  // the two ASCII digits of all numbers from 0 to 99, i.e. "00", "01", ..., "99"
-  private val DigitPairs: Array[Byte] =
-    Array.tabulate(200)(i => ('0' + (if (i % 2 == 0) i / 20 else i / 2 % 10)).toByte)
+  // the (exclusive) end index of the integer rendering region in the scratch buffer:
+  // `Util.renderLongDigits` requires the digits to end at an index >= 24 (it may overwrite the 24 bytes before),
+  // which, with the closing quote of map keys following the digits, gives 25.
+  // The prefix (separator (1) + quote (1) + minus (1)) always fits before the at most 20 digits.
+  private inline val IntegerEnd = 25
 
   // a comma and a newline followed by 128 spaces, used (in parts) for writing separators and indentation
   // when pretty printing, must never be modified

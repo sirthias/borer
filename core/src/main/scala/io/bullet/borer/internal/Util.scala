@@ -179,10 +179,10 @@ private[borer] object Util:
    * `value` is interpreted as an **unsigned** 64-bit value, so no minus sign is ever rendered and, for example,
    * `-1L` renders as "18446744073709551615". Zero renders as the single digit "0".
    *
-   * The digits are written as up to three 8-byte chunks with leading zeros. So, depending on the magnitude of
-   * `value`, the 8, 16 or 24 bytes before `endIx` are overwritten, including some bytes before the returned
-   * start index. Callers must therefore only write anything that precedes the digits (sign, quote, separator)
-   * *after* calling this method.
+   * Values below 10 are written as a single byte. All larger values are written as up to three 8-byte chunks with
+   * leading zeros. So, depending on the magnitude of `value`, the 1, 8, 16 or 24 bytes before `endIx` are
+   * overwritten, including some bytes before the returned start index. Callers must therefore only write anything
+   * that precedes the digits (sign, quote, separator) *after* calling this method.
    *
    * `endIx` must be >= 24 and <= `buf.length`. This is NOT checked!
    *
@@ -211,7 +211,10 @@ private[borer] object Util:
     def firstDigitIx(digits: Long, end: Int): Int =
       end - 8 + (JLong.numberOfTrailingZeros(digits | (1L << 56)) >> 3)
 
-    if (JLong.compareUnsigned(value, 100000000L) < 0) // at most 8 digits
+    if (JLong.compareUnsigned(value, 10L) < 0) // fast path for single-digit values
+      buf(endIx - 1) = (0x30 + value).toByte
+      endIx - 1
+    else if (JLong.compareUnsigned(value, 100000000L) < 0) // at most 8 digits
       firstDigitIx(putChunk(value, endIx), endIx)
     else if (JLong.compareUnsigned(value, 10000000000000000L) < 0) // 9 to 16 digits
       val top = value / 100000000L

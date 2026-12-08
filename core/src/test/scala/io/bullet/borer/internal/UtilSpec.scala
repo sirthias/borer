@@ -58,11 +58,12 @@ class UtilSpec extends BorerSuite:
   // Renders `value` into a sentinel-filled buffer ending at `endIx` and verifies that
   // - the returned start index is `endIx` minus the number of decimal digits of `value` (interpreted as unsigned),
   // - `buf(start until endIx)` holds exactly these digits,
-  // - no byte outside of the 8/16/24 byte window before `endIx` was touched.
+  // - no byte outside of the 1/8/16/24 byte window before `endIx` was touched.
   private def verifyRenderLongDigits(value: Long, endIx: Int)(using munit.Location): Unit =
     val expected = java.lang.Long.toUnsignedString(value)
     val window   =
-      if (java.lang.Long.compareUnsigned(value, 100000000L) < 0) 8
+      if (java.lang.Long.compareUnsigned(value, 10L) < 0) 1
+      else if (java.lang.Long.compareUnsigned(value, 100000000L) < 0) 8
       else if (java.lang.Long.compareUnsigned(value, 10000000000000000L) < 0) 16
       else 24
     val buf   = Array.fill[Byte](endIx + 8)(Sentinel)
@@ -86,6 +87,10 @@ class UtilSpec extends BorerSuite:
 
   test("renderLongDigits: zero") {
     verifyAll(0L)
+  }
+
+  test("renderLongDigits: single-digit fast path and its boundary") {
+    verifyAll((0L to 10L)*)
   }
 
   test("renderLongDigits: all digit counts from 1 to 20 (lower and upper bounds)") {

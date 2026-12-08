@@ -39,7 +39,7 @@ class JsonIntegerRenderingSpec extends AbstractJsonRenderingSpec:
     val positives =
       Seq(twoPow63, twoPow63 + 1, tenPow19 - 1, tenPow19, tenPow19 + 1, twoPow64 - 2, twoPow64 - 1) ++
         Seq.fill(20)(twoPow63 + BigInt(63, random))
-    positives ++ positives.map(-_ - 1) ++ Seq(-tenPow19, -twoPow64 + 1)
+    positives ++ positives.map(-_ - 1) ++ Seq(-tenPow19, -twoPow64 + 1, -twoPow64)
 
   def verify[T: Encoder](values: Seq[T], render: T => String): Unit =
     for (Seq(a, b) <- (values :+ values.head).sliding(2))
