@@ -37,6 +37,9 @@ object DirectByteArrayAccess extends ByteArrayAccess:
   def setOctaByteBigEndian(byteArray: Array[Byte], ix: Int, value: Long): Unit =
     !byteArray.at(ix).asInstanceOf[Ptr[Long]] = JLong.reverseBytes(value)
 
+  def setOctaByteLittleEndian(byteArray: Array[Byte], ix: Int, value: Long): Unit =
+    !byteArray.at(ix).asInstanceOf[Ptr[Long]] = value
+
   def shortArrayToByteArray(source: Array[Short], byteOrder: ByteOrder): Array[Byte] =
     if (source.length > 0)
       val copySource =

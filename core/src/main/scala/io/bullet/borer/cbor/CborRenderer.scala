@@ -9,7 +9,7 @@
 package io.bullet.borer.cbor
 
 import io.bullet.borer.*
-import io.bullet.borer.internal.{DirectByteArrayAccess, Renderer, Util}
+import io.bullet.borer.internal.{Renderer, Util}
 
 import java.nio.charset.StandardCharsets.UTF_8
 import scala.annotation.tailrec
@@ -20,7 +20,7 @@ import scala.annotation.tailrec
 final private[borer] class CborRenderer(var out: Output) extends Renderer:
   import Receiver.{BreakKind, Pos}
 
-  // reusable buffer for assembling 9-byte data item heads and (short) text strings before writing them to `out` in bulk
+  // reusable buffer for (short) text strings before writing them to `out` in bulk
   private var _scratch: Array[Byte] = scala.compiletime.uninitialized
 
   def onNull(pos: Pos): Unit =
@@ -39,7 +39,7 @@ final private[borer] class CborRenderer(var out: Output) extends Renderer:
     out = if (value < 0) writeInteger(~value, 0x20) else writeInteger(value, 0x00)
 
   def onOverLong(negative: Boolean, value: Long, pos: Pos): Unit =
-    out = writeHead9(if (negative) 0x3B else 0x1B, value)
+    out = out.writeAsByte(if (negative) 0x3B else 0x1B).writeLong(value)
 
   def onFloat16(value: Float, pos: Pos): Unit =
     val bits = Float16.floatToShort(value)
@@ -126,14 +126,15 @@ final private[borer] class CborRenderer(var out: Output) extends Renderer:
         if (fromCharArray) sys.error {
           if (c >= 0xDC00) s"Invalid surrogate pair at index $ix"
           else "Truncated UTF-16 surrogate pair at end of char array"
-        } else {
+        }
+        else {
           buf(n) = '?'.toByte
           1
         }
 
     @tailrec def rec1(ix: Int, n: Int): Int =
       if (ix < len) {
-        val c = charAt(ix).toInt
+        val c   = charAt(ix).toInt
         val ix1 = ix + 1
         if (c < 0x80)
           buf(n) = c.toByte
@@ -223,14 +224,7 @@ final private[borer] class CborRenderer(var out: Output) extends Renderer:
     else if (value >> 8 == 0) out.writeBytes((0x18 + majorType).toByte, value.toByte)
     else if (value >> 16 == 0) out.writeBytes((0x19 + majorType).toByte, (value >> 8).toByte, value.toByte)
     else if (value >> 32 == 0) out.writeAsByte(0x1A + majorType).writeInt(value.toInt)
-    else writeHead9(0x1B + majorType, value)
-
-  // writes the given initial byte followed by the given 64-bit argument (in network byte order)
-  private def writeHead9(initialByte: Int, value: Long): Output =
-    val buf = scratch
-    buf(0) = initialByte.toByte
-    DirectByteArrayAccess.setOctaByteBigEndian(buf, 1, value)
-    out.writeBytes(buf, 0, 9)
+    else out.writeAsByte(0x1B + majorType).writeLong(value)
 
   private def scratch: Array[Byte] =
     if (_scratch ne null) _scratch else allocateScratch()

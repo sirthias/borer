@@ -52,6 +52,16 @@ object DirectByteArrayAccess extends ByteArrayAccess:
     byteArray(ix + 6) = (value >> 8).toByte
     byteArray(ix + 7) = value.toByte
 
+  def setOctaByteLittleEndian(byteArray: Array[Byte], ix: Int, value: Long): Unit =
+    byteArray(ix + 0) = value.toByte
+    byteArray(ix + 1) = (value >> 8).toByte
+    byteArray(ix + 2) = (value >> 16).toByte
+    byteArray(ix + 3) = (value >> 24).toByte
+    byteArray(ix + 4) = (value >> 32).toByte
+    byteArray(ix + 5) = (value >> 40).toByte
+    byteArray(ix + 6) = (value >> 48).toByte
+    byteArray(ix + 7) = (value >> 56).toByte
+
   def shortArrayToByteArray(source: Array[Short], byteOrder: ByteOrder): Array[Byte] =
     if (source.length > 0)
       val bytes = new Array[Byte](source.length << 1)

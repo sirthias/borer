@@ -19,6 +19,7 @@ abstract class ByteArrayAccess:
   def setDoubleByteBigEndian(byteArray: Array[Byte], ix: Int, value: Char): Unit
   def setQuadByteBigEndian(byteArray: Array[Byte], ix: Int, value: Int): Unit
   def setOctaByteBigEndian(byteArray: Array[Byte], ix: Int, value: Long): Unit
+  def setOctaByteLittleEndian(byteArray: Array[Byte], ix: Int, value: Long): Unit
 
   def shortArrayToByteArray(source: Array[Short], byteOrder: ByteOrder): Array[Byte]
   def intArrayToByteArray(source: Array[Int], byteOrder: ByteOrder): Array[Byte]

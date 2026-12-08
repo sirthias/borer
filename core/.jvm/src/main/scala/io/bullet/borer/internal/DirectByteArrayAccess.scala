@@ -16,6 +16,7 @@ object DirectByteArrayAccess extends ByteArrayAccess:
   private val CharHandleBE: VarHandle = MethodHandles.byteArrayViewVarHandle(classOf[Array[Char]], ByteOrder.BIG_ENDIAN)
   private val IntHandleBE: VarHandle  = MethodHandles.byteArrayViewVarHandle(classOf[Array[Int]], ByteOrder.BIG_ENDIAN)
   private val LongHandleBE: VarHandle = MethodHandles.byteArrayViewVarHandle(classOf[Array[Long]], ByteOrder.BIG_ENDIAN)
+  private val LongHandleLE: VarHandle = MethodHandles.byteArrayViewVarHandle(classOf[Array[Long]], ByteOrder.LITTLE_ENDIAN)
 
   def doubleByteBigEndian(byteArray: Array[Byte], ix: Int): Char = CharHandleBE.get(byteArray, ix).asInstanceOf[Char]
 
@@ -31,6 +32,9 @@ object DirectByteArrayAccess extends ByteArrayAccess:
 
   def setOctaByteBigEndian(byteArray: Array[Byte], ix: Int, value: Long): Unit =
     LongHandleBE.set(byteArray, ix, value)
+
+  def setOctaByteLittleEndian(byteArray: Array[Byte], ix: Int, value: Long): Unit =
+    LongHandleLE.set(byteArray, ix, value)
 
   def shortArrayToByteArray(source: Array[Short], byteOrder: ByteOrder): Array[Byte] =
     if (source.nonEmpty) {

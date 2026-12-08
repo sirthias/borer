@@ -12,6 +12,7 @@ import scala.annotation.tailrec
 import scala.deriving.Mirror
 import scala.reflect.ClassTag
 import scala.util.control.NonFatal
+import java.lang.Long as JLong
 
 private[borer] object Util:
 
@@ -171,6 +172,59 @@ private[borer] object Util:
         if (diff != 0) diff else rec(ix + 1)
       else aLen - b.length
     rec(0)
+
+  /**
+   * Renders the decimal digits of the given value into the given buffer and returns the number of digits written.
+   * `value` is interpreted as an **unsigned** 64-bit value, so the method never renders a `minus` character
+   * and `Long.MinValue` renders as ''.
+   *
+   * The buffer must be able to hold either 8, 16 oder 24 bytes, depending on the magnitude of `value`.
+   * This condition is NOT checked!
+   *
+   * Original SWAR logic by Paul Khuong:
+   * https://pvk.ca/Blog/2017/12/22/appnexus-common-framework-its-out-also-how-to-print-integers-faster/
+   */
+  def renderLongDigits(value: Long, out: Array[Byte], ix: Int): Int =
+    def count(digits: Long): Int = 8 - (JLong.numberOfTrailingZeros(digits) >> 3)
+
+    def encodeTenThousands(hi: Long, lo: Long): Long =
+      val merged   = hi | (lo << 32)
+      val top      = ((merged * 10486L) >>> 20) & ((0x7FL << 32) | 0x7FL)
+      val bot      = merged - 100L * top
+      val hundreds = (bot << 16) + top
+      val tens     = ((hundreds * 103L) >>> 10) & ((0xFL << 48) | (0xFL << 32) | (0xFL << 16) | 0xFL)
+      tens + ((hundreds - 10L * tens) << 8)
+
+    def renderMax8Digits(): Int =
+      val digits = encodeTenThousands(value / 10000L, value % 10000L)
+      DirectByteArrayAccess.setOctaByteLittleEndian(out, ix, 0x3030303030303030L + digits)
+      count(digits)
+
+    def renderMax16Digits(): Int =
+      val top          = value / 100000000L
+      val bottom       = value % 100000000L
+      val topDigits    = encodeTenThousands(top / 10000L, top % 10000L)
+      val bottomDigits = encodeTenThousands(bottom / 10000L, bottom % 10000L)
+      DirectByteArrayAccess.setOctaByteLittleEndian(out, ix, 0x3030303030303030L + topDigits)
+      DirectByteArrayAccess.setOctaByteLittleEndian(out, ix + 8, 0x3030303030303030L + bottomDigits)
+      count(topDigits) + count(bottomDigits)
+
+    def renderMax20Digits(): Int =
+      val top          = value / 10000000000000000L
+      val remainder    = value     % 10000000000000000L
+      val middle       = remainder / 100000000L
+      val bottom       = remainder % 100000000L
+      val topDigits    = encodeTenThousands(top / 10000L, top % 10000L)
+      val middleDigits = encodeTenThousands(middle / 10000L, middle % 10000L)
+      val bottomDigits = encodeTenThousands(bottom / 10000L, bottom % 10000L)
+      DirectByteArrayAccess.setOctaByteLittleEndian(out, ix, 0x3030303030303030L + topDigits)
+      DirectByteArrayAccess.setOctaByteLittleEndian(out, ix + 8, 0x3030303030303030L + middleDigits)
+      DirectByteArrayAccess.setOctaByteLittleEndian(out, ix + 16, 0x3030303030303030L + bottomDigits)
+      count(topDigits) + count(middleDigits) + count(bottomDigits)
+
+    if (value < 100000000L) renderMax8Digits()
+    else if (value < 10000000000000000L) renderMax16Digits()
+    else renderMax20Digits()
 
   extension [T](underlying: Iterator[T])
     def prepend(element: T): Iterator[T] =
