@@ -174,19 +174,23 @@ private[borer] object Util:
     rec(0)
 
   /**
-   * Renders the decimal digits of the given value into the given buffer and returns the number of digits written.
-   * `value` is interpreted as an **unsigned** 64-bit value, so the method never renders a `minus` character
-   * and `Long.MinValue` renders as ''.
+   * Renders the decimal digits of the given value backwards into `buf`, so that the last digit ends up at index
+   * `endIx - 1`, and returns the index of the first (most significant) digit.
+   * `value` is interpreted as an **unsigned** 64-bit value, so no minus sign is ever rendered and, for example,
+   * `-1L` renders as "18446744073709551615". Zero renders as the single digit "0".
    *
-   * The buffer must be able to hold either 8, 16 oder 24 bytes, depending on the magnitude of `value`.
-   * This condition is NOT checked!
+   * The digits are written as up to three 8-byte chunks with leading zeros. So, depending on the magnitude of
+   * `value`, the 8, 16 or 24 bytes before `endIx` are overwritten, including some bytes before the returned
+   * start index. Callers must therefore only write anything that precedes the digits (sign, quote, separator)
+   * *after* calling this method.
+   *
+   * `endIx` must be >= 24 and <= `buf.length`. This is NOT checked!
    *
    * Original SWAR logic by Paul Khuong:
    * https://pvk.ca/Blog/2017/12/22/appnexus-common-framework-its-out-also-how-to-print-integers-faster/
    */
-  def renderLongDigits(value: Long, out: Array[Byte], ix: Int): Int =
-    def count(digits: Long): Int = 8 - (JLong.numberOfTrailingZeros(digits) >> 3)
-
+  def renderLongDigits(value: Long, buf: Array[Byte], endIx: Int): Int =
+    // turns `hi` and `lo` (both < 10000) into a little-endian word holding 8 digit values (0-9), most significant first
     def encodeTenThousands(hi: Long, lo: Long): Long =
       val merged   = hi | (lo << 32)
       val top      = ((merged * 10486L) >>> 20) & ((0x7FL << 32) | 0x7FL)
@@ -195,36 +199,32 @@ private[borer] object Util:
       val tens     = ((hundreds * 103L) >>> 10) & ((0xFL << 48) | (0xFL << 32) | (0xFL << 16) | 0xFL)
       tens + ((hundreds - 10L * tens) << 8)
 
-    def renderMax8Digits(): Int =
-      val digits = encodeTenThousands(value / 10000L, value % 10000L)
-      DirectByteArrayAccess.setOctaByteLittleEndian(out, ix, 0x3030303030303030L + digits)
-      count(digits)
+    // encodes the given value (< 10^8) into 8 digits and writes them as ASCII into `buf` ending at index `end`
+    def putChunk(value: Long, end: Int): Long =
+      val hi     = value / 10000L
+      val digits = encodeTenThousands(hi, value - hi * 10000L)
+      DirectByteArrayAccess.setOctaByteLittleEndian(buf, end - 8, 0x3030303030303030L + digits)
+      digits
 
-    def renderMax16Digits(): Int =
-      val top          = value / 100000000L
-      val bottom       = value % 100000000L
-      val topDigits    = encodeTenThousands(top / 10000L, top % 10000L)
-      val bottomDigits = encodeTenThousands(bottom / 10000L, bottom % 10000L)
-      DirectByteArrayAccess.setOctaByteLittleEndian(out, ix, 0x3030303030303030L + topDigits)
-      DirectByteArrayAccess.setOctaByteLittleEndian(out, ix + 8, 0x3030303030303030L + bottomDigits)
-      count(topDigits) + count(bottomDigits)
+    // the index of the first significant digit in the 8-digit chunk ending at `end`,
+    // never more than `end - 1`, so that 0 is rendered as "0"
+    def firstDigitIx(digits: Long, end: Int): Int =
+      end - 8 + (JLong.numberOfTrailingZeros(digits | (1L << 56)) >> 3)
 
-    def renderMax20Digits(): Int =
-      val top          = value / 10000000000000000L
-      val remainder    = value     % 10000000000000000L
-      val middle       = remainder / 100000000L
-      val bottom       = remainder % 100000000L
-      val topDigits    = encodeTenThousands(top / 10000L, top % 10000L)
-      val middleDigits = encodeTenThousands(middle / 10000L, middle % 10000L)
-      val bottomDigits = encodeTenThousands(bottom / 10000L, bottom % 10000L)
-      DirectByteArrayAccess.setOctaByteLittleEndian(out, ix, 0x3030303030303030L + topDigits)
-      DirectByteArrayAccess.setOctaByteLittleEndian(out, ix + 8, 0x3030303030303030L + middleDigits)
-      DirectByteArrayAccess.setOctaByteLittleEndian(out, ix + 16, 0x3030303030303030L + bottomDigits)
-      count(topDigits) + count(middleDigits) + count(bottomDigits)
-
-    if (value < 100000000L) renderMax8Digits()
-    else if (value < 10000000000000000L) renderMax16Digits()
-    else renderMax20Digits()
+    if (JLong.compareUnsigned(value, 100000000L) < 0) // at most 8 digits
+      firstDigitIx(putChunk(value, endIx), endIx)
+    else if (JLong.compareUnsigned(value, 10000000000000000L) < 0) // 9 to 16 digits
+      val top = value / 100000000L
+      putChunk(value - top * 100000000L, endIx)
+      firstDigitIx(putChunk(top, endIx - 8), endIx - 8)
+    else // 17 to 20 digits
+      // unsigned division by 10^16 = 2^16 * 152587890625, top is in [1, 1844]
+      val top       = (value >>> 16) / 152587890625L
+      val remainder = value - top * 10000000000000000L // < 10^16, so a non-negative signed Long
+      val middle    = remainder / 100000000L
+      putChunk(remainder - middle * 100000000L, endIx)
+      putChunk(middle, endIx - 8)
+      firstDigitIx(putChunk(top, endIx - 16), endIx - 16)
 
   extension [T](underlying: Iterator[T])
     def prepend(element: T): Iterator[T] =
