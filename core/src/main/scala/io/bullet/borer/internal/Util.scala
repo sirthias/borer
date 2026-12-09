@@ -203,7 +203,7 @@ private[borer] object Util:
     def putChunk(value: Long, end: Int): Long =
       val hi     = value / 10000L
       val digits = encodeTenThousands(hi, value - hi * 10000L)
-      DirectByteArrayAccess.setOctaByteLittleEndian(buf, end - 8, 0x3030303030303030L + digits)
+      DirectByteArrayAccess.setOctaByteLittleEndian(buf, end - 8, 0x3030303030303030L | digits)
       digits
 
     // the index of the first significant digit in the 8-digit chunk ending at `end`,
