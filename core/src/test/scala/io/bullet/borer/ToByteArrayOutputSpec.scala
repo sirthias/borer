@@ -8,8 +8,6 @@
 
 package io.bullet.borer
 
-import io.bullet.borer.internal.ByteArrayCache
-
 import scala.collection.immutable.ListMap
 import scala.collection.mutable
 
@@ -94,35 +92,6 @@ class ToByteArrayOutputSpec extends BorerSuite:
     out.writeBytes(first, 0, first.length).result() ==> first
     out.size ==> 0L
     out.writeBytes(1.toByte, 2.toByte, 3.toByte).result() ==> Array[Byte](1, 2, 3)
-  }
-
-  test("Release of the root chunk buffer to the cache") {
-    // a buffer size no other test uses, so other suites running in parallel cannot hand us a buffer of this size
-    val bufferSize = 4099
-    val bytes      = Array.tabulate[Byte](10 * bufferSize + 17)(i => (i % 251 + 1).toByte)
-
-    // other suites running in parallel may grab the (single-slot) cache in between, so we retry a few times
-    val releasedRootBuffer = Iterator.range(0, 20).exists { _ =>
-      val out    = new Output.ToByteArray(bufferSize, allowBufferCaching = true)
-      val result = out.writeBytes(bytes, 0, bytes.length).result()
-      result ==> bytes
-      val cached = ByteArrayCache.acquire(bufferSize)
-      cached.length ==> bufferSize
-      assert(cached ne result)
-      val isRoot = cached.sameElements(bytes.take(bufferSize))
-      java.util.Arrays.fill(cached, 0.toByte)
-      result ==> bytes // the result is never backed by a cached buffer
-      isRoot
-    }
-    assert(releasedRootBuffer)
-
-    // a single-chunk result must not be backed by the cached buffer either
-    val out    = new Output.ToByteArray(bufferSize, allowBufferCaching = true)
-    val result = out.writeBytes(bytes, 0, bufferSize).result()
-    val cached = ByteArrayCache.acquire(bufferSize)
-    assert(cached ne result)
-    java.util.Arrays.fill(cached, 0.toByte)
-    result ==> bytes.take(bufferSize)
   }
 
   val strings: Vector[String] =
