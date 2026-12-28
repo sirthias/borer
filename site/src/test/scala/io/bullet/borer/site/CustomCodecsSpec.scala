@@ -11,6 +11,21 @@ package io.bullet.borer.site
 import io.bullet.borer.internal.Util.*
 import io.bullet.borer.BorerSuite
 
+object CustomCodecsSpec {
+
+  // #union-types-model
+  // (defined on the top-level, since local classes cannot be type-checked at runtime)
+  final case class Point(x: Int, y: Int)
+  // #union-types-model
+
+  // #context-model
+  // a custom context object, which our encoder and decoder can make use of
+  final class Units(val perMeter: Int)
+
+  final case class Distance(meters: Double)
+  // #context-model
+}
+
 class CustomCodecsSpec extends BorerSuite {
 
   test("From Unapply/Apply") {
@@ -116,6 +131,66 @@ class CustomCodecsSpec extends BorerSuite {
       .valueTry
       .toString
       .contains("Expected `String` or `Int`") ==> true
+  }
+
+  test("Union types") {
+    import CustomCodecsSpec.*
+
+    // #union-types
+    import io.bullet.borer.{Codec, Json}
+
+    given Codec[Point] = Codec.forProduct[Point]
+
+    type Shape = Point | String | Int // a union with three member types
+
+    // encoding writes the value of the respective member type, without any type information
+    Json.encode[Shape](Point(1, 2)).toUtf8String ==> "[1,2]"
+    Json.encode[Shape]("circle").toUtf8String ==> "\"circle\""
+    Json.encode[Shape](42).toUtf8String ==> "42"
+
+    // decoding tries the member types from left to right and returns the first match
+    Json.decode("[1,2]".getBytes("UTF8")).to[Shape].value ==> Point(1, 2)
+    Json.decode("42".getBytes("UTF8")).to[Shape].value ==> 42
+    // #union-types
+  }
+
+  test("Literal unions") {
+    // #literal-union
+    import io.bullet.borer.Json
+
+    type Switch = "on" | "off"
+
+    Json.encode[Switch]("on").toUtf8String ==> "\"on\""
+    Json.decode("\"off\"".getBytes("UTF8")).to[Switch].value ==> "off"
+
+    // all other values are rejected
+    Json.decode("\"maybe\"".getBytes("UTF8")).to[Switch].valueEither.isLeft ==> true
+    // #literal-union
+  }
+
+  test("Custom context") {
+    import CustomCodecsSpec.*
+
+    // #context
+    import io.bullet.borer.{Cbor, Decoder, Encoder}
+
+    given Encoder[Distance] = Encoder { (writer, distance) =>
+      val perMeter = writer.config.contextAs[Units].fold(1)(_.perMeter)
+      writer.writeDouble(distance.meters * perMeter)
+    }
+
+    given Decoder[Distance] = Decoder { reader =>
+      val perMeter = reader.config.contextAs[Units].fold(1)(_.perMeter)
+      Distance(reader.readDouble() / perMeter)
+    }
+
+    val centimeters = new Units(100)
+
+    val bytes = Cbor.encode(Distance(1.5)).withContext(centimeters).toByteArray
+    Cbor.decode(bytes).to[Double].value ==> 150.0 // the raw encoding is in centimeters
+
+    Cbor.decode(bytes).withContext(centimeters).to[Distance].value ==> Distance(1.5)
+    // #context
   }
 
   test("Raw bytes") {

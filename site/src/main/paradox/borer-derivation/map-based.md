@@ -56,9 +56,9 @@ which carries the type ID in a special map entry, e.g. like this:
 }
 ```  
 
-This alternative ADT encoding can be switched to by bringing a `io.bullet.borer.derivation.DerivationConfig` with
-a defined `flatAdtEncoding` into implicit scope (its `typeMemberName` and `maxBufferSize` allow for further
-customization):
+This alternative ADT encoding can be switched to by bringing an `inline given`
+@ref:[`DerivationConfig`](config.md) with a defined `flatAdtEncoding` into scope (its `typeMemberName` and
+`maxBufferSize` allow for further customization):
 
 @@snip [-]($test$/DerivationSpec.scala) { #flat-adt-encoding }
 
@@ -88,8 +88,8 @@ For these reasons _borer's_ default ADT encoding relying on single-element maps 
 ### Encoding of Singleton Enum Cases
 
 By default singleton `enum` cases (i.e. cases without parameters) are encoded simply as their type ID, e.g. `"Earth"`.
-If you'd rather have them encoded like `case object`s, i.e. like any other ADT member, you can bring a
-`DerivationConfig` with `encodeEnumCasesAsObjects = true` into scope:
+If you'd rather have them encoded like `case object`s, i.e. like any other ADT member, you can bring an
+`inline given` @ref:[`DerivationConfig`](config.md) with `encodeEnumCasesAsObjects = true` into scope:
 
 @@snip [-]($test$/DerivationSpec.scala) { #enum-cases-as-objects }
 
@@ -101,7 +101,8 @@ Decoding always accepts both forms, independently of this setting.
 Map-based codecs support missing and extra members.
 
 By default a member whose value matches the default value is not written to the output at all during encoding.
-This can be changed by bringing a customized `io.bullet.borer.derivation.DerivationConfig` instance into scope.
+This can be changed by bringing an `inline given` @ref:[`DerivationConfig`](config.md#encoding-of-default-values)
+with `encodeCaseClassMemberDefaultValues = true` into scope.
  
 During decoding the type's `Decoder` will use the potentially defined default value for all missing members, e.g.:
 
@@ -143,27 +144,13 @@ Simply annotate a case class member do provide a custom name:
 
 If the names of the case class members should generally be transformed in the encoding (e.g. from `camelCase` to
 `snake_case`) you can configure a `memberNaming` (and also an `adtTypeIdNaming` for the
-@ref:[Type IDs](type-ids.md)) via the `DerivationConfig`:
+@ref:[Type IDs](type-ids.md)) via an `inline given` @ref:[`DerivationConfig`](config.md):
 
 @@snip [-]($test$/DerivationSpec.scala) { #naming }
 
-The available transformations are the cases of the `DerivationConfig.Naming` enum: `Unchanged` (the default),
-`camelCase`, `kebab-case`, `PascalCase`, `snake_case` and `SNAKE_CASE`.
-Names are split into words at `_`, `-` and case transitions, whereby acronyms are kept together as one word
-(e.g. `HTTPServer` becomes `http_server` with `snake_case`) and digits stick to the preceding characters.
-
-The naming only applies to members without an explicit `@key` annotation.
-It doesn't affect the `typeMemberName` of the flat ADT encoding, nor the keys of "real" `Map[K, V]` instances.
-If a name transformation causes two members to share the same key the derivation fails with a compile-time error.
-
-@@@ note
-
-The `DerivationConfig` is a purely static construct, which is evaluated by the derivation macros at compile time.
-Therefore, it must be provided as an **`inline given`** with a statically known value, i.e. built from literals
-(and the `DerivationConfig` builder methods). A regular `given` or values only known at runtime trigger a
-compile-time error.
-
-@@@
+The available transformations are `Unchanged` (the default), `camelCase`, `kebab-case`, `PascalCase`, `snake_case`
+and `SNAKE_CASE`. They only apply to members without an explicit `@key` annotation.
+See the @ref:[Naming](config.md#naming) section of the chapter on derivation configuration for all details.
 
 
 ### CompactMapBasedCodecs

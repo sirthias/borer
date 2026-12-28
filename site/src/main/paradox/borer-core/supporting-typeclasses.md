@@ -33,6 +33,11 @@ The @github[Input](/core/src/main/scala/io/bullet/borer/Input.scala) trait isn't
 especially since it merely has to support single-pass access to the underlying bytes with minimal buffering and without
 random access.
 
+The only exception is the optional `copyOfRange(start, end)` method, which gives access to already consumed bytes and
+is required for reading @ref:[raw bytes](custom-types.md#raw-bytes). It is implemented by all inputs with random
+access to their complete underlying data, i.e. the ones for `Array[Byte]`, `ByteBuffer`, akka/pekko `ByteString` and
+scodec `ByteVector`. All other inputs (and custom ones, which don't override it) throw a `Borer.Error.Unsupported`.
+
 
 Output
 ------
@@ -55,6 +60,14 @@ implementations for these types:
 
 The @github[Output](/core/src/main/scala/io/bullet/borer/Output.scala) trait isn't hard to implement as it simply writes
 out all bytes in a single pass.
+If your implementation can efficiently write a range of bytes from an existing array you should also override
+`writeBytes(bytes, offset, length)`, which _borer_ uses for bulk writes (e.g. of strings). The default implementation
+copies the range into a new array first.
+
+The `bufferSize` member of the `EncodingConfig` (default: 4096 bytes) determines the size of the buffers used by the
+built-in outputs. For example, `Output.ToByteArray` (which is used by `toByteArray`) starts with a single chunk of
+`bufferSize` bytes, which is enough for most small and medium-sized documents, and allocates additional chunks of
+growing size for larger outputs.
 
 Here are a few examples to illustrate the top-level output API:
 

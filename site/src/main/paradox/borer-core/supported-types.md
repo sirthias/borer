@@ -18,6 +18,8 @@ _borer_ comes with built-in encoding and decoding support for arbitrary combinat
 - `T <: scala.reflect.Enum`
 - Literal types of `Boolean`, `Char`, `Int`, `Long`, `Float`, `Double` and `String`, e.g. `1`, `true` or `"foo"`
   (encoded like any other value of the respective base type, decoding fails if the value doesn't match the literal)
+- Union types `A | B` (also with more than two members), provided that encoders / decoders for all member types are
+  available (see @ref:[Union Types](custom-types.md#union-types) for details)
 
 All these type are encoded to exactly one [CBOR] or [JSON] data item (which may of course be an array or map
 consisting of other, nested data items.)

@@ -89,6 +89,48 @@ available for, you can rely on the `contramap` and `map` methods available on En
 @@snip [-]($test$/CustomCodecsSpec.scala) { #map-contramap }
 
 
+Union Types
+-----------
+
+_borer_ comes with built-in support for Scala 3 union types, i.e. an `Encoder[A | B]` and a `Decoder[A | B]` are
+automatically available if encoders / decoders for `A` and `B` are. Unions with more than two members (like
+`A | B | C`) are supported as well, since they are simply nested binary unions.
+
+For example, with this case class (which is defined on the top-level, see below):
+
+@@snip [-]($test$/CustomCodecsSpec.scala) { #union-types-model }
+
+you can encode and decode a union type like this:
+
+@@snip [-]($test$/CustomCodecsSpec.scala) { #union-types }
+
+Union types are not tagged in any way, so the encoding and decoding logic needs to work with what is available:
+
+Encoding
+: The encoder determines the member type to use by checking the runtime type of the value.
+  Then it simply writes the value with the encoder of that member type, without any additional type information.
+  This requires that, for each (binary) union, at least one of the two member types can be type-checked at runtime
+  (via a `scala.reflect.Typeable`).
+  Generic types like `List[Int]` or local classes cannot, which is why the `Point` class from the example above is
+  defined on the top-level.
+
+Decoding
+: The decoder first reads the next element into a @ref:[DOM](DOM.md) structure and then tries to decode it with the
+  decoder of each member type, from left to right. The first successful attempt determines the result.
+  So, if more than one member type can decode a given element (e.g. with `Long | Int`), the one further to the left
+  wins.
+  If none of the member types matches, decoding fails with an error listing the reasons of all failed attempts.
+
+Since decoding goes through an intermediate DOM and possibly several decoding attempts it is noticeably slower than
+decoding a "regular" type. If decoding performance is important you should prefer
+@ref:[derived ADT codecs](../borer-derivation/index.md), which encode the type information explicitly.
+
+Union types work particularly well with @ref:[literal types](supported-types.md), e.g. for modelling a fixed set of
+allowed values:
+
+@@snip [-]($test$/CustomCodecsSpec.scala) { #literal-union }
+
+
 "Manual" Construction
 ---------------------
 
@@ -122,7 +164,7 @@ some kind of placeholder, like `null`, `undefined` or an empty array or map!
 To illustrate the point: The default codec for `Option[T]` for example encodes `Some[T]` to a single element array
 holding the encoding of `T`, and `None` to a zero-element (empty) array.
 
-While _borer_ (by default) verifies that the [CBOR]/[JSON] created by your application is indeed valid and will thus
+While _borer_ always verifies that the [CBOR]/[JSON] created by your application is structurally valid and will thus
 catch any mistakes you made in this regard eventually, debugging structural problems can be a bit tedious since the
 error will often only be recognizable at the very end of the encoding or decoding process. Check out the section on
 @ref:[Debugging](debugging.md) for more info how _borer_ can support you in debugging (de)serialization issues.
@@ -151,8 +193,8 @@ finally "closing" the array with `writer.writeBreak()`.
 On the reading side this is mirrored by first having to call `reader.readArrayStart()`, then reading all the elements
 (recursively decoding nested structures) and finally consuming the "closing" with `reader.readBreak()`.
 
-While _borer_ implements validation logic (enabled by default), which verifies the structural integrity of all produced
-and consumed data, there are no static (type-level, i.e. compile-time) checks that catch you, when you forget to write
+While _borer_ always validates the structural integrity of all produced and consumed data (for [CBOR] as well as
+[JSON]), there are no static (type-level, i.e. compile-time) checks that catch you, when you forget to write
 or read the BREAK primitive at the end!
 
 When consuming [CBOR] data during decoding the `Reader` gives you one-element look-ahead. This means that you can "see"
@@ -187,6 +229,32 @@ Streaming inputs (like `InputStream`s, files or iterators) are not supported and
 For [JSON] the raw bytes do not include any surrounding whitespace.
 
 @@@
+
+
+Custom Context Objects
+----------------------
+
+Sometimes your encoding or decoding logic depends on information that is only available at runtime and that you'd
+rather not pass around via global state or implicit parameters, e.g. some kind of user preference or a lookup table.
+
+For this purpose you can attach a custom context object to an encoding or decoding run with `withContext(...)`.
+Your encoders and decoders can then access it via the `config` member of the `Writer` and `Reader`, either untyped as
+`config.rawContext` (which is `null` if no context is set) or typed as `config.contextAs[A]`, which gives you an
+`Option[A]` that is only defined if a context object of type `A` is set.
+
+For example, with these definitions:
+
+@@snip [-]($test$/CustomCodecsSpec.scala) { #context-model }
+
+you can use a context object like this:
+
+@@snip [-]($test$/CustomCodecsSpec.scala) { #context }
+
+`withContext` is available for encoding, decoding as well as transcoding.
+Internally it simply sets the `rawContext` member of the currently configured `EncodingConfig` / `DecodingConfig`.
+Therefore, a call to `withConfig` _after_ `withContext` overrides the context again, so make sure to call
+`withContext` last.
+
 
   [CBOR]: http://cbor.io/
   [JSON]: http://json.org/

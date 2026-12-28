@@ -63,6 +63,18 @@ so that @ref:[map-based codecs](../borer-derivation/map-based.md) with numeric `
 `null` values, arrays and maps cannot be used as map keys in [JSON] and are rejected with an exception.
 
 
+Validation and Nesting Limit
+----------------------------
+
+As with [CBOR], _borer_ validates the structure of all [JSON] it produces and consumes.
+So, a custom `Encoder` that, for example, forgets to close an array or writes a map key without a value fails with an
+exception rather than producing broken output.
+
+The [JSON] parser as well as the [JSON] encoder support at most 64 nesting levels of arrays and objects.
+Since both sides have the same limit every [JSON] document that _borer_ can decode can also be re-encoded (or
+transcoded), and vice versa.
+
+
 Base Encodings for Binary Data
 ------------------------------
 

@@ -32,6 +32,10 @@ level of serialized bytes but on a higher level and as such allows the transcodi
 practically no allocation overhead (when buffer caching isn't explicitly disabled).
 Of course the `Decoder[B]` will usually still need to allocate new memory for the (sub-)structures of `B` instances. 
 
+Also, the structure of the transcoded data is validated only once, on the encoding side.
+Therefore, the structural limits of [CBOR] transcoding (like `maxArrayLength` or `maxNestingLevels`) are configured via
+the `Cbor.TransEncodingConfig`, while the `Cbor.TransDecodingConfig` doesn't have them.
+
 
 Transcoding as AST-Substitute
 -----------------------------

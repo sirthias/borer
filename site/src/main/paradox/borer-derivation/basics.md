@@ -21,6 +21,9 @@ The @ref:[Map-Based Codecs](map-based.md) on the other hand render class members
 the benefit that the wire format is more descriptive, not dependent on ordering and even allows for missing and default
 members.
 
+Certain aspects of the derived codecs (like the naming of members and type IDs) can be customized, see the chapter on
+@ref:[Derivation Configuration](config.md) for details.
+
 
 Semi-Automatic Derivation
 -------------------------

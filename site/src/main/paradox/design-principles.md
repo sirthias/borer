@@ -13,9 +13,11 @@ available at the encoding/decoding point. With the exception of `sealed` ADT hie
 the box with the @ref:[`borer-derivation`](borer-derivation/index.md) module) this means that you need to define yourself
 how to represent type information of abstract types on the wire!
 
-Another design principle has been to implement _borer_'s core module without relying on Scala macros or depending on any
-external libraries. This should make _borer_ easily maintainable for the foreseeable future and reduces its weight as
-a dependency of your applications (which can be especially important with [scala.js]).
+Another design principle has been to implement _borer_'s core module without depending on any external libraries and
+with only minimal use of Scala macros. (The core module only relies on two small macros, which provide the `given`
+encoders and decoders for Scala 3 union and literal types.) This should make _borer_ easily maintainable for the
+foreseeable future and reduces its weight as a dependency of your applications (which can be especially important with
+[scala.js]).
 
 (Note: The @ref:[`borer-derivation`](borer-derivation/index.md) module _does_ rely on macros for deriving codec type
 classes, but its use is completely optional.)

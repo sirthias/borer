@@ -20,4 +20,4 @@ info on this.
 
 If you'd like all (non-`@key`-annotated) type IDs to be transformed in a certain way (e.g. to `kebab-case`) you can
 configure an `adtTypeIdNaming` via an `inline given DerivationConfig`, as described in the
-@ref:[Member Naming](map-based.md#member-naming) section. 
+@ref:[Naming](config.md#naming) section of the chapter on derivation configuration. 

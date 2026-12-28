@@ -7,6 +7,7 @@
 * [-](array-based.md)
 * [-](map-based.md)
 * [-](type-ids.md)
+* [-](config.md)
 * [-](faq.md)
 
 @@@
