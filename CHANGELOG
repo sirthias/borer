@@ -1,3 +1,34 @@
+Version 2.0.0-RC1 (2026-12-28)
+------------------------------
+
+Major release with breaking changes, see the "Migrating from 1.x to 2.0" docs page for details!
+
+- Upgraded to Scala 3.9.0, Scala.js 1.23.0 and Scala Native 0.5.14, raised min JDK version from 11 to 17
+- Upgraded build to sbt 2.1.0
+- Derivation: Made `DerivationConfig` a static construct, which must now be provided as an `inline given`
+- Derivation: Added member and type ID naming options (`camelCase`, `kebab-case`, `snake_case`, etc.)
+- Derivation: Added option to encode singleton enum cases like case objects (#710)
+- Derivation: Made `AdtEncodingStrategy` internal, flat ADT encoding is now configured via `DerivationConfig`
+- Derivation: Applied `DerivationConfig` also to array-based ADT encoders
+- Derivation: Fixed codec derivation for singleton types of Scala 3 enum cases
+- Derivation: Fixed misleading error messages of `deriveAll...` macros on case classes and case objects
+- Added `Encoder` and `Decoder` givens for Scala 3 union and literal types
+- Added support for reading and writing elements as raw, pre-encoded bytes (#764)
+- Added position context and typed end events to the `Receiver` API
+- Made structure validation always-on for CBOR and JSON (also when encoding JSON), removed `CborValidation`
+- JSON: Added support for non-string scalar map keys (#315)
+- JSON: Changed encoding of `Char` to a single-character string
+- JSON: Aligned encoder nesting limit (64 levels) with the parser
+- Fixed custom context objects attached via `withContext` not being available to Encoders/Decoders
+- Fixed range checks of `Decoder.forByte` and `Decoder.forShort`
+- Fixed `skipElement` and flat ADT member buffering treating tags as complete elements
+- Fixed `ByteAccess.ForByteBuffer.copyToByteArray` and `copyToByteBuffer`
+- Fixed z-base32 crashes on certain input lengths
+- Changed `Decoder.constructForMap` to rely on an implicit `Factory` rather than an empty map parameter
+- Added bulk `writeBytes` to `Output` and raised the default `bufferSize` to 4096
+- Significantly improved CBOR and JSON encoding and decoding performance
+
+
 Version 1.19.0 (2026-10-28)
 ---------------------------
 
