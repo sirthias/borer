@@ -74,9 +74,6 @@ lazy val commonSettings = Seq(
   sourcesInBase := false,
   Compile / unmanagedResources += (LocalRootProject / baseDirectory).value / "LICENSE",
 
-  // temporary
-  resolvers += "Apache Pekko Staging".at("https://repository.apache.org/content/groups/staging"),
-
   // file headers
   headerLicense := Some(HeaderLicense.MPLv2("2019-2026", "Mathias Doenitz")),
   console / initialCommands := """import io.bullet.borer._""",
@@ -124,23 +121,23 @@ lazy val releaseSettings = {
 val `akka-actor`    = Def.setting("com.typesafe.akka" %%  "akka-actor-typed"  % "2.8.8")
 val `akka-stream`   = Def.setting("com.typesafe.akka" %%  "akka-stream"       % "2.8.8")
 val `akka-http`     = Def.setting("com.typesafe.akka" %%  "akka-http"         % "10.5.3")
-val `pekko-actor`   = Def.setting("org.apache.pekko"  %%  "pekko-actor-typed" % "2.0.0")
-val `pekko-stream`  = Def.setting("org.apache.pekko"  %%  "pekko-stream"      % "2.0.0")
+val `pekko-actor`   = Def.setting("org.apache.pekko"  %%  "pekko-actor-typed" % "2.1.0")
+val `pekko-stream`  = Def.setting("org.apache.pekko"  %%  "pekko-stream"      % "2.1.0")
 val `pekko-http`    = Def.setting("org.apache.pekko"  %%  "pekko-http"        % "2.0.1")
 val `cats-core`     = Def.setting("org.typelevel"     %%  "cats-core"         % "2.13.0")
 val `circe-core`    = Def.setting("io.circe"          %%  "circe-core"        % "0.14.17")
 val `circe-parser`  = Def.setting("io.circe"          %%  "circe-parser"      % "0.14.17")
 val `circe-generic` = Def.setting("io.circe"          %%  "circe-generic"     % "0.14.17")
 val `scodec-bits`   = Def.setting("org.scodec"        %%  "scodec-bits"       % "1.2.5")
-val munit           = Def.setting("org.scalameta"     %%  "munit"             % "1.3.6" % Test)
+val munit           = Def.setting("org.scalameta"     %%  "munit"             % "1.3.7" % Test)
 val macrolizer      = Def.setting("io.bullet"         %%  "macrolizer"        % "0.6.2" % "compile-internal, test-internal")
 
 // only used by the `benchmarks` module
 val `jsoniter-scala-core`        = Def.setting("com.github.plokhotnyuk.jsoniter-scala" %% "jsoniter-scala-core"        % "2.45.0")
 val `jsoniter-scala-macros`      = Def.setting("com.github.plokhotnyuk.jsoniter-scala" %% "jsoniter-scala-macros"      % "2.45.0" % Provided)
-val `jackson-module-scala`       = Def.setting("tools.jackson.module"                  %% "jackson-module-scala"       % "3.3.0")
-val `jackson-module-afterburner` = Def.setting("tools.jackson.module"                   % "jackson-module-afterburner" % "3.3.0")
-val `jackson-dataformat-cbor`    = Def.setting("tools.jackson.dataformat"              % "jackson-dataformat-cbor"    % "3.3.0")
+val `jackson-module-scala`       = Def.setting("tools.jackson.module"                  %% "jackson-module-scala"       % "3.3.1")
+val `jackson-module-afterburner` = Def.setting("tools.jackson.module"                   % "jackson-module-afterburner" % "3.3.1")
+val `jackson-dataformat-cbor`    = Def.setting("tools.jackson.dataformat"              % "jackson-dataformat-cbor"    % "3.3.1")
 val upickle                      = Def.setting("com.lihaoyi"                           %% "upickle"                    % "4.4.3")
 // format: ON
 

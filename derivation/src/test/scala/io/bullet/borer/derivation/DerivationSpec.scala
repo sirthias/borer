@@ -225,7 +225,7 @@ abstract class DerivationSpec extends AbstractBorerSpec {
       compileErrors("deriveEncoder[Animal]") ==>
       """|error: @key collision: sub types `Cat` and `Dog` of ADT `Animal` share the same type id `Dog`
          |  sealed trait Animal
-         |              ^""".stripMargin
+         |               ^""".stripMargin
     }
 
     test("<array-based> Diamond") {
@@ -444,7 +444,7 @@ abstract class DerivationSpec extends AbstractBorerSpec {
       compileErrors("deriveEncoder[AdtWithKeyCollision.Animal]") ==>
       """error: @key collision: sub types `Cat` and `Dog` of ADT `Animal` share the same type id `Dog`
         |  sealed trait Animal
-        |              ^""".stripMargin
+        |               ^""".stripMargin
     }
 
     test("<map-based> Diamond") {
