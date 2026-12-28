@@ -11,7 +11,7 @@ Org `io.bullet`, MPL-2.0, version in `version.sbt` (currently `2.0.0-SNAPSHOT`).
 | `derivation/` | `derivation` / `derivationJS` / `derivationNative` | Scala 3 macro derivation of codecs for case classes / ADTs / enums |
 | `compat-cats/`, `compat-circe/`, `compat-scodec/` | `compat-cats`, `compat-catsJS`, … | Integration codecs (cross-built) |
 | `compat-akka/`, `compat-pekko/` | JVM only | akka/pekko `ByteString` + HTTP (un)marshalling support |
-| `benchmarks/` | JVM only | JMH benchmarks vs. circe/jackson/jsoniter/upickle. **Read `benchmarks/AGENTS.md` first** |
+| `benchmarks/` | JVM only | JMH benchmarks vs. circe/jackson/jsoniter/upickle, stored results, docs chart script. **Read `benchmarks/AGENTS.md` first** |
 | `site/` | JVM only | Paradox docs (`src/main/paradox/*.md`); code snippets are tests in `site/src/test/.../site/*Spec.scala` |
 | `project/` | build | `BenchmarkResultsPlugin`, `Analysis`, `JmhJsonModel` (the `benchmarkResults` command) |
 
@@ -78,7 +78,8 @@ CI (`.github/workflows/ci.yml`): `check`, then `testJVM` / `testJS` / `testNativ
   `JsonTestSuite`) plus `large.json`.
 - Performance matters a lot: hot paths (parsers, renderers, `Reader`, `Output`) are hand-optimized
   (`@switch`, `inline`, bulk writes, avoiding allocations). Keep changes allocation-free there and back
-  perf claims with benchmarks (see `benchmarks/AGENTS.md`).
+  perf claims with benchmarks (see `benchmarks/AGENTS.md`). The dedicated benchmark box is decommissioned: the stored
+  results in `benchmarks/results/` are the reference, new local runs are only indicative same-machine A/B checks.
 - Docs snippets: Paradox `@@snip [...]($test$/XSpec.scala) { #label }` pulls code between `// #label` markers in
   `site/src/test/...`; keep markers when editing those specs.
 - `CHANGELOG` is only updated in "Prepare for x.y.z release" commits, so don't edit it for regular changes.

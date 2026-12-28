@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Runs borer's JMH benchmarks for one exact commit on a remote compute box (see `benchmarks/AGENTS.md`).
+# NOTE: the box this was written for has been decommissioned. The script is kept for reference and a possible future box.
 #
 # Expects the code in a bare repo on the box (default `/root/bench/borer.git`), pushed via SSH:
 #   git push ssh://root@<host>:<port>/root/bench/borer.git HEAD:refs/heads/master
