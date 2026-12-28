@@ -16,6 +16,9 @@ import _root_.org.apache.pekko.actor.typed.scaladsl.Behaviors
 import io.bullet.borer._
 import io.bullet.borer.derivation.ArrayBasedCodecs
 
+import scala.concurrent.Await
+import scala.concurrent.duration.DurationInt
+
 class MiscSpec extends AbstractBorerSpec {
   import pekko._
 
@@ -44,9 +47,10 @@ class MiscSpec extends AbstractBorerSpec {
     }
 
     implicit val system = actor.ActorSystem()
-    val actorRef        = system.actorOf(actor.Props[SomeActor](), "some")
-
-    decode[actor.ActorRef](encode(actorRef)) ==> actorRef
+    try {
+      val actorRef = system.actorOf(actor.Props[SomeActor](), "some")
+      decode[actor.ActorRef](encode(actorRef)) ==> actorRef
+    } finally Await.ready(system.terminate(), 10.seconds)
   }
 
   test("roundtrip typed ActorRef") {
@@ -54,6 +58,10 @@ class MiscSpec extends AbstractBorerSpec {
     val actorRef: ActorRef[Int]                     = system
     implicit def implicitSystem: ClassicActorSystem = system.classicSystem
 
-    decode[ActorRef[Int]](encode(actorRef)) ==> actorRef
+    try decode[ActorRef[Int]](encode(actorRef)) ==> actorRef
+    finally {
+      system.terminate()
+      Await.ready(system.whenTerminated, 10.seconds)
+    }
   }
 }
