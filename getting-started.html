@@ -4,8 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="x-ua-compatible" content="ie=edge">
-<meta name="description" content="CBOR and JSON (de)serialization in Scala">
-<meta name="generator" content="Paradox, paradox-material-theme=0.7.0, mkdocs-material=3.0.3">
+<meta name="generator" content="Paradox, paradox-material-theme=0.8.0, mkdocs-material=3.0.3">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="borer">
 
 <meta name="lang:clipboard.copy" content="Copy to clipboard">
 <meta name="lang:clipboard.copied" content="Copied to clipboard">
@@ -19,8 +20,11 @@
 
 
 <meta name="description" content="CBOR and JSON (de)serialization in Scala">
+<meta property="og:description" content="CBOR and JSON (de)serialization in Scala">
+<meta name="twitter:card" content="summary">
 <link rel="shortcut icon" href="assets/images/favicon.ico">
 <title>Getting Started · borer</title>
+<meta property="og:title" content="Getting Started · borer">
 <link rel="stylesheet" href="assets/stylesheets/application.451f80e5.css">
 <link rel="stylesheet" href="assets/stylesheets/application-palette.22915126.css">
 <meta name="theme-color" content="#3f51b5" />
@@ -163,6 +167,7 @@ sirthias/borer/
     <li><a href="borer-derivation/array-based.html" class="page">Array-Based Codecs</a></li>
     <li><a href="borer-derivation/map-based.html" class="page">Map-Based Codecs</a></li>
     <li><a href="borer-derivation/type-ids.html" class="page">Type IDs</a></li>
+    <li><a href="borer-derivation/config.html" class="page">Derivation Configuration</a></li>
     <li><a href="borer-derivation/faq.html" class="page">Derivation FAQ</a></li>
   </ul></li>
   <li><a href="borer-compat-akka.html" class="page"><code>borer-compat-akka</code></a></li>
@@ -172,6 +177,7 @@ sirthias/borer/
   <li><a href="borer-compat-scodec.html" class="page"><code>borer-compat-scodec</code></a></li>
   <li><a href="project/index.html" class="page">Project Info</a>
   <ul>
+    <li><a href="project/migration-2.0.html" class="page">Migrating from 1.x to 2.0</a></li>
     <li><a href="project/license.html" class="page">License</a></li>
     <li><a href="project/changelog.html" class="page">Changelog</a></li>
     <li><a href="project/references.html" class="page">References</a></li>
@@ -185,6 +191,7 @@ sirthias/borer/
   <ul>
     <li><a href="getting-started.html#modules" class="header">Modules</a></li>
     <li><a href="getting-started.html#installation" class="header">Installation</a></li>
+    <li><a href="getting-started.html#requirements" class="header">Requirements</a></li>
   </ul></li>
 </ul>
 </nav>
@@ -193,7 +200,7 @@ sirthias/borer/
 <ul style="display: none">
 <li class="md-nav__item md-version" id="project.version">
 <label class="md-nav__link" for="__version">
-<i class="md-icon" title="Version">label_outline</i> 1.18.0
+<i class="md-icon" title="Version">label_outline</i> 2.0.0-RC1
 </label>
 </li>
 </ul>
@@ -210,6 +217,7 @@ sirthias/borer/
   <ul>
     <li><a href="getting-started.html#modules" class="header">Modules</a></li>
     <li><a href="getting-started.html#installation" class="header">Installation</a></li>
+    <li><a href="getting-started.html#requirements" class="header">Requirements</a></li>
   </ul></li>
 </ul>
 </nav>
@@ -226,7 +234,7 @@ sirthias/borer/
 <ul>
   <li><a href="borer-core/index.html"><code>borer-core</code></a>, the actual core logic (no dependencies)</li>
   <li><a href="borer-derivation/index.html"><code>borer-derivation</code></a>, (semi-)automatic codec derivation for case classes and ADTs<br>(no dependencies, relies on macros)</li>
-  <li><a href="borer-compat-akka.html"><code>borer-compat-akka</code></a>, support for <code>akka.util.ByteString</code> and <code>akka-http</code> (un)marshalling<br>(has a <code>provided</code> dependency on <a href="https://doc.akka.io/docs/akka/2.5/actors.html#dependency">akka-actor</a>, <a href="https://doc.akka.io/docs/akka/current/stream/index.html">akka-stream</a> and <a href="https://doc.akka.io/docs/akka-http/current/index.html">akka-http</a>)</li>
+  <li><a href="borer-compat-akka.html"><code>borer-compat-akka</code></a>, support for <code>akka.util.ByteString</code> and <code>akka-http</code> (un)marshalling<br>(has a <code>provided</code> dependency on <a href="https://doc.akka.io/libraries/akka-core/current/typed/actors.html">akka-actor</a>, <a href="https://doc.akka.io/libraries/akka-core/current/stream/index.html">akka-stream</a> and <a href="https://doc.akka.io/libraries/akka-http/current/index.html">akka-http</a>)</li>
   <li><a href="borer-compat-pekko.html"><code>borer-compat-pekko</code></a>, support for <code>pekko.util.ByteString</code> and <code>pekko-http</code> (un)marshalling<br>(has a <code>provided</code> dependency on <a href="https://pekko.apache.org/docs/pekko/current/general/actors.html">pekko-actor</a>, <a href="https://pekko.apache.org/docs/pekko/current/stream/index.html">pekko-stream</a> and <a href="https://pekko.apache.org/docs/pekko-http/current/">pekko-http</a>)</li>
   <li><a href="borer-compat-cats.html"><code>borer-compat-cats</code></a>, support for popular <a href="https://typelevel.org/cats/">cats</a> data structures from the <code>cats.data._</code> package (has a <code>provided</code> dependency on <code>cats-core</code>)</li>
   <li><a href="borer-compat-circe.html"><code>borer-compat-circe</code></a>, seamless integration with <a href="https://circe.github.io/circe/">circe</a> codecs<br>(has a <code>provided</code> dependency on <a href="https://circe.github.io/circe/">circe</a>)</li>
@@ -234,55 +242,81 @@ sirthias/borer/
 </ul>
 <h2><a href="#installation" name="installation" class="anchor"><span class="anchor-link"></span></a>Installation</h2>
 <p>The artifacts for <em>borer</em> live on Maven Central and can be tied into your project like this:</p><dl class="dependency"><dt>sbt</dt><dd><pre class="prettyprint"><code class="language-scala">libraryDependencies ++= Seq(
-  "io.bullet" %% "borer-core" % "1.18.0",
-  "io.bullet" %% "borer-derivation" % "1.18.0",
-  "io.bullet" %% "borer-compat-akka" % "1.18.0",
-  "io.bullet" %% "borer-compat-circe" % "1.18.0",
-  "io.bullet" %% "borer-compat-scodec" % "1.18.0"
+  "io.bullet" %% "borer-core" % "2.0.0-RC1",
+  "io.bullet" %% "borer-derivation" % "2.0.0-RC1",
+  "io.bullet" %% "borer-compat-akka" % "2.0.0-RC1",
+  "io.bullet" %% "borer-compat-pekko" % "2.0.0-RC1",
+  "io.bullet" %% "borer-compat-cats" % "2.0.0-RC1",
+  "io.bullet" %% "borer-compat-circe" % "2.0.0-RC1",
+  "io.bullet" %% "borer-compat-scodec" % "2.0.0-RC1"
 )</code></pre></dd><dt>Maven</dt><dd><pre class="prettyprint"><code class="language-xml">&lt;dependencies&gt
   &lt;dependency&gt;
     &lt;groupId&gt;io.bullet&lt;/groupId&gt;
     &lt;artifactId&gt;borer-core_3&lt;/artifactId&gt;
-    &lt;version&gt;1.18.0&lt;/version&gt;
+    &lt;version&gt;2.0.0-RC1&lt;/version&gt;
   &lt;/dependency&gt
   &lt;dependency&gt;
     &lt;groupId&gt;io.bullet&lt;/groupId&gt;
     &lt;artifactId&gt;borer-derivation_3&lt;/artifactId&gt;
-    &lt;version&gt;1.18.0&lt;/version&gt;
+    &lt;version&gt;2.0.0-RC1&lt;/version&gt;
   &lt;/dependency&gt
   &lt;dependency&gt;
     &lt;groupId&gt;io.bullet&lt;/groupId&gt;
     &lt;artifactId&gt;borer-compat-akka_3&lt;/artifactId&gt;
-    &lt;version&gt;1.18.0&lt;/version&gt;
+    &lt;version&gt;2.0.0-RC1&lt;/version&gt;
+  &lt;/dependency&gt
+  &lt;dependency&gt;
+    &lt;groupId&gt;io.bullet&lt;/groupId&gt;
+    &lt;artifactId&gt;borer-compat-pekko_3&lt;/artifactId&gt;
+    &lt;version&gt;2.0.0-RC1&lt;/version&gt;
+  &lt;/dependency&gt
+  &lt;dependency&gt;
+    &lt;groupId&gt;io.bullet&lt;/groupId&gt;
+    &lt;artifactId&gt;borer-compat-cats_3&lt;/artifactId&gt;
+    &lt;version&gt;2.0.0-RC1&lt;/version&gt;
   &lt;/dependency&gt
   &lt;dependency&gt;
     &lt;groupId&gt;io.bullet&lt;/groupId&gt;
     &lt;artifactId&gt;borer-compat-circe_3&lt;/artifactId&gt;
-    &lt;version&gt;1.18.0&lt;/version&gt;
+    &lt;version&gt;2.0.0-RC1&lt;/version&gt;
   &lt;/dependency&gt
   &lt;dependency&gt;
     &lt;groupId&gt;io.bullet&lt;/groupId&gt;
     &lt;artifactId&gt;borer-compat-scodec_3&lt;/artifactId&gt;
-    &lt;version&gt;1.18.0&lt;/version&gt;
+    &lt;version&gt;2.0.0-RC1&lt;/version&gt;
   &lt;/dependency&gt
 &lt;/dependencies&gt;</code></pre></dd><dt>Gradle</dt><dd><pre class="prettyprint"><code class="language-gradle">dependencies {
-  implementation "io.bullet:borer-core_3:1.18.0"
-  implementation "io.bullet:borer-derivation_3:1.18.0"
-  implementation "io.bullet:borer-compat-akka_3:1.18.0"
-  implementation "io.bullet:borer-compat-circe_3:1.18.0"
-  implementation "io.bullet:borer-compat-scodec_3:1.18.0"
+  implementation "io.bullet:borer-core_3:2.0.0-RC1"
+  implementation "io.bullet:borer-derivation_3:2.0.0-RC1"
+  implementation "io.bullet:borer-compat-akka_3:2.0.0-RC1"
+  implementation "io.bullet:borer-compat-pekko_3:2.0.0-RC1"
+  implementation "io.bullet:borer-compat-cats_3:2.0.0-RC1"
+  implementation "io.bullet:borer-compat-circe_3:2.0.0-RC1"
+  implementation "io.bullet:borer-compat-scodec_3:2.0.0-RC1"
 }</code></pre></dd></dl>
-<p>The current <em>borer</em> is available for <a href="https://www.scala-lang.org/">Scala</a> 3.x only, it&rsquo;s available for the JVM, <a href="https://www.scala-js.org/">scala.js</a> as well as <a href="https://scala-native.org/">Scala Native</a>.</p>
-<p>The latest version supporting Scala 2.13 is <code>1.8.0</code>.<br/>The latest version supporting Scala 2.12 is <code>1.7.2</code>.</p>
+<p>The current <em>borer</em> is available for <a href="https://www.scala-lang.org/">Scala</a> 3.x only, for the JVM, <a href="https://www.scala-js.org/">scala.js</a> as well as <a href="https://scala-native.org/">Scala Native</a>.</p>
+<h2><a href="#requirements" name="requirements" class="anchor"><span class="anchor-link"></span></a>Requirements</h2>
+<p><em>borer</em> 2.x requires</p>
+<ul>
+  <li><a href="https://www.scala-lang.org/">Scala</a> 3.9 or later (as Scala 3 libraries can only be consumed by projects using the same or a newer Scala version)</li>
+  <li>JDK 17 or later (on the JVM)</li>
+</ul>
+<p>If you are upgrading from an earlier version please check out the <a href="project/migration-2.0.html">migration guide</a>.</p>
+<p>Older versions are available for older platforms:</p>
+<ul>
+  <li>The latest version supporting Scala 3.3 LTS is <code>1.19.0</code>, which requires JDK 11 or later.</li>
+  <li>The latest version supporting Scala 2.13 is <code>1.8.0</code>.</li>
+  <li>The latest version supporting Scala 2.12 is <code>1.7.2</code>.</li>
+</ul>
 </div>
 <div>
-<a href="https://github.com/sirthias/borer/tree/v1.18.0/site/src/main/paradox/getting-started.md" title="Edit this page" class="md-source-file md-edit">
+<a href="https://github.com/sirthias/borer/tree/master/site/src/main/paradox/getting-started.md" title="Edit this page" class="md-source-file md-edit">
 Edit this page
 </a>
 </div>
 <div class="print-only">
 <span class="md-source-file md-version">
-1.18.0
+2.0.0-RC1
 </span>
 </div>
 </article>
@@ -329,7 +363,7 @@ Copyright (C) 2019-2026 Mathias Doenitz
 Powered by
 <a href="https://github.com/lightbend/paradox">Paradox</a>
 and
-<a href="https://jonas.github.io/paradox-material-theme/">Paradox Material Theme</a>
+<a href="https://sbt.github.io/sbt-paradox-material-theme/">Paradox Material Theme</a>
 
 </div>
 <div class="md-footer-social">

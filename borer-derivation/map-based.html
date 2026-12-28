@@ -4,8 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="x-ua-compatible" content="ie=edge">
-<meta name="description" content="CBOR and JSON (de)serialization in Scala">
-<meta name="generator" content="Paradox, paradox-material-theme=0.7.0, mkdocs-material=3.0.3">
+<meta name="generator" content="Paradox, paradox-material-theme=0.8.0, mkdocs-material=3.0.3">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="borer">
 
 <meta name="lang:clipboard.copy" content="Copy to clipboard">
 <meta name="lang:clipboard.copied" content="Copied to clipboard">
@@ -19,8 +20,11 @@
 
 
 <meta name="description" content="CBOR and JSON (de)serialization in Scala">
+<meta property="og:description" content="CBOR and JSON (de)serialization in Scala">
+<meta name="twitter:card" content="summary">
 <link rel="shortcut icon" href="../assets/images/favicon.ico">
 <title>Map-Based Codecs · borer</title>
+<meta property="og:title" content="Map-Based Codecs · borer">
 <link rel="stylesheet" href="../assets/stylesheets/application.451f80e5.css">
 <link rel="stylesheet" href="../assets/stylesheets/application-palette.22915126.css">
 <meta name="theme-color" content="#3f51b5" />
@@ -163,6 +167,7 @@ sirthias/borer/
     <li><a href="../borer-derivation/array-based.html" class="page">Array-Based Codecs</a></li>
     <li><a href="../borer-derivation/map-based.html" class="active page">Map-Based Codecs</a></li>
     <li><a href="../borer-derivation/type-ids.html" class="page">Type IDs</a></li>
+    <li><a href="../borer-derivation/config.html" class="page">Derivation Configuration</a></li>
     <li><a href="../borer-derivation/faq.html" class="page">Derivation FAQ</a></li>
   </ul></li>
   <li><a href="../borer-compat-akka.html" class="page"><code>borer-compat-akka</code></a></li>
@@ -172,6 +177,7 @@ sirthias/borer/
   <li><a href="../borer-compat-scodec.html" class="page"><code>borer-compat-scodec</code></a></li>
   <li><a href="../project/index.html" class="page">Project Info</a>
   <ul>
+    <li><a href="../project/migration-2.0.html" class="page">Migrating from 1.x to 2.0</a></li>
     <li><a href="../project/license.html" class="page">License</a></li>
     <li><a href="../project/changelog.html" class="page">Changelog</a></li>
     <li><a href="../project/references.html" class="page">References</a></li>
@@ -185,8 +191,10 @@ sirthias/borer/
   <ul>
     <li><a href="../borer-derivation/map-based.html#default-adt-encoding" class="header">Default ADT Encoding</a></li>
     <li><a href="../borer-derivation/map-based.html#alternative-encoding-of-adts" class="header">Alternative &ldquo;Flat&rdquo; Encoding of ADTs</a></li>
+    <li><a href="../borer-derivation/map-based.html#encoding-of-singleton-enum-cases" class="header">Encoding of Singleton Enum Cases</a></li>
     <li><a href="../borer-derivation/map-based.html#default-values" class="header">Default Values</a></li>
     <li><a href="../borer-derivation/map-based.html#customized-member-keys" class="header">Customized Member Keys</a></li>
+    <li><a href="../borer-derivation/map-based.html#member-naming" class="header">Member Naming</a></li>
     <li><a href="../borer-derivation/map-based.html#compactmapbasedcodecs" class="header">CompactMapBasedCodecs</a></li>
   </ul></li>
 </ul>
@@ -196,7 +204,7 @@ sirthias/borer/
 <ul style="display: none">
 <li class="md-nav__item md-version" id="project.version">
 <label class="md-nav__link" for="__version">
-<i class="md-icon" title="Version">label_outline</i> 1.18.0
+<i class="md-icon" title="Version">label_outline</i> 2.0.0-RC1
 </label>
 </li>
 </ul>
@@ -213,8 +221,10 @@ sirthias/borer/
   <ul>
     <li><a href="../borer-derivation/map-based.html#default-adt-encoding" class="header">Default ADT Encoding</a></li>
     <li><a href="../borer-derivation/map-based.html#alternative-encoding-of-adts" class="header">Alternative &ldquo;Flat&rdquo; Encoding of ADTs</a></li>
+    <li><a href="../borer-derivation/map-based.html#encoding-of-singleton-enum-cases" class="header">Encoding of Singleton Enum Cases</a></li>
     <li><a href="../borer-derivation/map-based.html#default-values" class="header">Default Values</a></li>
     <li><a href="../borer-derivation/map-based.html#customized-member-keys" class="header">Customized Member Keys</a></li>
+    <li><a href="../borer-derivation/map-based.html#member-naming" class="header">Member Naming</a></li>
     <li><a href="../borer-derivation/map-based.html#compactmapbasedcodecs" class="header">CompactMapBasedCodecs</a></li>
   </ul></li>
 </ul>
@@ -228,10 +238,10 @@ sirthias/borer/
 <div class="md-content__searchable">
 <h1><a href="#map-based-codecs" name="map-based-codecs" class="anchor"><span class="anchor-link"></span></a>Map-Based Codecs</h1>
 <p>Map-based codec derivation is enabled with this import:</p>
-<pre class="prettyprint"><button class="snippet-button copy-snippet" title="Copy snippet to clipboard">copy</button><a class="snippet-button go-to-source" href="https://github.com/sirthias/borer/tree/v1.18.0/site/src/test/scala/io/bullet/borer/site/DerivationSpec.scala#L26" target="_blank" title="Go to snippet source">source</a><code class="language-scala">import io.bullet.borer.derivation.MapBasedCodecs.*</code></pre>
+<pre class="prettyprint"><button class="snippet-button copy-snippet" title="Copy snippet to clipboard">copy</button><a class="snippet-button go-to-source" href="https://github.com/sirthias/borer/tree/master/site/src/test/scala/io/bullet/borer/site/DerivationSpec.scala#L26" target="_blank" title="Go to snippet source">source</a><code class="language-scala">import io.bullet.borer.derivation.MapBasedCodecs.*</code></pre>
 <p>With these codecs case classes are encoded as <a href="http://cbor.io/">CBOR</a>/<a href="http://json.org/">JSON</a> maps with the member name as key, i.e. the popular &ldquo;standard&rdquo; way for serializing to and from <a href="http://json.org/">JSON</a>. </p>
 <p>Here is an example relying on map-based codecs:</p>
-<pre class="prettyprint"><button class="snippet-button copy-snippet" title="Copy snippet to clipboard">copy</button><a class="snippet-button go-to-source" href="https://github.com/sirthias/borer/tree/v1.18.0/site/src/test/scala/io/bullet/borer/site/DerivationSpec.scala#L62-L73" target="_blank" title="Go to snippet source">source</a><code class="language-scala">import io.bullet.borer.{Json, Codec}
+<pre class="prettyprint"><button class="snippet-button copy-snippet" title="Copy snippet to clipboard">copy</button><a class="snippet-button go-to-source" href="https://github.com/sirthias/borer/tree/master/site/src/test/scala/io/bullet/borer/site/DerivationSpec.scala#L62-L73" target="_blank" title="Go to snippet source">source</a><code class="language-scala">import io.bullet.borer.{Json, Codec}
 import io.bullet.borer.derivation.MapBasedCodecs.*
 
 case class Foo(int: Int, string: String) derives Codec
@@ -246,7 +256,7 @@ Json.encode(bar).toUtf8String ==&gt;
 <h3><a href="#default-adt-encoding" name="default-adt-encoding" class="anchor"><span class="anchor-link"></span></a>Default ADT Encoding</h3>
 <p>The default encoding for ADT super-types is a single-entry map, with the key being the type id and the value becoming the encoding of the actual ADT subtype instance.</p>
 <p>For example, a <code>Dog</code> instance of the following ADT:</p>
-<pre class="prettyprint"><button class="snippet-button copy-snippet" title="Copy snippet to clipboard">copy</button><a class="snippet-button go-to-source" href="https://github.com/sirthias/borer/tree/v1.18.0/site/src/test/scala/io/bullet/borer/site/DerivationSpec.scala#L79-L83" target="_blank" title="Go to snippet source">source</a><code class="language-scala">sealed trait Animal
+<pre class="prettyprint"><button class="snippet-button copy-snippet" title="Copy snippet to clipboard">copy</button><a class="snippet-button go-to-source" href="https://github.com/sirthias/borer/tree/master/site/src/test/scala/io/bullet/borer/site/DerivationSpec.scala#L79-L83" target="_blank" title="Go to snippet source">source</a><code class="language-scala">sealed trait Animal
 case class Dog(age: Int, name: String)                      extends Animal
 case class Cat(weight: Double, color: String, home: String) extends Animal
 case class Fish(color: String)                              extends Animal
@@ -260,7 +270,7 @@ case object Yeti                                            extends Animal</code
 }
 </code></pre>
 <p>Here is the code (Note the explicit upcast to the ADT super-type <code>Animal</code>!):</p>
-<pre class="prettyprint"><button class="snippet-button copy-snippet" title="Copy snippet to clipboard">copy</button><a class="snippet-button go-to-source" href="https://github.com/sirthias/borer/tree/v1.18.0/site/src/test/scala/io/bullet/borer/site/DerivationSpec.scala#L101-L106" target="_blank" title="Go to snippet source">source</a><code class="language-scala">import io.bullet.borer.Json
+<pre class="prettyprint"><button class="snippet-button copy-snippet" title="Copy snippet to clipboard">copy</button><a class="snippet-button go-to-source" href="https://github.com/sirthias/borer/tree/master/site/src/test/scala/io/bullet/borer/site/DerivationSpec.scala#L101-L106" target="_blank" title="Go to snippet source">source</a><code class="language-scala">import io.bullet.borer.Json
 
 val animal: Animal = Dog(2, &quot;Rex&quot;)
 
@@ -275,13 +285,13 @@ Json.encode(animal).toUtf8String ==&gt; &quot;&quot;&quot;{&quot;Dog&quot;:{&quo
   &quot;name&quot;:&quot;Rex&quot;
 }
 </code></pre>
-<p>This alternative ADT encoding can be switched to by making the result of a call to <code>AdtEncodingStrategy.flat()</code> implicitly available:</p>
-<pre class="prettyprint"><button class="snippet-button copy-snippet" title="Copy snippet to clipboard">copy</button><a class="snippet-button go-to-source" href="https://github.com/sirthias/borer/tree/v1.18.0/site/src/test/scala/io/bullet/borer/site/DerivationSpec.scala#L187-L199" target="_blank" title="Go to snippet source">source</a><code class="language-scala">import io.bullet.borer.{AdtEncodingStrategy, Json, Codec}
+<p>This alternative ADT encoding can be switched to by bringing an <code>inline given</code> <a href="config.html"><code>DerivationConfig</code></a> with a defined <code>flatAdtEncoding</code> into scope (its <code>typeMemberName</code> and <code>maxBufferSize</code> allow for further customization):</p>
+<pre class="prettyprint"><button class="snippet-button copy-snippet" title="Copy snippet to clipboard">copy</button><a class="snippet-button go-to-source" href="https://github.com/sirthias/borer/tree/master/site/src/test/scala/io/bullet/borer/site/DerivationSpec.scala#L187-L199" target="_blank" title="Go to snippet source">source</a><code class="language-scala">import io.bullet.borer.{Json, Codec}
+import io.bullet.borer.derivation.DerivationConfig
 import io.bullet.borer.derivation.MapBasedCodecs.*
 
 // this enables the flat ADT encoding
-given AdtEncodingStrategy =
-  AdtEncodingStrategy.flat(typeMemberName = &quot;_type&quot;)
+inline given DerivationConfig = DerivationConfig().withFlatAdtEncoding(typeMemberName = &quot;_type&quot;)
 
 given Codec[Animal] = deriveAllCodecs[Animal]
 
@@ -301,24 +311,40 @@ Json.encode(animal).toUtf8String ==&gt; &quot;&quot;&quot;{&quot;_type&quot;:&qu
   <p>It&rsquo;s slightly less efficient storage-wise (depending on the length of the <code>typeMemberName</code>).</p></li>
 </ul>
 <p>For these reasons <em>borer&rsquo;s</em> default ADT encoding relying on single-element maps is generally the preferred choice.</p>
+<h3><a href="#encoding-of-singleton-enum-cases" name="encoding-of-singleton-enum-cases" class="anchor"><span class="anchor-link"></span></a>Encoding of Singleton Enum Cases</h3>
+<p>By default singleton <code>enum</code> cases (i.e. cases without parameters) are encoded simply as their type ID, e.g. <code>&quot;Earth&quot;</code>. If you&rsquo;d rather have them encoded like <code>case object</code>s, i.e. like any other ADT member, you can bring an <code>inline given</code> <a href="config.html"><code>DerivationConfig</code></a> with <code>encodeEnumCasesAsObjects = true</code> into scope:</p>
+<pre class="prettyprint"><button class="snippet-button copy-snippet" title="Copy snippet to clipboard">copy</button><a class="snippet-button go-to-source" href="https://github.com/sirthias/borer/tree/master/site/src/test/scala/io/bullet/borer/site/DerivationSpec.scala#L205-L217" target="_blank" title="Go to snippet source">source</a><code class="language-scala">import io.bullet.borer.{Json, Codec}
+import io.bullet.borer.derivation.DerivationConfig
+import io.bullet.borer.derivation.MapBasedCodecs.*
+
+enum Body:
+  case Sun, Earth, Moon
+
+// encode singleton enum cases like case objects
+inline given DerivationConfig = DerivationConfig().withEnumCasesAsObjectEncoding
+
+given Codec[Body] = deriveCodec
+
+Json.encode(Body.Earth: Body).toUtf8String ==&gt; &quot;&quot;&quot;{&quot;Earth&quot;:{}}&quot;&quot;&quot;</code></pre>
+<p>Decoding always accepts both forms, independently of this setting.</p>
 <h3><a href="#default-values" name="default-values" class="anchor"><span class="anchor-link"></span></a>Default Values</h3>
 <p>Map-based codecs support missing and extra members.</p>
-<p>By default a member whose value matches the default value is not written to the output at all during encoding. This can be changed by bringing a customized <code>io.bullet.borer.derivation.DerivationConfig</code> instance into scope.</p>
+<p>By default a member whose value matches the default value is not written to the output at all during encoding. This can be changed by bringing an <code>inline given</code> <a href="config.html#encoding-of-default-values"><code>DerivationConfig</code></a> with <code>encodeCaseClassMemberDefaultValues = true</code> into scope.</p>
 <p>During decoding the type&rsquo;s <code>Decoder</code> will use the potentially defined default value for all missing members, e.g.:</p>
-<pre class="prettyprint"><button class="snippet-button copy-snippet" title="Copy snippet to clipboard">copy</button><a class="snippet-button go-to-source" href="https://github.com/sirthias/borer/tree/v1.18.0/site/src/test/scala/io/bullet/borer/site/DerivationSpec.scala#L245-L253" target="_blank" title="Go to snippet source">source</a><code class="language-scala">import io.bullet.borer.{Json, Codec}
+<pre class="prettyprint"><button class="snippet-button copy-snippet" title="Copy snippet to clipboard">copy</button><a class="snippet-button go-to-source" href="https://github.com/sirthias/borer/tree/master/site/src/test/scala/io/bullet/borer/site/DerivationSpec.scala#L289-L297" target="_blank" title="Go to snippet source">source</a><code class="language-scala">import io.bullet.borer.{Json, Codec}
 import io.bullet.borer.derivation.MapBasedCodecs.*
 
 case class Dog(age: Int, name: String = &quot;&lt;unknown&gt;&quot;) derives Codec
 
 Json
-  .decode(&quot;&quot;&quot;{ &quot;age&quot;: 4 }&quot;&quot;&quot; getBytes &quot;UTF8&quot;)
+  .decode(&quot;&quot;&quot;{ &quot;age&quot;: 4 }&quot;&quot;&quot;.getBytes(&quot;UTF8&quot;))
   .to[Dog]
   .value ==&gt; Dog(age = 4)</code></pre>
 <p>Extra members (i.e. map keys present in the encoding but not defined as a case class member or <code>@key</code>) are simply ignored.<br></p>
 <p>Also, <code>Encoder</code>/<code>Decoder</code> type classes can implement the <code>Encoder.DefaultValueAware</code> / <code>Decoder.DefaultValueAware</code> trait in order to alter their behavior in the presence of a default value.</p>
 <p>This is used, for example, by the pre-defined encoder and decoder for <code>Option[T]</code>, which change their encoding/decoding strategy, if a <code>None</code> default value is defined for a case class member. In this case the optional value will only be written if it&rsquo;s defined (and then without any wrapping structure). If the option is undefined nothing is written at all.</p>
 <p>Here is the actual implementation of <em>borer</em>&rsquo;s <code>Encoder</code> for <code>Option</code>:</p>
-<pre class="prettyprint"><button class="snippet-button copy-snippet" title="Copy snippet to clipboard">copy</button><a class="snippet-button go-to-source" href="https://github.com/sirthias/borer/tree/v1.18.0/core/src/main/scala/io/bullet/borer/Encoder.scala#L211-L230" target="_blank" title="Go to snippet source">source</a><code class="language-scala">given forOption[T: Encoder]: Encoder.DefaultValueAware[Option[T]] =
+<pre class="prettyprint"><button class="snippet-button copy-snippet" title="Copy snippet to clipboard">copy</button><a class="snippet-button go-to-source" href="https://github.com/sirthias/borer/tree/master/core/src/main/scala/io/bullet/borer/Encoder.scala#L216-L235" target="_blank" title="Go to snippet source">source</a><code class="language-scala">given forOption[T: Encoder]: Encoder.DefaultValueAware[Option[T]] =
   new Encoder.DefaultValueAware[Option[T]] {
 
     def write(w: Writer, value: Option[T]) =
@@ -341,9 +367,9 @@ Json
 <p>Correspondingly, during decoding the presence of the member yields a defined option instance holding the decoded value and <code>None</code>, if the member is missing.</p>
 <p>This behavior should match the intution of what an <code>Option[T]</code> case class member would behave like when written to a <a href="http://json.org/">JSON</a> representation. </p>
 <h3><a href="#customized-member-keys" name="customized-member-keys" class="anchor"><span class="anchor-link"></span></a>Customized Member Keys</h3>
-<p><em>borer</em> supports customizing the name of case class members in the encoding with the same <code>@key</code> annotation, that is also used for custom ADT type-ids (see <a href="array-based.html">Array-Based Codec</a> and the <code>@key</code> sources <a href="https://github.com/sirthias/borer/tree/v1.18.0/derivation/src/main/scala/io/bullet/borer/derivation/key.scala">here</a> for more info).</p>
+<p><em>borer</em> supports customizing the name of case class members in the encoding with the same <code>@key</code> annotation, that is also used for custom ADT type-ids (see <a href="array-based.html">Array-Based Codec</a> and the <code>@key</code> sources <a href="https://github.com/sirthias/borer/tree/master/derivation/src/main/scala/io/bullet/borer/derivation/key.scala">here</a> for more info).</p>
 <p>Simply annotate a case class member do provide a custom name:</p>
-<pre class="prettyprint"><button class="snippet-button copy-snippet" title="Copy snippet to clipboard">copy</button><a class="snippet-button go-to-source" href="https://github.com/sirthias/borer/tree/v1.18.0/site/src/test/scala/io/bullet/borer/site/DerivationSpec.scala#L259-L266" target="_blank" title="Go to snippet source">source</a><code class="language-scala">import io.bullet.borer.{Json, Codec}
+<pre class="prettyprint"><button class="snippet-button copy-snippet" title="Copy snippet to clipboard">copy</button><a class="snippet-button go-to-source" href="https://github.com/sirthias/borer/tree/master/site/src/test/scala/io/bullet/borer/site/DerivationSpec.scala#L303-L310" target="_blank" title="Go to snippet source">source</a><code class="language-scala">import io.bullet.borer.{Json, Codec}
 import io.bullet.borer.derivation.key
 import io.bullet.borer.derivation.MapBasedCodecs.*
 
@@ -351,18 +377,42 @@ case class Dog(age: Int, @key(&quot;the-name&quot;) name: String) derives Codec
 
 Json.encode(Dog(1, &quot;Lolle&quot;)).toUtf8String ==&gt;
 &quot;&quot;&quot;{&quot;age&quot;:1,&quot;the-name&quot;:&quot;Lolle&quot;}&quot;&quot;&quot;</code></pre>
+<h3><a href="#member-naming" name="member-naming" class="anchor"><span class="anchor-link"></span></a>Member Naming</h3>
+<p>If the names of the case class members should generally be transformed in the encoding (e.g. from <code>camelCase</code> to <code>snake_case</code>) you can configure a <code>memberNaming</code> (and also an <code>adtTypeIdNaming</code> for the <a href="type-ids.html">Type IDs</a>) via an <code>inline given</code> <a href="config.html"><code>DerivationConfig</code></a>:</p>
+<pre class="prettyprint"><button class="snippet-button copy-snippet" title="Copy snippet to clipboard">copy</button><a class="snippet-button go-to-source" href="https://github.com/sirthias/borer/tree/master/site/src/test/scala/io/bullet/borer/site/DerivationSpec.scala#L223-L243" target="_blank" title="Go to snippet source">source</a><code class="language-scala">import io.bullet.borer.{Json, Codec}
+import io.bullet.borer.derivation.DerivationConfig
+import io.bullet.borer.derivation.DerivationConfig.Naming
+import io.bullet.borer.derivation.MapBasedCodecs.*
+
+sealed trait Vehicle
+case class RaceCar(topSpeed: Int, driverName: String) extends Vehicle
+case object HorseCart                                 extends Vehicle
+
+// snake_case member names, kebab-case type IDs
+inline given DerivationConfig =
+  DerivationConfig()
+    .withMemberNaming(Naming.snake_case)
+    .withAdtTypeIdNaming(Naming.`kebab-case`)
+
+given Codec[Vehicle] = deriveAllCodecs
+
+Json.encode(RaceCar(320, &quot;Ann&quot;): Vehicle).toUtf8String ==&gt;
+&quot;&quot;&quot;{&quot;race-car&quot;:{&quot;top_speed&quot;:320,&quot;driver_name&quot;:&quot;Ann&quot;}}&quot;&quot;&quot;
+
+Json.encode(HorseCart: Vehicle).toUtf8String ==&gt; &quot;&quot;&quot;{&quot;horse-cart&quot;:{}}&quot;&quot;&quot;</code></pre>
+<p>The available transformations are <code>Unchanged</code> (the default), <code>camelCase</code>, <code>kebab-case</code>, <code>PascalCase</code>, <code>snake_case</code> and <code>SNAKE_CASE</code>. They only apply to members without an explicit <code>@key</code> annotation. See the <a href="config.html#naming">Naming</a> section of the chapter on derivation configuration for all details.</p>
 <h3><a href="#compactmapbasedcodecs" name="compactmapbasedcodecs" class="anchor"><span class="anchor-link"></span></a>CompactMapBasedCodecs</h3>
 <p>As a slight variant of the <code>MapBasedCodecs</code> <em>borer</em> also provides <code>CompactMapBasedCodecs</code> which are identical except for the encoding of unary <code>case class</code>es, i.e. <code>case class</code>es with only a single member.</p>
 <p>The <code>CompactMapBasedCodecs</code> encode them in an unwrapped form, i.e. directly as the value of the single member. The name of the sole <code>case class</code> therefore doesn&rsquo;t appear in the encoding at all.</p>
 </div>
 <div>
-<a href="https://github.com/sirthias/borer/tree/v1.18.0/site/src/main/paradox/borer-derivation/map-based.md" title="Edit this page" class="md-source-file md-edit">
+<a href="https://github.com/sirthias/borer/tree/master/site/src/main/paradox/borer-derivation/map-based.md" title="Edit this page" class="md-source-file md-edit">
 Edit this page
 </a>
 </div>
 <div class="print-only">
 <span class="md-source-file md-version">
-1.18.0
+2.0.0-RC1
 </span>
 </div>
 </article>
@@ -409,7 +459,7 @@ Copyright (C) 2019-2026 Mathias Doenitz
 Powered by
 <a href="https://github.com/lightbend/paradox">Paradox</a>
 and
-<a href="https://jonas.github.io/paradox-material-theme/">Paradox Material Theme</a>
+<a href="https://sbt.github.io/sbt-paradox-material-theme/">Paradox Material Theme</a>
 
 </div>
 <div class="md-footer-social">

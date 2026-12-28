@@ -4,8 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="x-ua-compatible" content="ie=edge">
-<meta name="description" content="CBOR and JSON (de)serialization in Scala">
-<meta name="generator" content="Paradox, paradox-material-theme=0.7.0, mkdocs-material=3.0.3">
+<meta name="generator" content="Paradox, paradox-material-theme=0.8.0, mkdocs-material=3.0.3">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="borer">
 
 <meta name="lang:clipboard.copy" content="Copy to clipboard">
 <meta name="lang:clipboard.copied" content="Copied to clipboard">
@@ -19,8 +20,11 @@
 
 
 <meta name="description" content="CBOR and JSON (de)serialization in Scala">
+<meta property="og:description" content="CBOR and JSON (de)serialization in Scala">
+<meta name="twitter:card" content="summary">
 <link rel="shortcut icon" href="../assets/images/favicon.ico">
 <title>JSON Specifics · borer</title>
+<meta property="og:title" content="JSON Specifics · borer">
 <link rel="stylesheet" href="../assets/stylesheets/application.451f80e5.css">
 <link rel="stylesheet" href="../assets/stylesheets/application-palette.22915126.css">
 <meta name="theme-color" content="#3f51b5" />
@@ -163,6 +167,7 @@ sirthias/borer/
     <li><a href="../borer-derivation/array-based.html" class="page">Array-Based Codecs</a></li>
     <li><a href="../borer-derivation/map-based.html" class="page">Map-Based Codecs</a></li>
     <li><a href="../borer-derivation/type-ids.html" class="page">Type IDs</a></li>
+    <li><a href="../borer-derivation/config.html" class="page">Derivation Configuration</a></li>
     <li><a href="../borer-derivation/faq.html" class="page">Derivation FAQ</a></li>
   </ul></li>
   <li><a href="../borer-compat-akka.html" class="page"><code>borer-compat-akka</code></a></li>
@@ -172,6 +177,7 @@ sirthias/borer/
   <li><a href="../borer-compat-scodec.html" class="page"><code>borer-compat-scodec</code></a></li>
   <li><a href="../project/index.html" class="page">Project Info</a>
   <ul>
+    <li><a href="../project/migration-2.0.html" class="page">Migrating from 1.x to 2.0</a></li>
     <li><a href="../project/license.html" class="page">License</a></li>
     <li><a href="../project/changelog.html" class="page">Changelog</a></li>
     <li><a href="../project/references.html" class="page">References</a></li>
@@ -183,6 +189,9 @@ sirthias/borer/
 <ul>
   <li><a href="../borer-core/JSON-specifics.html#json-specifics" class="header">JSON Specifics</a>
   <ul>
+    <li><a href="../borer-core/JSON-specifics.html#chars" class="header">Chars</a></li>
+    <li><a href="../borer-core/JSON-specifics.html#non-string-map-keys" class="header">Non-String Map Keys</a></li>
+    <li><a href="../borer-core/JSON-specifics.html#validation-and-nesting-limit" class="header">Validation and Nesting Limit</a></li>
     <li><a href="../borer-core/JSON-specifics.html#base-encodings-for-binary-data" class="header">Base Encodings for Binary Data</a></li>
     <li><a href="../borer-core/JSON-specifics.html#json-pretty-printing" class="header">JSON Pretty Printing</a></li>
     <li><a href="../borer-core/JSON-specifics.html#when-not-to-use-for-json" class="header">When (not) to use <em>borer</em> for JSON</a></li>
@@ -195,7 +204,7 @@ sirthias/borer/
 <ul style="display: none">
 <li class="md-nav__item md-version" id="project.version">
 <label class="md-nav__link" for="__version">
-<i class="md-icon" title="Version">label_outline</i> 1.18.0
+<i class="md-icon" title="Version">label_outline</i> 2.0.0-RC1
 </label>
 </li>
 </ul>
@@ -210,6 +219,9 @@ sirthias/borer/
 <ul>
   <li><a href="../borer-core/JSON-specifics.html#json-specifics" class="header">JSON Specifics</a>
   <ul>
+    <li><a href="../borer-core/JSON-specifics.html#chars" class="header">Chars</a></li>
+    <li><a href="../borer-core/JSON-specifics.html#non-string-map-keys" class="header">Non-String Map Keys</a></li>
+    <li><a href="../borer-core/JSON-specifics.html#validation-and-nesting-limit" class="header">Validation and Nesting Limit</a></li>
     <li><a href="../borer-core/JSON-specifics.html#base-encodings-for-binary-data" class="header">Base Encodings for Binary Data</a></li>
     <li><a href="../borer-core/JSON-specifics.html#json-pretty-printing" class="header">JSON Pretty Printing</a></li>
     <li><a href="../borer-core/JSON-specifics.html#when-not-to-use-for-json" class="header">When (not) to use <em>borer</em> for JSON</a></li>
@@ -229,19 +241,38 @@ sirthias/borer/
 <p>From <em>borer</em>&rsquo;s point of view <a href="https://json.org/">JSON</a> is simply a slightly different binary format that only supports a subset of the <a href="https://cbor.io/">CBOR</a> data primitives. Like <a href="https://cbor.io/">CBOR</a> <em>borer</em> encodes and decodes <a href="https://json.org/">JSON</a> in a <em>single pass</em>, UTF-8 encoding and decoding to and from raw bytes on the fly.</p>
 <p>All higher-level abstractions (i.e. <code>Writer</code>, <code>Reader</code>, <code>Encoder</code>, <code>Decoder</code>, <code>Codec</code>, etc.) are essentially agnostic to the (de)serialization target format. Nevertheless, the <code>Writer</code> and <code>Reader</code> types do have a <code>target</code> member, which enables custom logic to discriminate between the two variants, if required.<br> Since the underlying <a href="https://json.org/">JSON</a> renderer will throw exceptions on attempts to write data primitives that are not supported in <a href="https://json.org/">JSON</a> (like <a href="https://cbor.io/">CBOR</a> Tags, for example), this is sometimes necessary to efficiently support both formats.</p>
 <p>For example, in order to write an empty array in the most efficient way to both <a href="https://cbor.io/">CBOR</a> and <a href="https://json.org/">JSON</a> using only the most low-level data items one would use this approach:</p>
-<pre class="prettyprint"><button class="snippet-button copy-snippet" title="Copy snippet to clipboard">copy</button><a class="snippet-button go-to-source" href="https://github.com/sirthias/borer/tree/v1.18.0/site/src/test/scala/io/bullet/borer/site/JsonSpecificsSpec.scala#L18-L22" target="_blank" title="Go to snippet source">source</a><code class="language-scala">import io.bullet.borer.Writer
+<pre class="prettyprint"><button class="snippet-button copy-snippet" title="Copy snippet to clipboard">copy</button><a class="snippet-button go-to-source" href="https://github.com/sirthias/borer/tree/master/site/src/test/scala/io/bullet/borer/site/JsonSpecificsSpec.scala#L18-L22" target="_blank" title="Go to snippet source">source</a><code class="language-scala">import io.bullet.borer.Writer
 
 def writeEmptyArray(w: Writer): w.type =
   if (w.writingJson) w.writeArrayStart().writeBreak()
   else w.writeArrayHeader(0) // fixed-sized Arrays are not supported in JSON</code></pre>
 <p>But on a slightly higher level the <code>Writer</code> also gives you a way to write arrays (and maps) without having distinguish between <a href="https://cbor.io/">CBOR</a> and <a href="https://json.org/">JSON</a> yourself:</p>
-<pre class="prettyprint"><button class="snippet-button copy-snippet" title="Copy snippet to clipboard">copy</button><a class="snippet-button go-to-source" href="https://github.com/sirthias/borer/tree/v1.18.0/site/src/test/scala/io/bullet/borer/site/JsonSpecificsSpec.scala#L37-L42" target="_blank" title="Go to snippet source">source</a><code class="language-scala">import io.bullet.borer.Writer
+<pre class="prettyprint"><button class="snippet-button copy-snippet" title="Copy snippet to clipboard">copy</button><a class="snippet-button go-to-source" href="https://github.com/sirthias/borer/tree/master/site/src/test/scala/io/bullet/borer/site/JsonSpecificsSpec.scala#L37-L42" target="_blank" title="Go to snippet source">source</a><code class="language-scala">import io.bullet.borer.Writer
 
 def writeAsUnaryArray(w: Writer, s: String): w.type =
   w.writeArrayOpen(1) // automatically chooses the most efficient
     .writeString(s)
     .writeArrayClose() // way to write an array of size one</code></pre>
 <p>As long as you rely on the somewhat higher-level parts of the <code>Reader</code> and <code>Writer</code> APIs or construct your (de)serialization purely logic from <em>borer</em>&rsquo;s built-in or (and/or <a href="../borer-derivation/index.html">derived</a>) Encoders and Decoders, your application will support both <a href="https://cbor.io/">CBOR</a> and <a href="https://json.org/">JSON</a> at the same time without any special casing whatsoever.</p>
+<h2><a href="#chars" name="chars" class="anchor"><span class="anchor-link"></span></a>Chars</h2>
+<p><a href="https://cbor.io/">CBOR</a> and <a href="https://json.org/">JSON</a> have no dedicated data item for single characters. In <a href="https://cbor.io/">CBOR</a> <em>borer</em> encodes a <code>Char</code> compactly as an integer (its UTF-16 code unit), in <a href="https://json.org/">JSON</a>, however, as a string holding exactly this one character, e.g. <code>&#39;x&#39;</code> becomes <code>&quot;x&quot;</code>. (The only exception are lone UTF-16 surrogates, which cannot be represented in <a href="https://json.org/">JSON</a> strings and are therefore encoded as integers in <a href="https://json.org/">JSON</a> as well.)</p>
+<p>When decoding a <code>Char</code> <em>borer</em> accepts both representations, an integer in the range of <code>Char</code> values as well as a string with exactly one character, in <a href="https://cbor.io/">CBOR</a> as well as in <a href="https://json.org/">JSON</a>.</p>
+<h2><a href="#non-string-map-keys" name="non-string-map-keys" class="anchor"><span class="anchor-link"></span></a>Non-String Map Keys</h2>
+<p><a href="https://json.org/">JSON</a> only supports strings as map keys, while <a href="https://cbor.io/">CBOR</a> allows any data item to be used as a map key. In order to still support maps with non-string scalar keys, like <code>Map[Int, T]</code>, <em>borer</em> renders numbers (integers, floating point values and big numbers) as well as booleans as <a href="https://json.org/">JSON</a> strings, if they appear as map keys, holding exactly their regular <a href="https://json.org/">JSON</a> representation. (<code>Char</code> map keys are simply encoded like any other <code>Char</code>, i.e. as single-character strings.)</p>
+<pre class="prettyprint"><button class="snippet-button copy-snippet" title="Copy snippet to clipboard">copy</button><a class="snippet-button go-to-source" href="https://github.com/sirthias/borer/tree/master/site/src/test/scala/io/bullet/borer/site/JsonSpecificsSpec.scala#L127-L135" target="_blank" title="Go to snippet source">source</a><code class="language-scala">import io.bullet.borer.Json
+import scala.collection.immutable.ListMap
+
+val map = ListMap(1 -&gt; &quot;one&quot;, -2 -&gt; &quot;minus two&quot;)
+
+val json = Json.encode(map).toUtf8String
+json ==&gt; &quot;&quot;&quot;{&quot;1&quot;:&quot;one&quot;,&quot;-2&quot;:&quot;minus two&quot;}&quot;&quot;&quot;
+
+Json.decode(json.getBytes).to[ListMap[Int, String]].value ==&gt; map</code></pre>
+<p>When decoding, the <code>Reader</code> accepts such strings for numbers and booleans, but only in map key position and only if they hold a valid <a href="https://json.org/">JSON</a> number (e.g. <code>&quot;1&quot;</code> or <code>&quot;1.5e3&quot;</code>) or exactly <code>&quot;true&quot;</code> or <code>&quot;false&quot;</code>. This applies to the <code>read...</code> methods as well as to their <code>has...</code>, <code>tryRead...</code> and <code>...Compare</code> counterparts, so that <a href="../borer-derivation/map-based.html">map-based codecs</a> with numeric <code>@key</code> annotations (on case class members or ADT sub-types) work with <a href="https://json.org/">JSON</a> as well.</p>
+<p><code>null</code> values, arrays and maps cannot be used as map keys in <a href="https://json.org/">JSON</a> and are rejected with an exception.</p>
+<h2><a href="#validation-and-nesting-limit" name="validation-and-nesting-limit" class="anchor"><span class="anchor-link"></span></a>Validation and Nesting Limit</h2>
+<p>As with <a href="https://cbor.io/">CBOR</a>, <em>borer</em> validates the structure of all <a href="https://json.org/">JSON</a> it produces and consumes. So, a custom <code>Encoder</code> that, for example, forgets to close an array or writes a map key without a value fails with an exception rather than producing broken output.</p>
+<p>The <a href="https://json.org/">JSON</a> parser as well as the <a href="https://json.org/">JSON</a> encoder support at most 64 nesting levels of arrays and objects. Since both sides have the same limit every <a href="https://json.org/">JSON</a> document that <em>borer</em> can decode can also be re-encoded (or transcoded), and vice versa.</p>
 <h2><a href="#base-encodings-for-binary-data" name="base-encodings-for-binary-data" class="anchor"><span class="anchor-link"></span></a>Base Encodings for Binary Data</h2>
 <p>One big drawback of <a href="https://json.org/">JSON</a> over <a href="https://cbor.io/">CBOR</a> is that <a href="https://json.org/">JSON</a> doesn&rsquo;t provide any &ldquo;first-class&rdquo; representation of binary data. This is typically worked around by mapping binary data to a &ldquo;Base Encoding&rdquo;, e.g. the ones defined by <a href="https://tools.ietf.org/html/rfc4648">RFC 4648</a>.</p>
 <p>In order to give your application an easy and flexible way to integrate with other systems <em>borer</em> supports a number of base encodings out of the box, specifically:</p>
@@ -256,7 +287,7 @@ def writeAsUnaryArray(w: Writer, s: String): w.type =
 </ul>
 <p>The default <a href="https://json.org/">JSON</a> encoding for <code>Array[Byte]</code> is <a href="https://tools.ietf.org/html/rfc4648#section-4">base64</a>.</p>
 <p>In order to switch to a different base encoding in a particular scope define the a pair of implicits as in this example:</p>
-<pre class="prettyprint"><button class="snippet-button copy-snippet" title="Copy snippet to clipboard">copy</button><a class="snippet-button go-to-source" href="https://github.com/sirthias/borer/tree/v1.18.0/site/src/test/scala/io/bullet/borer/site/JsonSpecificsSpec.scala#L57-L72" target="_blank" title="Go to snippet source">source</a><code class="language-scala">import io.bullet.borer.{Decoder, Encoder, Json}
+<pre class="prettyprint"><button class="snippet-button copy-snippet" title="Copy snippet to clipboard">copy</button><a class="snippet-button go-to-source" href="https://github.com/sirthias/borer/tree/master/site/src/test/scala/io/bullet/borer/site/JsonSpecificsSpec.scala#L57-L73" target="_blank" title="Go to snippet source">source</a><code class="language-scala">import io.bullet.borer.{Decoder, Encoder, Json}
 import io.bullet.borer.encodings.BaseEncoding
 
 val binaryData = hex&quot;DEADBEEF&quot;
@@ -271,10 +302,11 @@ Json.encode(binaryData).toUtf8String ==&gt; &quot;&quot;&quot;&quot;3q2+7w==&quo
   given Decoder[Array[Byte]] = Decoder.forByteArray(BaseEncoding.zbase32)
 
   Json.encode(binaryData).toUtf8String ==&gt; &quot;&quot;&quot;&quot;54s575a&quot;&quot;&quot;&quot;
+  Json.decode(&quot;&quot;&quot;&quot;54s575a&quot;&quot;&quot;&quot;.getBytes).to[Array[Byte]].value ==&gt; binaryData
 }</code></pre>
 <h2><a href="#json-pretty-printing" name="json-pretty-printing" class="anchor"><span class="anchor-link"></span></a>JSON Pretty Printing</h2>
 <p>Normally <em>borer</em> will output JSON in the most compact form, with no whitespace padding anywhere. However, you can enable &ldquo;pretty&rdquo; JSON rendering as shown here:</p>
-<pre class="prettyprint"><button class="snippet-button copy-snippet" title="Copy snippet to clipboard">copy</button><a class="snippet-button go-to-source" href="https://github.com/sirthias/borer/tree/v1.18.0/site/src/test/scala/io/bullet/borer/site/JsonSpecificsSpec.scala#L78-L120" target="_blank" title="Go to snippet source">source</a><code class="language-scala">import io.bullet.borer.{Codec, Json}
+<pre class="prettyprint"><button class="snippet-button copy-snippet" title="Copy snippet to clipboard">copy</button><a class="snippet-button go-to-source" href="https://github.com/sirthias/borer/tree/master/site/src/test/scala/io/bullet/borer/site/JsonSpecificsSpec.scala#L79-L121" target="_blank" title="Go to snippet source">source</a><code class="language-scala">import io.bullet.borer.{Codec, Json}
 import io.bullet.borer.derivation.MapBasedCodecs.*
 
 sealed trait Animal derives Codec.All
@@ -411,13 +443,13 @@ Json
 <hr/>
 </div>
 <div>
-<a href="https://github.com/sirthias/borer/tree/v1.18.0/site/src/main/paradox/borer-core/JSON-specifics.md" title="Edit this page" class="md-source-file md-edit">
+<a href="https://github.com/sirthias/borer/tree/master/site/src/main/paradox/borer-core/JSON-specifics.md" title="Edit this page" class="md-source-file md-edit">
 Edit this page
 </a>
 </div>
 <div class="print-only">
 <span class="md-source-file md-version">
-1.18.0
+2.0.0-RC1
 </span>
 </div>
 </article>
@@ -464,7 +496,7 @@ Copyright (C) 2019-2026 Mathias Doenitz
 Powered by
 <a href="https://github.com/lightbend/paradox">Paradox</a>
 and
-<a href="https://jonas.github.io/paradox-material-theme/">Paradox Material Theme</a>
+<a href="https://sbt.github.io/sbt-paradox-material-theme/">Paradox Material Theme</a>
 
 </div>
 <div class="md-footer-social">

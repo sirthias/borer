@@ -4,8 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="x-ua-compatible" content="ie=edge">
-<meta name="description" content="CBOR and JSON (de)serialization in Scala">
-<meta name="generator" content="Paradox, paradox-material-theme=0.7.0, mkdocs-material=3.0.3">
+<meta name="generator" content="Paradox, paradox-material-theme=0.8.0, mkdocs-material=3.0.3">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="borer">
 
 <meta name="lang:clipboard.copy" content="Copy to clipboard">
 <meta name="lang:clipboard.copied" content="Copied to clipboard">
@@ -19,8 +20,11 @@
 
 
 <meta name="description" content="CBOR and JSON (de)serialization in Scala">
+<meta property="og:description" content="CBOR and JSON (de)serialization in Scala">
+<meta name="twitter:card" content="summary">
 <link rel="shortcut icon" href="../assets/images/favicon.ico">
 <title>Nullable and Default · borer</title>
+<meta property="og:title" content="Nullable and Default · borer">
 <link rel="stylesheet" href="../assets/stylesheets/application.451f80e5.css">
 <link rel="stylesheet" href="../assets/stylesheets/application-palette.22915126.css">
 <meta name="theme-color" content="#3f51b5" />
@@ -163,6 +167,7 @@ sirthias/borer/
     <li><a href="../borer-derivation/array-based.html" class="page">Array-Based Codecs</a></li>
     <li><a href="../borer-derivation/map-based.html" class="page">Map-Based Codecs</a></li>
     <li><a href="../borer-derivation/type-ids.html" class="page">Type IDs</a></li>
+    <li><a href="../borer-derivation/config.html" class="page">Derivation Configuration</a></li>
     <li><a href="../borer-derivation/faq.html" class="page">Derivation FAQ</a></li>
   </ul></li>
   <li><a href="../borer-compat-akka.html" class="page"><code>borer-compat-akka</code></a></li>
@@ -172,6 +177,7 @@ sirthias/borer/
   <li><a href="../borer-compat-scodec.html" class="page"><code>borer-compat-scodec</code></a></li>
   <li><a href="../project/index.html" class="page">Project Info</a>
   <ul>
+    <li><a href="../project/migration-2.0.html" class="page">Migrating from 1.x to 2.0</a></li>
     <li><a href="../project/license.html" class="page">License</a></li>
     <li><a href="../project/changelog.html" class="page">Changelog</a></li>
     <li><a href="../project/references.html" class="page">References</a></li>
@@ -192,7 +198,7 @@ sirthias/borer/
 <ul style="display: none">
 <li class="md-nav__item md-version" id="project.version">
 <label class="md-nav__link" for="__version">
-<i class="md-icon" title="Version">label_outline</i> 1.18.0
+<i class="md-icon" title="Version">label_outline</i> 2.0.0-RC1
 </label>
 </li>
 </ul>
@@ -223,13 +229,13 @@ sirthias/borer/
 <p><code>null</code> values differ from missing members (see also <a href="../borer-derivation/map-based.html#default-values">Map-Based Codecs</a>) in that the value for an element is indeed present, but is <code>null</code>.</p>
 <p><em>borer</em> handles this case in a properly typed fashion: If your data model allows for certain members to have a <code>null</code> encoding that you would like to treat specially the member&rsquo;s type should be wrapped with <code>Nullable</code>, e.g. <code>Nullable[String]</code>.<br> In combination with the simple type class <code>Default[T]</code>, which provides the capability to supply default values for a type <code>T</code>, the pre-defined Encoder and Decoder for <code>Nullable[T]</code> will be able to translate <code>null</code> values to the respective default value and back.</p>
 <p>Example:</p>
-<pre class="prettyprint"><button class="snippet-button copy-snippet" title="Copy snippet to clipboard">copy</button><a class="snippet-button go-to-source" href="https://github.com/sirthias/borer/tree/v1.18.0/site/src/test/scala/io/bullet/borer/site/NullableSpec.scala#L17-L26" target="_blank" title="Go to snippet source">source</a><code class="language-scala">import io.bullet.borer.{Json, Codec, Nullable}
+<pre class="prettyprint"><button class="snippet-button copy-snippet" title="Copy snippet to clipboard">copy</button><a class="snippet-button go-to-source" href="https://github.com/sirthias/borer/tree/master/site/src/test/scala/io/bullet/borer/site/NullableSpec.scala#L17-L26" target="_blank" title="Go to snippet source">source</a><code class="language-scala">import io.bullet.borer.{Json, Codec, Nullable}
 import io.bullet.borer.derivation.MapBasedCodecs.*
 
 case class Dog(age: Int, name: Nullable[String]) derives Codec
 
 Json
-  .decode(&quot;&quot;&quot;{ &quot;age&quot;: 4, &quot;name&quot;: null }&quot;&quot;&quot; getBytes &quot;UTF8&quot;)
+  .decode(&quot;&quot;&quot;{ &quot;age&quot;: 4, &quot;name&quot;: null }&quot;&quot;&quot;.getBytes(&quot;UTF8&quot;))
   .to[Dog]
   .value ==&gt;
 Dog(age = 4, name = &quot;&quot;) // the `Default[String]` provides an empty String</code></pre>
@@ -238,7 +244,7 @@ Dog(age = 4, name = &quot;&quot;) // the `Default[String]` provides an empty Str
 <pre class="prettyprint"><code class="language-scala">import io.bullet.borer.NullOptions.given
 </code></pre>
 <p>Here is how <code>NullOptions</code> are implemented:</p>
-<pre class="prettyprint"><button class="snippet-button copy-snippet" title="Copy snippet to clipboard">copy</button><a class="snippet-button go-to-source" href="https://github.com/sirthias/borer/tree/v1.18.0/core/src/main/scala/io/bullet/borer/NullOptions.scala#L12-L33" target="_blank" title="Go to snippet source">source</a><code class="language-scala">/**
+<pre class="prettyprint"><button class="snippet-button copy-snippet" title="Copy snippet to clipboard">copy</button><a class="snippet-button go-to-source" href="https://github.com/sirthias/borer/tree/master/core/src/main/scala/io/bullet/borer/NullOptions.scala#L12-L33" target="_blank" title="Go to snippet source">source</a><code class="language-scala">/**
  * In order to enable an alternative [[Option]] codec, which
  * encodes `None` to `null` and `Some` to an unwrapped value
  * you can import the members of this object with
@@ -264,13 +270,13 @@ object NullOptions:
 <p>Consider the type <code>Option[Option[T]]</code>. With <code>NullOptions</code> its value <code>Some(None)</code> would serialize to <code>null</code>, which would then deserialize to <code>None</code> rather than <code>Some(None)</code>, which is <em>unsound</em> as it violates the basic &ldquo;roundtrip requirement&rdquo; <code>deserialize(serialize(x)) == x</code>.</p></div>
 </div>
 <div>
-<a href="https://github.com/sirthias/borer/tree/v1.18.0/site/src/main/paradox/borer-core/nullable-and-default.md" title="Edit this page" class="md-source-file md-edit">
+<a href="https://github.com/sirthias/borer/tree/master/site/src/main/paradox/borer-core/nullable-and-default.md" title="Edit this page" class="md-source-file md-edit">
 Edit this page
 </a>
 </div>
 <div class="print-only">
 <span class="md-source-file md-version">
-1.18.0
+2.0.0-RC1
 </span>
 </div>
 </article>
@@ -317,7 +323,7 @@ Copyright (C) 2019-2026 Mathias Doenitz
 Powered by
 <a href="https://github.com/lightbend/paradox">Paradox</a>
 and
-<a href="https://jonas.github.io/paradox-material-theme/">Paradox Material Theme</a>
+<a href="https://sbt.github.io/sbt-paradox-material-theme/">Paradox Material Theme</a>
 
 </div>
 <div class="md-footer-social">

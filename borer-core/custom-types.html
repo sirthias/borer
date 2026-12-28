@@ -4,8 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="x-ua-compatible" content="ie=edge">
-<meta name="description" content="CBOR and JSON (de)serialization in Scala">
-<meta name="generator" content="Paradox, paradox-material-theme=0.7.0, mkdocs-material=3.0.3">
+<meta name="generator" content="Paradox, paradox-material-theme=0.8.0, mkdocs-material=3.0.3">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="borer">
 
 <meta name="lang:clipboard.copy" content="Copy to clipboard">
 <meta name="lang:clipboard.copied" content="Copied to clipboard">
@@ -19,8 +20,11 @@
 
 
 <meta name="description" content="CBOR and JSON (de)serialization in Scala">
+<meta property="og:description" content="CBOR and JSON (de)serialization in Scala">
+<meta name="twitter:card" content="summary">
 <link rel="shortcut icon" href="../assets/images/favicon.ico">
 <title>Encoding and Decoding Custom Types · borer</title>
+<meta property="og:title" content="Encoding and Decoding Custom Types · borer">
 <link rel="stylesheet" href="../assets/stylesheets/application.451f80e5.css">
 <link rel="stylesheet" href="../assets/stylesheets/application-palette.22915126.css">
 <meta name="theme-color" content="#3f51b5" />
@@ -163,6 +167,7 @@ sirthias/borer/
     <li><a href="../borer-derivation/array-based.html" class="page">Array-Based Codecs</a></li>
     <li><a href="../borer-derivation/map-based.html" class="page">Map-Based Codecs</a></li>
     <li><a href="../borer-derivation/type-ids.html" class="page">Type IDs</a></li>
+    <li><a href="../borer-derivation/config.html" class="page">Derivation Configuration</a></li>
     <li><a href="../borer-derivation/faq.html" class="page">Derivation FAQ</a></li>
   </ul></li>
   <li><a href="../borer-compat-akka.html" class="page"><code>borer-compat-akka</code></a></li>
@@ -172,6 +177,7 @@ sirthias/borer/
   <li><a href="../borer-compat-scodec.html" class="page"><code>borer-compat-scodec</code></a></li>
   <li><a href="../project/index.html" class="page">Project Info</a>
   <ul>
+    <li><a href="../project/migration-2.0.html" class="page">Migrating from 1.x to 2.0</a></li>
     <li><a href="../project/license.html" class="page">License</a></li>
     <li><a href="../project/changelog.html" class="page">Changelog</a></li>
     <li><a href="../project/references.html" class="page">References</a></li>
@@ -185,7 +191,9 @@ sirthias/borer/
   <ul>
     <li><a href="../borer-core/custom-types.html#case-classes" class="header">Case Classes</a></li>
     <li><a href="../borer-core/custom-types.html#transforming-existing-encoders-decoders" class="header">Transforming Existing Encoders / Decoders</a></li>
+    <li><a href="../borer-core/custom-types.html#union-types" class="header">Union Types</a></li>
     <li><a href="../borer-core/custom-types.html#construction" class="header">&ldquo;Manual&rdquo; Construction</a></li>
+    <li><a href="../borer-core/custom-types.html#custom-context-objects" class="header">Custom Context Objects</a></li>
   </ul></li>
 </ul>
 </nav>
@@ -194,7 +202,7 @@ sirthias/borer/
 <ul style="display: none">
 <li class="md-nav__item md-version" id="project.version">
 <label class="md-nav__link" for="__version">
-<i class="md-icon" title="Version">label_outline</i> 1.18.0
+<i class="md-icon" title="Version">label_outline</i> 2.0.0-RC1
 </label>
 </li>
 </ul>
@@ -211,7 +219,9 @@ sirthias/borer/
   <ul>
     <li><a href="../borer-core/custom-types.html#case-classes" class="header">Case Classes</a></li>
     <li><a href="../borer-core/custom-types.html#transforming-existing-encoders-decoders" class="header">Transforming Existing Encoders / Decoders</a></li>
+    <li><a href="../borer-core/custom-types.html#union-types" class="header">Union Types</a></li>
     <li><a href="../borer-core/custom-types.html#construction" class="header">&ldquo;Manual&rdquo; Construction</a></li>
+    <li><a href="../borer-core/custom-types.html#custom-context-objects" class="header">Custom Context Objects</a></li>
   </ul></li>
 </ul>
 </nav>
@@ -249,7 +259,7 @@ given [T: Codec]: Codec[Option[T]] = ...
 <p>The best way to concisely generate codecs for case classes is <em>borer</em>&rsquo;s <a href="../borer-derivation/index.html">Derivation</a> module.</p>
 <p>If for some reason you cannot or don&rsquo;t want to use macro-based codec derivation and array-based codecs are sufficient for you use case then there is a macro-less solution available with the <code>borer-core</code> alone:</p>
 <p>If <code>T</code> is a case class with at most 22 members then an <code>Encoder[T]</code> and/or <code>Decoder[T]</code> can be concisely provided by via the <code>unapply</code> / <code>apply</code> methods of the <code>T</code> companion object: </p>
-<pre class="prettyprint"><button class="snippet-button copy-snippet" title="Copy snippet to clipboard">copy</button><a class="snippet-button go-to-source" href="https://github.com/sirthias/borer/tree/v1.18.0/site/src/test/scala/io/bullet/borer/site/CustomCodecsSpec.scala#L18-L29" target="_blank" title="Go to snippet source">source</a><code class="language-scala">import io.bullet.borer.{Codec, Decoder, Encoder}
+<pre class="prettyprint"><button class="snippet-button copy-snippet" title="Copy snippet to clipboard">copy</button><a class="snippet-button go-to-source" href="https://github.com/sirthias/borer/tree/master/site/src/test/scala/io/bullet/borer/site/CustomCodecsSpec.scala#L34-L45" target="_blank" title="Go to snippet source">source</a><code class="language-scala">import io.bullet.borer.{Codec, Decoder, Encoder}
 
 case class Color(name: String, value: Int)
 
@@ -266,16 +276,54 @@ given Codec[Color] = Codec(
 <p>If you would like your case classes to be encoded in a more JSON-esque way, as maps with each member being keyed by its member name, the <a href="../borer-derivation/map-based.html">MapBasedCodecs</a> from the <a href="../borer-derivation/index.html"><code>borer-derivation</code></a> module are your only option, short of <a href="custom-types.html#construction">Manual Construction</a>. </p>
 <h2><a href="#transforming-existing-encoders-decoders" name="transforming-existing-encoders-decoders" class="anchor"><span class="anchor-link"></span></a>Transforming Existing Encoders / Decoders</h2>
 <p>If your type can somehow be constructed from or deconstructed to another type that an Encoder or Decoder is already available for, you can rely on the <code>contramap</code> and <code>map</code> methods available on Encoders / Decoders:</p>
-<pre class="prettyprint"><button class="snippet-button copy-snippet" title="Copy snippet to clipboard">copy</button><a class="snippet-button go-to-source" href="https://github.com/sirthias/borer/tree/v1.18.0/site/src/test/scala/io/bullet/borer/site/CustomCodecsSpec.scala#L42-L48" target="_blank" title="Go to snippet source">source</a><code class="language-scala">import io.bullet.borer.{Decoder, Encoder}
+<pre class="prettyprint"><button class="snippet-button copy-snippet" title="Copy snippet to clipboard">copy</button><a class="snippet-button go-to-source" href="https://github.com/sirthias/borer/tree/master/site/src/test/scala/io/bullet/borer/site/CustomCodecsSpec.scala#L63-L69" target="_blank" title="Go to snippet source">source</a><code class="language-scala">import io.bullet.borer.{Decoder, Encoder}
 
 class Person(val name: String)
 
 // have `Person` be encoded as a simple CBOR/JSON text data item
 given Encoder[Person] = Encoder.forString.contramap[Person](_.name)
 given Decoder[Person] = Decoder.forString.map(new Person(_))</code></pre>
+<h2><a href="#union-types" name="union-types" class="anchor"><span class="anchor-link"></span></a>Union Types</h2>
+<p><em>borer</em> comes with built-in support for Scala 3 union types, i.e. an <code>Encoder[A | B]</code> and a <code>Decoder[A | B]</code> are automatically available if encoders / decoders for <code>A</code> and <code>B</code> are. Unions with more than two members (like <code>A | B | C</code>) are supported as well, since they are simply nested binary unions.</p>
+<p>For example, with this case class (which is defined on the top-level, see below):</p>
+<pre class="prettyprint"><button class="snippet-button copy-snippet" title="Copy snippet to clipboard">copy</button><a class="snippet-button go-to-source" href="https://github.com/sirthias/borer/tree/master/site/src/test/scala/io/bullet/borer/site/CustomCodecsSpec.scala#L17-L18" target="_blank" title="Go to snippet source">source</a><code class="language-scala">// (defined on the top-level, since local classes cannot be type-checked at runtime)
+final case class Point(x: Int, y: Int)</code></pre>
+<p>you can encode and decode a union type like this:</p>
+<pre class="prettyprint"><button class="snippet-button copy-snippet" title="Copy snippet to clipboard">copy</button><a class="snippet-button go-to-source" href="https://github.com/sirthias/borer/tree/master/site/src/test/scala/io/bullet/borer/site/CustomCodecsSpec.scala#L140-L153" target="_blank" title="Go to snippet source">source</a><code class="language-scala">import io.bullet.borer.{Codec, Json}
+
+given Codec[Point] = Codec.forProduct[Point]
+
+type Shape = Point | String | Int // a union with three member types
+
+// encoding writes the value of the respective member type, without any type information
+Json.encode[Shape](Point(1, 2)).toUtf8String ==&gt; &quot;[1,2]&quot;
+Json.encode[Shape](&quot;circle&quot;).toUtf8String ==&gt; &quot;\&quot;circle\&quot;&quot;
+Json.encode[Shape](42).toUtf8String ==&gt; &quot;42&quot;
+
+// decoding tries the member types from left to right and returns the first match
+Json.decode(&quot;[1,2]&quot;.getBytes(&quot;UTF8&quot;)).to[Shape].value ==&gt; Point(1, 2)
+Json.decode(&quot;42&quot;.getBytes(&quot;UTF8&quot;)).to[Shape].value ==&gt; 42</code></pre>
+<p>Union types are not tagged in any way, so the encoding and decoding logic needs to work with what is available:</p>
+<dl>
+  <dt>Encoding</dt>
+  <dd>The encoder determines the member type to use by checking the runtime type of the value.  Then it simply writes the value with the encoder of that member type, without any additional type information.  This requires that, for each (binary) union, at least one of the two member types can be type-checked at runtime  (via a <code>scala.reflect.Typeable</code>).  Generic types like <code>List[Int]</code> or local classes cannot, which is why the <code>Point</code> class from the example above is  defined on the top-level.</dd>
+  <dt>Decoding</dt>
+  <dd>The decoder first reads the next element into a <a href="DOM.html">DOM</a> structure and then tries to decode it with the  decoder of each member type, from left to right. The first successful attempt determines the result.  So, if more than one member type can decode a given element (e.g. with <code>Long | Int</code>), the one further to the left  wins.  If none of the member types matches, decoding fails with an error listing the reasons of all failed attempts.</dd>
+</dl>
+<p>Since decoding goes through an intermediate DOM and possibly several decoding attempts it is noticeably slower than decoding a &ldquo;regular&rdquo; type. If decoding performance is important you should prefer <a href="../borer-derivation/index.html">derived ADT codecs</a>, which encode the type information explicitly.</p>
+<p>Union types work particularly well with <a href="supported-types.html">literal types</a>, e.g. for modelling a fixed set of allowed values:</p>
+<pre class="prettyprint"><button class="snippet-button copy-snippet" title="Copy snippet to clipboard">copy</button><a class="snippet-button go-to-source" href="https://github.com/sirthias/borer/tree/master/site/src/test/scala/io/bullet/borer/site/CustomCodecsSpec.scala#L159-L167" target="_blank" title="Go to snippet source">source</a><code class="language-scala">import io.bullet.borer.Json
+
+type Switch = &quot;on&quot; | &quot;off&quot;
+
+Json.encode[Switch](&quot;on&quot;).toUtf8String ==&gt; &quot;\&quot;on\&quot;&quot;
+Json.decode(&quot;\&quot;off\&quot;&quot;.getBytes(&quot;UTF8&quot;)).to[Switch].value ==&gt; &quot;off&quot;
+
+// all other values are rejected
+Json.decode(&quot;\&quot;maybe\&quot;&quot;.getBytes(&quot;UTF8&quot;)).to[Switch].valueEither.isLeft ==&gt; true</code></pre>
 <h2><a href="#construction" name="construction" class="anchor"><span class="anchor-link"></span></a>&ldquo;Manual&rdquo; Construction</h2>
 <p>For full flexibility of how your type <code>T</code> is to be encoded in <a href="http://cbor.io/">CBOR</a>/<a href="http://json.org/">JSON</a> you can of course also write the respective <code>Encoder[T]</code> / <code>Decoder[T]</code> manually. This is done by explicitly defining how your type is to be written to a <code>Writer</code> and read from a <code>Reader</code>:</p>
-<pre class="prettyprint"><button class="snippet-button copy-snippet" title="Copy snippet to clipboard">copy</button><a class="snippet-button go-to-source" href="https://github.com/sirthias/borer/tree/v1.18.0/site/src/test/scala/io/bullet/borer/site/CustomCodecsSpec.scala#L61-L80" target="_blank" title="Go to snippet source">source</a><code class="language-scala">import io.bullet.borer.{Decoder, Encoder}
+<pre class="prettyprint"><button class="snippet-button copy-snippet" title="Copy snippet to clipboard">copy</button><a class="snippet-button go-to-source" href="https://github.com/sirthias/borer/tree/master/site/src/test/scala/io/bullet/borer/site/CustomCodecsSpec.scala#L82-L101" target="_blank" title="Go to snippet source">source</a><code class="language-scala">import io.bullet.borer.{Decoder, Encoder}
 
 class Person(val name: String, val age: Int)
 
@@ -300,17 +348,17 @@ given Decoder[Person] = Decoder { reader =&gt;
 <p>Also, very importantly, when deciding on an encoding logic for any type (i.e. how to represent the type with the available <a href="http://cbor.io/">CBOR</a>/<a href="http://json.org/">JSON</a> primitives) make sure to always encode it to exactly <strong>one</strong> data item! (Unless you know exactly, what you are doing.) All built-in encoders and decoders, e.g. for case classes, arrays, maps, etc., always assume that any object is written to exactly data item.</p>
 <p>So, if you need to write several values, wrap them in an array or map! And rather than writing no value at all write some kind of placeholder, like <code>null</code>, <code>undefined</code> or an empty array or map!</p></div>
 <p>To illustrate the point: The default codec for <code>Option[T]</code> for example encodes <code>Some[T]</code> to a single element array holding the encoding of <code>T</code>, and <code>None</code> to a zero-element (empty) array.</p>
-<p>While <em>borer</em> (by default) verifies that the <a href="http://cbor.io/">CBOR</a>/<a href="http://json.org/">JSON</a> created by your application is indeed valid and will thus catch any mistakes you made in this regard eventually, debugging structural problems can be a bit tedious since the error will often only be recognizable at the very end of the encoding or decoding process. Check out the section on <a href="debugging.html">Debugging</a> for more info how <em>borer</em> can support you in debugging (de)serialization issues.</p>
+<p>While <em>borer</em> always verifies that the <a href="http://cbor.io/">CBOR</a>/<a href="http://json.org/">JSON</a> created by your application is structurally valid and will thus catch any mistakes you made in this regard eventually, debugging structural problems can be a bit tedious since the error will often only be recognizable at the very end of the encoding or decoding process. Check out the section on <a href="debugging.html">Debugging</a> for more info how <em>borer</em> can support you in debugging (de)serialization issues.</p>
 <h3><a href="#reader-and-writer" name="reader-and-writer" class="anchor"><span class="anchor-link"></span></a>Reader and Writer</h3>
 <p>All pre-defined Encoders and Decoders, as well as the ones you might write yourself, describe how to encode or decode and object by operating on a <code>Writer</code> or <code>Reader</code>, respectively.</p>
-<p>The <code>Writer</code> (sources <a href="https://github.com/sirthias/borer/tree/v1.18.0/core/src/main/scala/io/bullet/borer/Writer.scala">here</a>) contains a largish number of methods (like <code>writeInt</code>, <code>writeString</code> or <code>writeArrayHeader</code>) that more or less directly write the respective data item to the output.<br> The <code>Reader</code> (sources <a href="https://github.com/sirthias/borer/tree/v1.18.0/core/src/main/scala/io/bullet/borer/Reader.scala">here</a>) contains the respective counterparts (like <code>readInt</code>, <code>readString</code> or <code>readArrayHeader</code>).</p>
+<p>The <code>Writer</code> (sources <a href="https://github.com/sirthias/borer/tree/master/core/src/main/scala/io/bullet/borer/Writer.scala">here</a>) contains a largish number of methods (like <code>writeInt</code>, <code>writeString</code> or <code>writeArrayHeader</code>) that more or less directly write the respective data item to the output.<br> The <code>Reader</code> (sources <a href="https://github.com/sirthias/borer/tree/master/core/src/main/scala/io/bullet/borer/Reader.scala">here</a>) contains the respective counterparts (like <code>readInt</code>, <code>readString</code> or <code>readArrayHeader</code>).</p>
 <p>The <code>Writer</code> and <code>Reader</code> operate directly on the respective <code>Output</code> and <code>Input</code> data &ldquo;streams&rdquo; and simply cause the respective low-level &ldquo;primitive&rdquo; to be written or read. This means, that the logic working with them has to have at least a basic understanding of the rules governing how these primitives can be or must be combined in order to produce valid output.</p>
 <p>For example, an &ldquo;indefinite-length array&rdquo; (in <a href="http://cbor.io/">CBOR</a> terminology) is written by first calling <code>writer.writeArrayStart()</code>, then writing all the elements (recursively descending into any nested structures) and finally &ldquo;closing&rdquo; the array with <code>writer.writeBreak()</code>.</p>
 <p>On the reading side this is mirrored by first having to call <code>reader.readArrayStart()</code>, then reading all the elements (recursively decoding nested structures) and finally consuming the &ldquo;closing&rdquo; with <code>reader.readBreak()</code>.</p>
-<p>While <em>borer</em> implements validation logic (enabled by default), which verifies the structural integrity of all produced and consumed data, there are no static (type-level, i.e. compile-time) checks that catch you, when you forget to write or read the BREAK primitive at the end!</p>
+<p>While <em>borer</em> always validates the structural integrity of all produced and consumed data (for <a href="http://cbor.io/">CBOR</a> as well as <a href="http://json.org/">JSON</a>), there are no static (type-level, i.e. compile-time) checks that catch you, when you forget to write or read the BREAK primitive at the end!</p>
 <p>When consuming <a href="http://cbor.io/">CBOR</a> data during decoding the <code>Reader</code> gives you one-element look-ahead. This means that you can &ldquo;see&rdquo; the kind of the next data item (primitive) that is available <em>before</em> reading it, which is often very helpful.</p>
 <p>For example, here is an potential <code>Decoder[Either[String, Int]]</code>:</p>
-<pre class="prettyprint"><button class="snippet-button copy-snippet" title="Copy snippet to clipboard">copy</button><a class="snippet-button go-to-source" href="https://github.com/sirthias/borer/tree/v1.18.0/site/src/test/scala/io/bullet/borer/site/CustomCodecsSpec.scala#L94-L101" target="_blank" title="Go to snippet source">source</a><code class="language-scala">import io.bullet.borer.Decoder
+<pre class="prettyprint"><button class="snippet-button copy-snippet" title="Copy snippet to clipboard">copy</button><a class="snippet-button go-to-source" href="https://github.com/sirthias/borer/tree/master/site/src/test/scala/io/bullet/borer/site/CustomCodecsSpec.scala#L115-L122" target="_blank" title="Go to snippet source">source</a><code class="language-scala">import io.bullet.borer.Decoder
 
 given Decoder[Either[String, Int]] =
   Decoder { reader =&gt;
@@ -318,15 +366,73 @@ given Decoder[Either[String, Int]] =
     else if (reader.hasInt) Right(reader.readInt())
     else reader.unexpectedDataItem(expected = &quot;`String` or `Int`&quot;)
   }</code></pre>
+<h3><a href="#raw-bytes" name="raw-bytes" class="anchor"><span class="anchor-link"></span></a>Raw Bytes</h3>
+<p>Sometimes you need access to the exact bytes a value was decoded from, e.g. because they are hashed or signed and therefore must be preserved exactly, even if they are not the canonical encoding <em>borer</em> would produce itself.</p>
+<p>For this the <code>Reader</code> offers <code>readWithRawBytes[T]()</code>, which decodes a value and also returns the raw (still encoded) bytes it was read from, as well as <code>readElementAsRawBytes()</code>, which simply skips the next element and returns its bytes. (The lower-level <code>rawBytesOfLastValue(preElementCursor)</code> is also available.)<br> On the writing side <code>writer.writeValueAsRawBytes(bytes)</code> writes the given bytes to the output as is. They must contain exactly one complete element in the respective format (<a href="http://cbor.io/">CBOR</a> or <a href="http://json.org/">JSON</a>), which is counted as such during validation, but not checked for structural integrity itself.</p>
+<p>Here is an example of how this can be used to round-trip values with their exact original encoding:</p>
+<pre class="prettyprint"><button class="snippet-button copy-snippet" title="Copy snippet to clipboard">copy</button><a class="snippet-button go-to-source" href="https://github.com/sirthias/borer/tree/master/site/src/test/scala/io/bullet/borer/site/CustomCodecsSpec.scala#L198-L222" target="_blank" title="Go to snippet source">source</a><code class="language-scala">import io.bullet.borer.{Cbor, Decoder, Encoder}
+
+// a value together with the exact bytes it was decoded from
+final case class KeepRaw[A](value: A, raw: Array[Byte])
+
+object KeepRaw {
+  given [A: Decoder]: Decoder[KeepRaw[A]] =
+    Decoder { reader =&gt;
+      val (value, raw) = reader.readWithRawBytes[A]()
+      KeepRaw(value, raw)
+    }
+
+  // re-encodes the value with exactly its original bytes
+  given [A]: Encoder[KeepRaw[A]] =
+    Encoder((writer, x) =&gt; writer.writeValueAsRawBytes(x.raw))
+}
+
+// the CBOR encoding of `Vector(1, 2)` with the Ints using non-minimal encodings
+val bytes = hex&quot;82&quot; ++ hex&quot;1801&quot; ++ hex&quot;190002&quot;
+
+val decoded = Cbor.decode(bytes).to[Vector[KeepRaw[Int]]].value
+decoded.map(_.value) ==&gt; Vector(1, 2)
+
+// a regular re-encoding would produce `hex&quot;820102&quot;`, but `KeepRaw` preserves the original bytes
+Cbor.encode(decoded).toByteArray ==&gt; bytes</code></pre><div class="callout note "><div class="callout-title">Note</div>
+<p>Reading raw bytes requires random access to the underlying input bytes, which is available for inputs from byte arrays, <code>ByteBuffer</code>s as well as (with the respective compat modules) akka/pekko <code>ByteString</code>s and scodec <code>ByteVector</code>s. Streaming inputs (like <code>InputStream</code>s, files or iterators) are not supported and cause a <code>Borer.Error.Unsupported</code>. For <a href="http://json.org/">JSON</a> the raw bytes do not include any surrounding whitespace.</p></div>
+<h2><a href="#custom-context-objects" name="custom-context-objects" class="anchor"><span class="anchor-link"></span></a>Custom Context Objects</h2>
+<p>Sometimes your encoding or decoding logic depends on information that is only available at runtime and that you&rsquo;d rather not pass around via global state or implicit parameters, e.g. some kind of user preference or a lookup table.</p>
+<p>For this purpose you can attach a custom context object to an encoding or decoding run with <code>withContext(...)</code>. Your encoders and decoders can then access it via the <code>config</code> member of the <code>Writer</code> and <code>Reader</code>, either untyped as <code>config.rawContext</code> (which is <code>null</code> if no context is set) or typed as <code>config.contextAs[A]</code>, which gives you an <code>Option[A]</code> that is only defined if a context object of type <code>A</code> is set.</p>
+<p>For example, with these definitions:</p>
+<pre class="prettyprint"><button class="snippet-button copy-snippet" title="Copy snippet to clipboard">copy</button><a class="snippet-button go-to-source" href="https://github.com/sirthias/borer/tree/master/site/src/test/scala/io/bullet/borer/site/CustomCodecsSpec.scala#L22-L25" target="_blank" title="Go to snippet source">source</a><code class="language-scala">// a custom context object, which our encoder and decoder can make use of
+final class Units(val perMeter: Int)
+
+final case class Distance(meters: Double)</code></pre>
+<p>you can use a context object like this:</p>
+<pre class="prettyprint"><button class="snippet-button copy-snippet" title="Copy snippet to clipboard">copy</button><a class="snippet-button go-to-source" href="https://github.com/sirthias/borer/tree/master/site/src/test/scala/io/bullet/borer/site/CustomCodecsSpec.scala#L175-L192" target="_blank" title="Go to snippet source">source</a><code class="language-scala">import io.bullet.borer.{Cbor, Decoder, Encoder}
+
+given Encoder[Distance] = Encoder { (writer, distance) =&gt;
+  val perMeter = writer.config.contextAs[Units].fold(1)(_.perMeter)
+  writer.writeDouble(distance.meters * perMeter)
+}
+
+given Decoder[Distance] = Decoder { reader =&gt;
+  val perMeter = reader.config.contextAs[Units].fold(1)(_.perMeter)
+  Distance(reader.readDouble() / perMeter)
+}
+
+val centimeters = new Units(100)
+
+val bytes = Cbor.encode(Distance(1.5)).withContext(centimeters).toByteArray
+Cbor.decode(bytes).to[Double].value ==&gt; 150.0 // the raw encoding is in centimeters
+
+Cbor.decode(bytes).withContext(centimeters).to[Distance].value ==&gt; Distance(1.5)</code></pre>
+<p><code>withContext</code> is available for encoding, decoding as well as transcoding. Internally it simply sets the <code>rawContext</code> member of the currently configured <code>EncodingConfig</code> / <code>DecodingConfig</code>. Therefore, a call to <code>withConfig</code> <em>after</em> <code>withContext</code> overrides the context again, so make sure to call <code>withContext</code> last.</p>
 </div>
 <div>
-<a href="https://github.com/sirthias/borer/tree/v1.18.0/site/src/main/paradox/borer-core/custom-types.md" title="Edit this page" class="md-source-file md-edit">
+<a href="https://github.com/sirthias/borer/tree/master/site/src/main/paradox/borer-core/custom-types.md" title="Edit this page" class="md-source-file md-edit">
 Edit this page
 </a>
 </div>
 <div class="print-only">
 <span class="md-source-file md-version">
-1.18.0
+2.0.0-RC1
 </span>
 </div>
 </article>
@@ -373,7 +479,7 @@ Copyright (C) 2019-2026 Mathias Doenitz
 Powered by
 <a href="https://github.com/lightbend/paradox">Paradox</a>
 and
-<a href="https://jonas.github.io/paradox-material-theme/">Paradox Material Theme</a>
+<a href="https://sbt.github.io/sbt-paradox-material-theme/">Paradox Material Theme</a>
 
 </div>
 <div class="md-footer-social">

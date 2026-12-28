@@ -4,8 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="x-ua-compatible" content="ie=edge">
-<meta name="description" content="CBOR and JSON (de)serialization in Scala">
-<meta name="generator" content="Paradox, paradox-material-theme=0.7.0, mkdocs-material=3.0.3">
+<meta name="generator" content="Paradox, paradox-material-theme=0.8.0, mkdocs-material=3.0.3">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="borer">
 
 <meta name="lang:clipboard.copy" content="Copy to clipboard">
 <meta name="lang:clipboard.copied" content="Copied to clipboard">
@@ -19,8 +20,11 @@
 
 
 <meta name="description" content="CBOR and JSON (de)serialization in Scala">
+<meta property="og:description" content="CBOR and JSON (de)serialization in Scala">
+<meta name="twitter:card" content="summary">
 <link rel="shortcut icon" href="../assets/images/favicon.ico">
 <title>JSON Performance · borer</title>
+<meta property="og:title" content="JSON Performance · borer">
 <link rel="stylesheet" href="../assets/stylesheets/application.451f80e5.css">
 <link rel="stylesheet" href="../assets/stylesheets/application-palette.22915126.css">
 <meta name="theme-color" content="#3f51b5" />
@@ -163,6 +167,7 @@ sirthias/borer/
     <li><a href="../borer-derivation/array-based.html" class="page">Array-Based Codecs</a></li>
     <li><a href="../borer-derivation/map-based.html" class="page">Map-Based Codecs</a></li>
     <li><a href="../borer-derivation/type-ids.html" class="page">Type IDs</a></li>
+    <li><a href="../borer-derivation/config.html" class="page">Derivation Configuration</a></li>
     <li><a href="../borer-derivation/faq.html" class="page">Derivation FAQ</a></li>
   </ul></li>
   <li><a href="../borer-compat-akka.html" class="page"><code>borer-compat-akka</code></a></li>
@@ -172,6 +177,7 @@ sirthias/borer/
   <li><a href="../borer-compat-scodec.html" class="page"><code>borer-compat-scodec</code></a></li>
   <li><a href="../project/index.html" class="page">Project Info</a>
   <ul>
+    <li><a href="../project/migration-2.0.html" class="page">Migrating from 1.x to 2.0</a></li>
     <li><a href="../project/license.html" class="page">License</a></li>
     <li><a href="../project/changelog.html" class="page">Changelog</a></li>
     <li><a href="../project/references.html" class="page">References</a></li>
@@ -185,7 +191,7 @@ sirthias/borer/
 <ul style="display: none">
 <li class="md-nav__item md-version" id="project.version">
 <label class="md-nav__link" for="__version">
-<i class="md-icon" title="Version">label_outline</i> 1.18.0
+<i class="md-icon" title="Version">label_outline</i> 2.0.0-RC1
 </label>
 </li>
 </ul>
@@ -197,40 +203,48 @@ sirthias/borer/
 <div class="md-content__searchable">
 <h1><a href="#json-performance" name="json-performance" class="anchor"><span class="anchor-link"></span></a>JSON Performance</h1>
 <p><em>borer</em> comes with a fast JSON parser optimized for modern superscalar 64-bit CPUs, which performs quite well when compared to other popular JSON libraries in the scala eco-system when it comes to transforming raw JSON-bytes into a case-class based data model.</p>
-<p>A <a href="https://github.com/sirthias/borer/tree/v1.18.0/benchmarks/src/main/resources">benchmark against 18 real-world JSON data examples</a> from a diverse set of sources shows that <em>borer</em>&rsquo;s JSON parsing infrastructure outperforms <a href="https://circe.github.io/circe/">Circe</a> (for example) by more than a factor of two, on average:</p><div id="benchmark-results">
+<p>A <a href="https://github.com/sirthias/borer/tree/master/benchmarks/src/main/resources">benchmark against 18 real-world JSON data examples</a> from a diverse set of sources shows that <em>borer</em>&rsquo;s JSON parsing infrastructure outperforms <a href="https://circe.github.io/circe/">Circe</a> and <a href="https://com-lihaoyi.github.io/upickle/">µPickle</a> by more than a factor of two and <a href="https://github.com/FasterXML/jackson-module-scala">Jackson</a> by about 37%, on average. Only <a href="https://github.com/plokhotnyuk/jsoniter-scala">jsoniter-scala</a>, which is laser-focused on raw speed, is faster:</p><div id="benchmark-results">
 <p><img src="../assets/images/benchmark-results.svg" alt="Benchmark Results" /></p></div>
 <p>This is the benchmark setup:</p>
 <dl>
   <dt>Task</dt>
-  <dd>Decode 18 files from raw <a href="http://json.org/">JSON</a> bytes into a respective  <a href="https://github.com/sirthias/borer/tree/v1.18.0/benchmarks/src/main/scala/io/bullet/borer/benchmarks/Model.scala">case-class based data model</a>  generated with <a href="https://transform.now.sh/json-to-scala-case-class/">https://transform.now.sh/json-to-scala-case-class/</a></dd>
+  <dd>Decode 18 files from raw <a href="http://json.org/">JSON</a> bytes into a respective  <a href="https://github.com/sirthias/borer/tree/master/benchmarks/src/main/scala/io/bullet/borer/benchmarks/Model.scala">case-class based data model</a></dd>
+  <dt>Libraries</dt>
+  <dd><em>borer</em> 2.0.0 (pre-release snapshot at commit <code>2ede96a</code>), <a href="https://circe.github.io/circe/">Circe</a> 0.14.17, <a href="https://com-lihaoyi.github.io/upickle/">µPickle</a> 4.4.3,  <a href="https://github.com/FasterXML/jackson-module-scala">Jackson</a> (<code>jackson-module-scala</code> with the Afterburner module) 3.3.0, <a href="https://github.com/plokhotnyuk/jsoniter-scala">jsoniter-scala</a> 2.43.0</dd>
   <dt>JMH Parameters</dt>
-  <dd><code>-wi 10 -i 10 -t 4 -f 4</code></dd>
+  <dd><code>-f 3 -t 1 -wi 15 -w 2s -i 8 -r 2s</code></dd>
   <dt>JVM</dt>
-  <dd>Java HotSpot(TM) 64-Bit GraalVM EE 19.2.1</dd>
-  <dt>Memory Settings</dt>
-  <dd><code>-Xms4096m -Xmx4096m</code></dd>
+  <dd>OpenJDK 64-Bit Server VM Temurin-26.0.2.1+1</dd>
+  <dt>JVM Settings</dt>
+  <dd><code>-Xms2g -Xmx2g -XX:NewSize=1g -XX:MaxNewSize=1g -XX:MaxInlineLevel=18 -XX:+UseParallelGC -XX:+AlwaysPreTouch</code>  (see <a href="https://github.com/sirthias/borer/tree/master/benchmarks/src/main/scala/io/bullet/borer/benchmarks/AbstractBenchmarks.scala">AbstractBenchmarks.scala</a>)</dd>
   <dt>Scala Version</dt>
-  <dd>2.12.10</dd>
+  <dd>3.9.0</dd>
   <dt>Operating System</dt>
-  <dd>Ubuntu 18.04.2 LTS</dd>
+  <dd>Debian 13 (KVM virtual machine)</dd>
   <dt>CPU</dt>
-  <dd>2 x Intel Xeon E5-2665 2.4 - 3.1 GHz (Octa-core)</dd>
+  <dd>AMD EPYC-Milan, 2 vCPUs (one physical core with SMT)</dd>
+  <dt>Raw Results</dt>
+  <dd><a href="https://github.com/sirthias/borer/tree/master/benchmarks/results/2026-12-08_2ede96a-borer-only.json">2026-12-08_2ede96a-borer-only.json</a> (_borer_) and  <a href="https://github.com/sirthias/borer/tree/master/benchmarks/results/2026-11-17_6b921a8.json">2026-11-17_6b921a8.json</a> (all other libraries), each with a  <code>.meta.txt</code> file describing the exact setup</dd>
 </dl>
-<p>The <code>benchmarks</code> SBT sub project contains everything you need to run the benchmarks yourself. This SBT command will produce a JSON file holding all results:</p>
-<pre><code>jmh:run io.bullet.borer.benchmarks.* -wi 10 -i 10 -t 4 -f 4 -foe true -rf json -rff results/my_results.json  
+<p>The <code>benchmarks</code> SBT sub project contains everything you need to run the benchmarks yourself. This SBT command runs the model benchmarks (the basis of the chart above) for all libraries and produces a JSON file holding all results in the <code>benchmarks/results</code> folder:</p>
+<pre><code>sbt &quot;benchmarks/Jmh/run -f 3 -t 1 -wi 15 -w 2s -i 8 -r 2s -rf json -rff benchmarks/results/my_results.json io\.bullet\.borer\.benchmarks\.[A-Za-z]+ModelBenchmark\.&quot;
 </code></pre><div class="callout note "><div class="callout-title">Note</div>
-<p>This &ldquo;full&rdquo; benchmark will run for more than 4 days!</p></div>
-<p>Since interpreting the results can be a bit tedious <em>borer</em> comes with some simple analysis logic that can be invoked with the <code>benchmarkResults</code> SBT command. It will show you a synthesis of all benchmark results currently living in the <code>benchmarks/results</code> folder.</p><div class="callout warning "><div class="callout-title">Warning</div>
-<p>The <code>benchmarks/results</code> folder already contains the results of the last &ldquo;official&rdquo; benchmarking runs. (<a href="https://github.com/sirthias/borer/tree/v1.18.0/benchmarks/results">here</a>)<br> When you run your own benchmarks you should first remove these &ldquo;official&rdquo; <code>.json</code> files since benchmark results are not comparable when run on non-identical machines!</p></div>
+<p>This benchmark will run for about 11 hours!</p></div>
+<p>Since interpreting the results can be a bit tedious <em>borer</em> comes with some simple analysis logic that can be invoked with the <code>benchmarkResults</code> SBT command. It computes the speed-up factors of <em>borer</em> over the other libraries (for encoding as well as decoding) from the result files in the <code>benchmarks/results</code> folder:</p>
+<pre><code>sbt &quot;project benchmarks;benchmarkResults;project /&quot;                  # newest result file only
+sbt &quot;project benchmarks;benchmarkResults my_results;project /&quot;       # a specific result file
+sbt &quot;project benchmarks;benchmarkResults 2026-*;project /&quot;           # several files (results are combined)
+</code></pre><div class="callout warning "><div class="callout-title">Warning</div>
+<p>The <code>benchmarks/results</code> folder already contains the results of the last &ldquo;official&rdquo; benchmarking runs (<a href="https://github.com/sirthias/borer/tree/master/benchmarks/results">here</a>).<br> Benchmark results are not comparable when run on non-identical machines (or with a different JVM or different JMH settings), so don&rsquo;t combine your own results with the &ldquo;official&rdquo; ones!</p></div>
 </div>
 <div>
-<a href="https://github.com/sirthias/borer/tree/v1.18.0/site/src/main/paradox/borer-core/JSON-performance.md" title="Edit this page" class="md-source-file md-edit">
+<a href="https://github.com/sirthias/borer/tree/master/site/src/main/paradox/borer-core/JSON-performance.md" title="Edit this page" class="md-source-file md-edit">
 Edit this page
 </a>
 </div>
 <div class="print-only">
 <span class="md-source-file md-version">
-1.18.0
+2.0.0-RC1
 </span>
 </div>
 </article>
@@ -277,7 +291,7 @@ Copyright (C) 2019-2026 Mathias Doenitz
 Powered by
 <a href="https://github.com/lightbend/paradox">Paradox</a>
 and
-<a href="https://jonas.github.io/paradox-material-theme/">Paradox Material Theme</a>
+<a href="https://sbt.github.io/sbt-paradox-material-theme/">Paradox Material Theme</a>
 
 </div>
 <div class="md-footer-social">

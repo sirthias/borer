@@ -4,8 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="x-ua-compatible" content="ie=edge">
-<meta name="description" content="CBOR and JSON (de)serialization in Scala">
-<meta name="generator" content="Paradox, paradox-material-theme=0.7.0, mkdocs-material=3.0.3">
+<meta name="generator" content="Paradox, paradox-material-theme=0.8.0, mkdocs-material=3.0.3">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="borer">
 
 <meta name="lang:clipboard.copy" content="Copy to clipboard">
 <meta name="lang:clipboard.copied" content="Copied to clipboard">
@@ -19,8 +20,11 @@
 
 
 <meta name="description" content="CBOR and JSON (de)serialization in Scala">
+<meta property="og:description" content="CBOR and JSON (de)serialization in Scala">
+<meta name="twitter:card" content="summary">
 <link rel="shortcut icon" href="../assets/images/favicon.ico">
 <title>Derivation Basics · borer</title>
+<meta property="og:title" content="Derivation Basics · borer">
 <link rel="stylesheet" href="../assets/stylesheets/application.451f80e5.css">
 <link rel="stylesheet" href="../assets/stylesheets/application-palette.22915126.css">
 <meta name="theme-color" content="#3f51b5" />
@@ -163,6 +167,7 @@ sirthias/borer/
     <li><a href="../borer-derivation/array-based.html" class="page">Array-Based Codecs</a></li>
     <li><a href="../borer-derivation/map-based.html" class="page">Map-Based Codecs</a></li>
     <li><a href="../borer-derivation/type-ids.html" class="page">Type IDs</a></li>
+    <li><a href="../borer-derivation/config.html" class="page">Derivation Configuration</a></li>
     <li><a href="../borer-derivation/faq.html" class="page">Derivation FAQ</a></li>
   </ul></li>
   <li><a href="../borer-compat-akka.html" class="page"><code>borer-compat-akka</code></a></li>
@@ -172,6 +177,7 @@ sirthias/borer/
   <li><a href="../borer-compat-scodec.html" class="page"><code>borer-compat-scodec</code></a></li>
   <li><a href="../project/index.html" class="page">Project Info</a>
   <ul>
+    <li><a href="../project/migration-2.0.html" class="page">Migrating from 1.x to 2.0</a></li>
     <li><a href="../project/license.html" class="page">License</a></li>
     <li><a href="../project/changelog.html" class="page">Changelog</a></li>
     <li><a href="../project/references.html" class="page">References</a></li>
@@ -194,7 +200,7 @@ sirthias/borer/
 <ul style="display: none">
 <li class="md-nav__item md-version" id="project.version">
 <label class="md-nav__link" for="__version">
-<i class="md-icon" title="Version">label_outline</i> 1.18.0
+<i class="md-icon" title="Version">label_outline</i> 2.0.0-RC1
 </label>
 </li>
 </ul>
@@ -232,6 +238,7 @@ sirthias/borer/
 <p>As the name implies the difference between these two encoding strategies lies in the type of the underlying structure that class instances are serialized to.</p>
 <p>The <a href="array-based.html">Array-Based Codecs</a> render class instances into arrays where each member is identified merely via its positional index. This is more efficient than <a href="map-based.html">Map-Based</a> encoding, with regard to both runtime performance and storage requirements.</p>
 <p>The <a href="map-based.html">Map-Based Codecs</a> on the other hand render class members as named map entries, which has the the benefit that the wire format is more descriptive, not dependent on ordering and even allows for missing and default members.</p>
+<p>Certain aspects of the derived codecs (like the naming of members and type IDs) can be customized, see the chapter on <a href="config.html">Derivation Configuration</a> for details.</p>
 <h2><a href="#semi-automatic-derivation" name="semi-automatic-derivation" class="anchor"><span class="anchor-link"></span></a>Semi-Automatic Derivation</h2>
 <p>Once you have the respective import for <a href="array-based.html">Array-Based</a> or <a href="map-based.html">Map-Based Codecs</a> derivation in scope the following macros for semi-automatic derivation are available:</p>
 <ul>
@@ -249,13 +256,13 @@ sirthias/borer/
   <li><code>deriveAllCodecs[T]</code>, which derives a <code>Codec[T]</code>, i.e. an <code>Encoder[T]</code> as well as a <code>Decoder[T]</code></li>
 </ul>
 <p>To understand what these macros do consider this simple example:</p>
-<pre class="prettyprint"><button class="snippet-button copy-snippet" title="Copy snippet to clipboard">copy</button><a class="snippet-button go-to-source" href="https://github.com/sirthias/borer/tree/v1.18.0/site/src/test/scala/io/bullet/borer/site/DerivationSpec.scala#L79-L83" target="_blank" title="Go to snippet source">source</a><code class="language-scala">sealed trait Animal
+<pre class="prettyprint"><button class="snippet-button copy-snippet" title="Copy snippet to clipboard">copy</button><a class="snippet-button go-to-source" href="https://github.com/sirthias/borer/tree/master/site/src/test/scala/io/bullet/borer/site/DerivationSpec.scala#L79-L83" target="_blank" title="Go to snippet source">source</a><code class="language-scala">sealed trait Animal
 case class Dog(age: Int, name: String)                      extends Animal
 case class Cat(weight: Double, color: String, home: String) extends Animal
 case class Fish(color: String)                              extends Animal
 case object Yeti                                            extends Animal</code></pre>
 <p>With semi-automatic derivation you&rsquo;d have to explicitly call a derivation macro <em>for each</em> sub-type individually:</p>
-<pre class="prettyprint"><button class="snippet-button copy-snippet" title="Copy snippet to clipboard">copy</button><a class="snippet-button go-to-source" href="https://github.com/sirthias/borer/tree/v1.18.0/site/src/test/scala/io/bullet/borer/site/DerivationSpec.scala#L88-L97" target="_blank" title="Go to snippet source">source</a><code class="language-scala">import io.bullet.borer.Codec
+<pre class="prettyprint"><button class="snippet-button copy-snippet" title="Copy snippet to clipboard">copy</button><a class="snippet-button go-to-source" href="https://github.com/sirthias/borer/tree/master/site/src/test/scala/io/bullet/borer/site/DerivationSpec.scala#L88-L97" target="_blank" title="Go to snippet source">source</a><code class="language-scala">import io.bullet.borer.Codec
 import io.bullet.borer.derivation.MapBasedCodecs.*
 
 given Codec[Animal] = {
@@ -267,13 +274,13 @@ given Codec[Animal] = {
 }</code></pre>
 <p>This gives you full control but can be a bit tedious for larger ADT hierarchies.</p>
 <p>Fully-automatic derivation on the other hand lets you reduce the boilerplate to a minimum by generating the calls to the derivation macro for each ADT sub-type automatically, so you only need to write a single line: </p>
-<pre class="prettyprint"><button class="snippet-button copy-snippet" title="Copy snippet to clipboard">copy</button><a class="snippet-button go-to-source" href="https://github.com/sirthias/borer/tree/v1.18.0/site/src/test/scala/io/bullet/borer/site/DerivationSpec.scala#L112-L115" target="_blank" title="Go to snippet source">source</a><code class="language-scala">import io.bullet.borer.Codec
+<pre class="prettyprint"><button class="snippet-button copy-snippet" title="Copy snippet to clipboard">copy</button><a class="snippet-button go-to-source" href="https://github.com/sirthias/borer/tree/master/site/src/test/scala/io/bullet/borer/site/DerivationSpec.scala#L112-L115" target="_blank" title="Go to snippet source">source</a><code class="language-scala">import io.bullet.borer.Codec
 import io.bullet.borer.derivation.MapBasedCodecs.*
 
 given Codec[Animal] = deriveAllCodecs[Animal]</code></pre>
 <h2><a href="#derivation-via-derives" name="derivation-via-derives" class="anchor"><span class="anchor-link"></span></a>Derivation via <code>derives</code></h2>
 <p><em>borer</em> also supports Scala 3&rsquo;s new <code>derives</code> clause, which allows for a very succinct definition of <code>Encoder</code>, <code>Decoder</code> and <code>Codec</code> instances:</p>
-<pre class="prettyprint"><button class="snippet-button copy-snippet" title="Copy snippet to clipboard">copy</button><a class="snippet-button go-to-source" href="https://github.com/sirthias/borer/tree/v1.18.0/site/src/test/scala/io/bullet/borer/site/DerivationSpec.scala#L128-L135" target="_blank" title="Go to snippet source">source</a><code class="language-scala">import io.bullet.borer.{Codec, Json}
+<pre class="prettyprint"><button class="snippet-button copy-snippet" title="Copy snippet to clipboard">copy</button><a class="snippet-button go-to-source" href="https://github.com/sirthias/borer/tree/master/site/src/test/scala/io/bullet/borer/site/DerivationSpec.scala#L128-L135" target="_blank" title="Go to snippet source">source</a><code class="language-scala">import io.bullet.borer.{Codec, Json}
 import io.bullet.borer.derivation.MapBasedCodecs.*
 
 case class Color(r: Int, g: Int, b: Int) derives Codec
@@ -283,7 +290,7 @@ val color = Color(255, 0, 0)
 Json.encode(color).toUtf8String ==&gt; &quot;&quot;&quot;{&quot;r&quot;:255,&quot;g&quot;:0,&quot;b&quot;:0}&quot;&quot;&quot;</code></pre>
 <p>The <code>derives Codec</code> clause automatically generates a respective <code>given</code> instance in the type companion object with a <code>deriveCodec</code> call to either <code>MapBasedCodecs</code>, <code>CompactMapBasedCodecs</code> or <code>ArrayBasedCodecs</code>, depending on what you have imported. (With <code>derives Encoder</code>, <code>derives Decoder</code> or <code>derives Encoder, Decoder</code> the same holds true analogously.)</p>
 <p>The snippet above is therefore equivalent to this one:</p>
-<pre class="prettyprint"><button class="snippet-button copy-snippet" title="Copy snippet to clipboard">copy</button><a class="snippet-button go-to-source" href="https://github.com/sirthias/borer/tree/v1.18.0/site/src/test/scala/io/bullet/borer/site/DerivationSpec.scala#L141-L151" target="_blank" title="Go to snippet source">source</a><code class="language-scala">import io.bullet.borer.{Codec, Json}
+<pre class="prettyprint"><button class="snippet-button copy-snippet" title="Copy snippet to clipboard">copy</button><a class="snippet-button go-to-source" href="https://github.com/sirthias/borer/tree/master/site/src/test/scala/io/bullet/borer/site/DerivationSpec.scala#L141-L151" target="_blank" title="Go to snippet source">source</a><code class="language-scala">import io.bullet.borer.{Codec, Json}
 import io.bullet.borer.derivation.MapBasedCodecs.*
 
 case class Color(r: Int, g: Int, b: Int)
@@ -303,7 +310,7 @@ Json.encode(color).toUtf8String ==&gt; &quot;&quot;&quot;{&quot;r&quot;:255,&quo
   <li><code>derives Codec.All</code></li>
 </ul>
 <p>Here is an example:</p>
-<pre class="prettyprint"><button class="snippet-button copy-snippet" title="Copy snippet to clipboard">copy</button><a class="snippet-button go-to-source" href="https://github.com/sirthias/borer/tree/v1.18.0/site/src/test/scala/io/bullet/borer/site/DerivationSpec.scala#L157-L167" target="_blank" title="Go to snippet source">source</a><code class="language-scala">import io.bullet.borer.{Codec, Json}
+<pre class="prettyprint"><button class="snippet-button copy-snippet" title="Copy snippet to clipboard">copy</button><a class="snippet-button go-to-source" href="https://github.com/sirthias/borer/tree/master/site/src/test/scala/io/bullet/borer/site/DerivationSpec.scala#L157-L167" target="_blank" title="Go to snippet source">source</a><code class="language-scala">import io.bullet.borer.{Codec, Json}
 import io.bullet.borer.derivation.MapBasedCodecs.*
 
 enum Body derives Codec.All:
@@ -315,7 +322,7 @@ val body: Body = Body.Asteroid(1.23)
 // Json.encode(body).toByteArray or
 Json.encode(body).toUtf8String ==&gt; &quot;&quot;&quot;{&quot;Asteroid&quot;:{&quot;mass&quot;:1.23}}&quot;&quot;&quot;</code></pre>
 <p>And this is what the <code>derives Codec.All</code> clause generates:</p>
-<pre class="prettyprint"><button class="snippet-button copy-snippet" title="Copy snippet to clipboard">copy</button><a class="snippet-button go-to-source" href="https://github.com/sirthias/borer/tree/v1.18.0/site/src/test/scala/io/bullet/borer/site/DerivationSpec.scala#L173-L181" target="_blank" title="Go to snippet source">source</a><code class="language-scala">import io.bullet.borer.Codec
+<pre class="prettyprint"><button class="snippet-button copy-snippet" title="Copy snippet to clipboard">copy</button><a class="snippet-button go-to-source" href="https://github.com/sirthias/borer/tree/master/site/src/test/scala/io/bullet/borer/site/DerivationSpec.scala#L173-L181" target="_blank" title="Go to snippet source">source</a><code class="language-scala">import io.bullet.borer.Codec
 import io.bullet.borer.derivation.MapBasedCodecs.*
 
 enum Body:
@@ -326,13 +333,13 @@ object Body:
   given Codec[Body] = deriveAllCodecs</code></pre>
 </div>
 <div>
-<a href="https://github.com/sirthias/borer/tree/v1.18.0/site/src/main/paradox/borer-derivation/basics.md" title="Edit this page" class="md-source-file md-edit">
+<a href="https://github.com/sirthias/borer/tree/master/site/src/main/paradox/borer-derivation/basics.md" title="Edit this page" class="md-source-file md-edit">
 Edit this page
 </a>
 </div>
 <div class="print-only">
 <span class="md-source-file md-version">
-1.18.0
+2.0.0-RC1
 </span>
 </div>
 </article>
@@ -379,7 +386,7 @@ Copyright (C) 2019-2026 Mathias Doenitz
 Powered by
 <a href="https://github.com/lightbend/paradox">Paradox</a>
 and
-<a href="https://jonas.github.io/paradox-material-theme/">Paradox Material Theme</a>
+<a href="https://sbt.github.io/sbt-paradox-material-theme/">Paradox Material Theme</a>
 
 </div>
 <div class="md-footer-social">

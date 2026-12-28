@@ -4,8 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="x-ua-compatible" content="ie=edge">
-<meta name="description" content="CBOR and JSON (de)serialization in Scala">
-<meta name="generator" content="Paradox, paradox-material-theme=0.7.0, mkdocs-material=3.0.3">
+<meta name="generator" content="Paradox, paradox-material-theme=0.8.0, mkdocs-material=3.0.3">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="borer">
 
 <meta name="lang:clipboard.copy" content="Copy to clipboard">
 <meta name="lang:clipboard.copied" content="Copied to clipboard">
@@ -19,8 +20,11 @@
 
 
 <meta name="description" content="CBOR and JSON (de)serialization in Scala">
+<meta property="og:description" content="CBOR and JSON (de)serialization in Scala">
+<meta name="twitter:card" content="summary">
 <link rel="shortcut icon" href="../assets/images/favicon.ico">
 <title>Input, Output, ByteAccess · borer</title>
+<meta property="og:title" content="Input, Output, ByteAccess · borer">
 <link rel="stylesheet" href="../assets/stylesheets/application.451f80e5.css">
 <link rel="stylesheet" href="../assets/stylesheets/application-palette.22915126.css">
 <meta name="theme-color" content="#3f51b5" />
@@ -163,6 +167,7 @@ sirthias/borer/
     <li><a href="../borer-derivation/array-based.html" class="page">Array-Based Codecs</a></li>
     <li><a href="../borer-derivation/map-based.html" class="page">Map-Based Codecs</a></li>
     <li><a href="../borer-derivation/type-ids.html" class="page">Type IDs</a></li>
+    <li><a href="../borer-derivation/config.html" class="page">Derivation Configuration</a></li>
     <li><a href="../borer-derivation/faq.html" class="page">Derivation FAQ</a></li>
   </ul></li>
   <li><a href="../borer-compat-akka.html" class="page"><code>borer-compat-akka</code></a></li>
@@ -172,6 +177,7 @@ sirthias/borer/
   <li><a href="../borer-compat-scodec.html" class="page"><code>borer-compat-scodec</code></a></li>
   <li><a href="../project/index.html" class="page">Project Info</a>
   <ul>
+    <li><a href="../project/migration-2.0.html" class="page">Migrating from 1.x to 2.0</a></li>
     <li><a href="../project/license.html" class="page">License</a></li>
     <li><a href="../project/changelog.html" class="page">Changelog</a></li>
     <li><a href="../project/references.html" class="page">References</a></li>
@@ -194,7 +200,7 @@ sirthias/borer/
 <ul style="display: none">
 <li class="md-nav__item md-version" id="project.version">
 <label class="md-nav__link" for="__version">
-<i class="md-icon" title="Version">label_outline</i> 1.18.0
+<i class="md-icon" title="Version">label_outline</i> 2.0.0-RC1
 </label>
 </li>
 </ul>
@@ -225,8 +231,8 @@ sirthias/borer/
 <h1><a href="#input-output-byteaccess" name="input-output-byteaccess" class="anchor"><span class="anchor-link"></span></a><code>Input</code>, <code>Output</code>, <code>ByteAccess</code></h1>
 <p>In order to allow for seamless integration in all kinds of application environments <em>borer</em> abstracts over decoding input, encoding output as well as general &ldquo;chunks of bytes&rdquo; with three additional type classes <code>Input[T]</code>, <code>Output[T]</code> and <code>ByteAccess[T]</code>.</p>
 <h2><a href="#input" name="input" class="anchor"><span class="anchor-link"></span></a>Input</h2>
-<p>For decoding <em>borer</em> happily consumes any type for which an <code>Input.Provider[T]</code> is implicitly available, which is responsible for constructing an <a href="https://github.com/sirthias/borer/tree/v1.18.0/core/src/main/scala/io/bullet/borer/Input.scala">Input</a> from or around <code>T</code>:</p>
-<pre class="prettyprint"><button class="snippet-button copy-snippet" title="Copy snippet to clipboard">copy</button><a class="snippet-button go-to-source" href="https://github.com/sirthias/borer/tree/v1.18.0/core/src/main/scala/io/bullet/borer/Input.scala#L117-L124" target="_blank" title="Go to snippet source">source</a><code class="language-scala">/**
+<p>For decoding <em>borer</em> happily consumes any type for which an <code>Input.Provider[T]</code> is implicitly available, which is responsible for constructing an <a href="https://github.com/sirthias/borer/tree/master/core/src/main/scala/io/bullet/borer/Input.scala">Input</a> from or around <code>T</code>:</p>
+<pre class="prettyprint"><button class="snippet-button copy-snippet" title="Copy snippet to clipboard">copy</button><a class="snippet-button go-to-source" href="https://github.com/sirthias/borer/tree/master/core/src/main/scala/io/bullet/borer/Input.scala#L130-L137" target="_blank" title="Go to snippet source">source</a><code class="language-scala">/**
  * Responsible for converting an instance of [[T]]
  * to a respective [[Input]] instance.
  */
@@ -246,10 +252,11 @@ trait Provider[T]:
   <li><code>Iterator[T]</code>, provided that there is an <code>Input.Provider[T]</code> available implicitly</li>
 </ul>
 <p>The latter is a great way to consume large input in a streaming fashion, without having to load everything into memory at once. The <code>FromFileInput</code>, for example, relies on it to parse large files as an iteration of chunks.</p>
-<p>The <a href="https://github.com/sirthias/borer/tree/v1.18.0/core/src/main/scala/io/bullet/borer/Input.scala">Input</a> trait isn&rsquo;t particularly hard to implement, especially since it merely has to support single-pass access to the underlying bytes with minimal buffering and without random access.</p>
+<p>The <a href="https://github.com/sirthias/borer/tree/master/core/src/main/scala/io/bullet/borer/Input.scala">Input</a> trait isn&rsquo;t particularly hard to implement, especially since it merely has to support single-pass access to the underlying bytes with minimal buffering and without random access.</p>
+<p>The only exception is the optional <code>copyOfRange(start, end)</code> method, which gives access to already consumed bytes and is required for reading <a href="custom-types.html#raw-bytes">raw bytes</a>. It is implemented by all inputs with random access to their complete underlying data, i.e. the ones for <code>Array[Byte]</code>, <code>ByteBuffer</code>, akka/pekko <code>ByteString</code> and scodec <code>ByteVector</code>. All other inputs (and custom ones, which don&rsquo;t override it) throw a <code>Borer.Error.Unsupported</code>.</p>
 <h2><a href="#output" name="output" class="anchor"><span class="anchor-link"></span></a>Output</h2>
 <p>On the encoding side <em>borer</em> can either produce any type <code>T</code> for which an <code>Output.ToTypeProvider[T]</code> is available, or &ldquo;push&rdquo; the output into a value of type <code>T</code> if an <code>Output.ToValueProvider[T]</code> is available:</p>
-<pre class="prettyprint"><button class="snippet-button copy-snippet" title="Copy snippet to clipboard">copy</button><a class="snippet-button go-to-source" href="https://github.com/sirthias/borer/tree/v1.18.0/core/src/main/scala/io/bullet/borer/Output.scala#L59-L72" target="_blank" title="Go to snippet source">source</a><code class="language-scala">/**
+<pre class="prettyprint"><button class="snippet-button copy-snippet" title="Copy snippet to clipboard">copy</button><a class="snippet-button go-to-source" href="https://github.com/sirthias/borer/tree/master/core/src/main/scala/io/bullet/borer/Output.scala#L73-L86" target="_blank" title="Go to snippet source">source</a><code class="language-scala">/**
  * Responsible for providing an Output that produces instances of [[T]].
  */
 trait ToTypeProvider[T]:
@@ -263,7 +270,7 @@ trait ToValueProvider[T]:
   type Out &lt;: Output { type Result = T }
   def apply(value: T, bufferSize: Int, allowBufferCaching: Boolean): Out
 </code></pre>
-<p>Currently <em>borer</em> comes with predefined <a href="https://github.com/sirthias/borer/tree/v1.18.0/core/src/main/scala/io/bullet/borer/Output.scala">Output</a> implementations for these types:</p>
+<p>Currently <em>borer</em> comes with predefined <a href="https://github.com/sirthias/borer/tree/master/core/src/main/scala/io/bullet/borer/Output.scala">Output</a> implementations for these types:</p>
 <ul>
   <li><code>Array[Byte]</code></li>
   <li><code>java.nio.ByteBuffer</code></li>
@@ -273,9 +280,10 @@ trait ToValueProvider[T]:
   <li><code>pekko.util.ByteString</code> (with the <code>borer-compat-pekko</code> module)</li>
   <li><code>scodec.bits.ByteVector</code> (with the <code>borer-compat-scodec</code> module)</li>
 </ul>
-<p>The <a href="https://github.com/sirthias/borer/tree/v1.18.0/core/src/main/scala/io/bullet/borer/Output.scala">Output</a> trait isn&rsquo;t hard to implement as it simply writes out all bytes in a single pass.</p>
+<p>The <a href="https://github.com/sirthias/borer/tree/master/core/src/main/scala/io/bullet/borer/Output.scala">Output</a> trait isn&rsquo;t hard to implement as it simply writes out all bytes in a single pass. If your implementation can efficiently write a range of bytes from an existing array you should also override <code>writeBytes(bytes, offset, length)</code>, which <em>borer</em> uses for bulk writes (e.g. of strings). The default implementation copies the range into a new array first.</p>
+<p>The <code>bufferSize</code> member of the <code>EncodingConfig</code> (default: 4096 bytes) determines the size of the buffers used by the built-in outputs. For example, <code>Output.ToByteArray</code> (which is used by <code>toByteArray</code>) starts with a single chunk of <code>bufferSize</code> bytes, which is enough for most small and medium-sized documents, and allocates additional chunks of growing size for larger outputs.</p>
 <p>Here are a few examples to illustrate the top-level output API:</p>
-<pre class="prettyprint"><button class="snippet-button copy-snippet" title="Copy snippet to clipboard">copy</button><a class="snippet-button go-to-source" href="https://github.com/sirthias/borer/tree/v1.18.0/site/src/test/scala/io/bullet/borer/site/OutputExamplesSpec.scala#L21-L35" target="_blank" title="Go to snippet source">source</a><code class="language-scala">import io.bullet.borer.Cbor
+<pre class="prettyprint"><button class="snippet-button copy-snippet" title="Copy snippet to clipboard">copy</button><a class="snippet-button go-to-source" href="https://github.com/sirthias/borer/tree/master/site/src/test/scala/io/bullet/borer/site/OutputExamplesSpec.scala#L21-L35" target="_blank" title="Go to snippet source">source</a><code class="language-scala">import io.bullet.borer.Cbor
 
 val value = List(&quot;foo&quot;, &quot;bar&quot;, &quot;baz&quot;) // example value
 
@@ -292,7 +300,7 @@ val file = new java.io.File(filename)
 Cbor.encode(value).to(file).result ==&gt; file</code></pre>
 <h2><a href="#byteaccess" name="byteaccess" class="anchor"><span class="anchor-link"></span></a>ByteAccess</h2>
 <p>Unfortunately Scala (and the whole JVM eco-system) has no single, versatile abstraction for a &ldquo;chunk of bytes&rdquo; that fits the needs of all applications. In order to remain open to the preferences of the application <em>borer</em> also abstracts over &ldquo;chunks of bytes&rdquo; by allowing the use of any type <code>T</code>, for which a <code>ByteAccess[T]</code> is available.</p>
-<p>Currently <em>borer</em> comes with predefined <a href="https://github.com/sirthias/borer/tree/v1.18.0/core/src/main/scala/io/bullet/borer/ByteAccess.scala">ByteAccess</a> implementations for these types:</p>
+<p>Currently <em>borer</em> comes with predefined <a href="https://github.com/sirthias/borer/tree/master/core/src/main/scala/io/bullet/borer/ByteAccess.scala">ByteAccess</a> implementations for these types:</p>
 <ul>
   <li><code>Array[Byte]</code></li>
   <li><code>java.nio.ByteBuffer</code></li>
@@ -302,13 +310,13 @@ Cbor.encode(value).to(file).result ==&gt; file</code></pre>
 </ul>
 </div>
 <div>
-<a href="https://github.com/sirthias/borer/tree/v1.18.0/site/src/main/paradox/borer-core/supporting-typeclasses.md" title="Edit this page" class="md-source-file md-edit">
+<a href="https://github.com/sirthias/borer/tree/master/site/src/main/paradox/borer-core/supporting-typeclasses.md" title="Edit this page" class="md-source-file md-edit">
 Edit this page
 </a>
 </div>
 <div class="print-only">
 <span class="md-source-file md-version">
-1.18.0
+2.0.0-RC1
 </span>
 </div>
 </article>
@@ -355,7 +363,7 @@ Copyright (C) 2019-2026 Mathias Doenitz
 Powered by
 <a href="https://github.com/lightbend/paradox">Paradox</a>
 and
-<a href="https://jonas.github.io/paradox-material-theme/">Paradox Material Theme</a>
+<a href="https://sbt.github.io/sbt-paradox-material-theme/">Paradox Material Theme</a>
 
 </div>
 <div class="md-footer-social">

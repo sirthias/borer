@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="x-ua-compatible" content="ie=edge">
+<meta name="generator" content="Paradox, paradox-material-theme=0.8.0, mkdocs-material=3.0.3">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="borer">
+
+<meta name="lang:clipboard.copy" content="Copy to clipboard">
+<meta name="lang:clipboard.copied" content="Copied to clipboard">
+<meta name="lang:search.language" content="">
+<meta name="lang:search.pipeline.stopwords" content="true">
+<meta name="lang:search.pipeline.trimmer" content="true">
+<meta name="lang:search.result.none" content="No matching documents">
+<meta name="lang:search.result.one" content="1 matching document">
+<meta name="lang:search.result.other" content="# matching documents">
+<meta name="lang:search.tokenizer" content="[\s\-]+">
+
+
+<meta name="description" content="CBOR and JSON (de)serialization in Scala">
+<meta property="og:description" content="CBOR and JSON (de)serialization in Scala">
+<meta name="twitter:card" content="summary">
+<link rel="shortcut icon" href="../assets/images/favicon.ico">
+<title>Derivation Configuration · borer</title>
+<meta property="og:title" content="Derivation Configuration · borer">
+<link rel="stylesheet" href="../assets/stylesheets/application.451f80e5.css">
+<link rel="stylesheet" href="../assets/stylesheets/application-palette.22915126.css">
+<meta name="theme-color" content="#3f51b5" />
+<link rel="stylesheet" href="../lib/material__tabs/dist/mdc.tabs.min.css">
+<link rel="stylesheet" href="../lib/prettify/prettify.css">
+<script src="../assets/javascripts/modernizr.1aa3b519.js"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,400,400i,700|Roboto+Mono">
+<style>
+body,input{font-family:"Roboto","Helvetica Neue",Helvetica,Arial,sans-serif}
+code,kbd,pre{font-family:"Roboto Mono","Courier New",Courier,monospace}
+</style>
+<link rel="stylesheet" href="../assets/fonts/font-awesome.css">
+<link rel="stylesheet" href="../assets/fonts/material-icons.css">
+<link rel="stylesheet" href="../assets/stylesheets/paradox-material-theme.css">
+<link rel="stylesheet" href="../assets/stylesheets/borer.css">
+</head>
+<body
+data-md-color-primary="indigo"
+data-md-color-accent="orange"
+>
+<input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+<input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+<label class="md-overlay" data-md-component="overlay" for="__drawer"></label>
+<header class="md-header" data-md-component="header">
+<nav class="md-header-nav md-grid">
+<div class="md-flex">
+<div class="md-flex__cell md-flex__cell--shrink">
+<a href="../index.html" title="borer" class="md-header-nav__button md-logo">
+<img src="../assets/images/borer-logo-white.svg" width="24" height="24">
+</a>
+</div>
+<div class="md-flex__cell md-flex__cell--shrink">
+<label class="md-icon md-icon--menu md-header-nav__button" for="__drawer"></label>
+</div>
+<div class="md-flex__cell md-flex__cell--stretch">
+<div class="md-flex__ellipsis md-header-nav__title" data-md-component="title">
+<span class="md-header-nav__topic">
+borer
+</span>
+<span class="md-header-nav__topic">
+Derivation Configuration
+</span>
+</div>
+</div>
+<div class="md-flex__cell md-flex__cell--shrink">
+<label class="md-icon md-icon--search md-header-nav__button" for="__search"></label>
+<div class="md-search" data-md-component="search" role="dialog">
+<label class="md-search__overlay" for="__search"></label>
+<div class="md-search__inner" role="search">
+<form class="md-search__form" name="search">
+<input type="text" class="md-search__input" name="query" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="query" data-md-state="active">
+<label class="md-icon md-search__icon" for="__search"></label>
+<button type="reset" class="md-icon md-search__icon" data-md-component="reset" tabindex="-1">&#xE5CD;</button>
+</form>
+<div class="md-search__output">
+<div class="md-search__scrollwrap" data-md-scrollfix>
+<div class="md-search-result" data-md-component="result">
+<div class="md-search-result__meta">
+Type to start searching
+</div>
+<ol class="md-search-result__list"></ol>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+</div>
+<div class="md-flex__cell md-flex__cell--shrink">
+<div class="md-header-nav__source">
+<a href="https://github.com/sirthias/borer/"
+title="Go to repository"
+class="md-source"
+data-md-source="github">
+<div class="md-source__icon">
+<i class="fa fa-github"></i>
+</div>
+<div class="md-source__repository">
+sirthias/borer/
+</div>
+</a>
+
+</div>
+</div>
+</div>
+</nav>
+</header>
+
+<div class="md-container">
+<main class="md-main">
+<div class="md-main__inner md-grid" data-md-component="container">
+<div class="md-sidebar md-sidebar--primary" data-md-component="navigation">
+<div class="md-sidebar__scrollwrap">
+<div class="md-sidebar__inner">
+<nav class="md-nav md-nav--primary" data-md-level="0" style="visibility: hidden">
+<label class="md-nav__title md-nav__title--site" for="drawer">
+<a href="../index.html" title="borer" class="md-nav__button md-logo">
+<span class="md-nav__button md-logo">
+<img src="../assets/images/borer-logo-white.svg" width="24" height="24">
+</a>
+<a href="../index.html" title="borer">
+borer
+</a>
+</label>
+<div class="md-nav__source">
+<a href="https://github.com/sirthias/borer/"
+title="Go to repository"
+class="md-source"
+data-md-source="github">
+<div class="md-source__icon">
+<i class="fa fa-github"></i>
+</div>
+<div class="md-source__repository">
+sirthias/borer/
+</div>
+</a>
+
+</div>
+<ul>
+  <li><a href="../design-principles.html" class="page">Basic Design Principles and Limitations</a></li>
+  <li><a href="../getting-started.html" class="page">Getting Started</a></li>
+  <li><a href="../borer-core/index.html" class="page"><code>borer-core</code></a>
+  <ul>
+    <li><a href="../borer-core/encoding-and-decoding.html" class="page">Encoding and Decoding</a></li>
+    <li><a href="../borer-core/supported-types.html" class="page">Types Supported Out-of-the-Box</a></li>
+    <li><a href="../borer-core/custom-types.html" class="page">Encoding and Decoding Custom Types</a></li>
+    <li><a href="../borer-core/nullable-and-default.html" class="page">Nullable and Default</a></li>
+    <li><a href="../borer-core/StringNumbers.html" class="page"><code>StringNumbers</code> and <code>StringBooleans</code></a></li>
+    <li><a href="../borer-core/ByteStringArrayCodecs.html" class="page"><code>ByteStringArrayCodecs</code></a></li>
+    <li><a href="../borer-core/supporting-typeclasses.html" class="page"><code>Input</code>, <code>Output</code>, <code>ByteAccess</code></a></li>
+    <li><a href="../borer-core/JSON-specifics.html" class="page">JSON Specifics</a></li>
+    <li><a href="../borer-core/JSON-performance.html" class="page">JSON Performance</a></li>
+    <li><a href="../borer-core/DOM.html" class="page">Document Object Model (DOM)</a></li>
+    <li><a href="../borer-core/transcoding.html" class="page">Transcoding</a></li>
+    <li><a href="../borer-core/debugging.html" class="page">Debugging</a></li>
+  </ul></li>
+  <li><a href="../borer-derivation/index.html" class="page"><code>borer-derivation</code></a>
+  <ul>
+    <li><a href="../borer-derivation/basics.html" class="page">Derivation Basics</a></li>
+    <li><a href="../borer-derivation/array-based.html" class="page">Array-Based Codecs</a></li>
+    <li><a href="../borer-derivation/map-based.html" class="page">Map-Based Codecs</a></li>
+    <li><a href="../borer-derivation/type-ids.html" class="page">Type IDs</a></li>
+    <li><a href="../borer-derivation/config.html" class="active page">Derivation Configuration</a></li>
+    <li><a href="../borer-derivation/faq.html" class="page">Derivation FAQ</a></li>
+  </ul></li>
+  <li><a href="../borer-compat-akka.html" class="page"><code>borer-compat-akka</code></a></li>
+  <li><a href="../borer-compat-pekko.html" class="page"><code>borer-compat-pekko</code></a></li>
+  <li><a href="../borer-compat-cats.html" class="page"><code>borer-compat-cats</code></a></li>
+  <li><a href="../borer-compat-circe.html" class="page"><code>borer-compat-circe</code></a></li>
+  <li><a href="../borer-compat-scodec.html" class="page"><code>borer-compat-scodec</code></a></li>
+  <li><a href="../project/index.html" class="page">Project Info</a>
+  <ul>
+    <li><a href="../project/migration-2.0.html" class="page">Migrating from 1.x to 2.0</a></li>
+    <li><a href="../project/license.html" class="page">License</a></li>
+    <li><a href="../project/changelog.html" class="page">Changelog</a></li>
+    <li><a href="../project/references.html" class="page">References</a></li>
+    <li><a href="../project/sponsors.html" class="page">Sponsors</a></li>
+  </ul></li>
+</ul>
+<nav class="md-nav md-nav--secondary">
+<label class="md-nav__title" for="__toc">Table of contents</label>
+<ul>
+  <li><a href="../borer-derivation/config.html#derivation-configuration" class="header">Derivation Configuration</a>
+  <ul>
+    <li><a href="../borer-derivation/config.html#settings" class="header">Settings</a></li>
+  </ul></li>
+</ul>
+</nav>
+
+</nav>
+<ul style="display: none">
+<li class="md-nav__item md-version" id="project.version">
+<label class="md-nav__link" for="__version">
+<i class="md-icon" title="Version">label_outline</i> 2.0.0-RC1
+</label>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="md-sidebar md-sidebar--secondary" data-md-component="toc">
+<div class="md-sidebar__scrollwrap">
+<div class="md-sidebar__inner">
+<nav class="md-nav md-nav--secondary">
+<label class="md-nav__title" for="__toc">Table of contents</label>
+<ul>
+  <li><a href="../borer-derivation/config.html#derivation-configuration" class="header">Derivation Configuration</a>
+  <ul>
+    <li><a href="../borer-derivation/config.html#settings" class="header">Settings</a></li>
+  </ul></li>
+</ul>
+</nav>
+
+</div>
+</div>
+</div>
+<div class="md-content">
+<article class="md-content__inner md-typeset">
+<div class="md-content__searchable">
+<h1><a href="#derivation-configuration" name="derivation-configuration" class="anchor"><span class="anchor-link"></span></a>Derivation Configuration</h1>
+<p>Certain aspects of codec derivation can be customized with an <code>io.bullet.borer.derivation.DerivationConfig</code>, which the derivation macros pick up from the implicit scope at the derivation site:</p>
+<pre class="prettyprint"><button class="snippet-button copy-snippet" title="Copy snippet to clipboard">copy</button><a class="snippet-button go-to-source" href="https://github.com/sirthias/borer/tree/master/site/src/test/scala/io/bullet/borer/site/DerivationConfigSpec.scala#L17-L32" target="_blank" title="Go to snippet source">source</a><code class="language-scala">import io.bullet.borer.{Codec, Json}
+import io.bullet.borer.derivation.DerivationConfig
+import io.bullet.borer.derivation.DerivationConfig.Naming
+import io.bullet.borer.derivation.MapBasedCodecs.*
+
+// must be an `inline given` with a statically known value
+inline given DerivationConfig =
+  DerivationConfig().withCaseClassMemberDefaultValueEncoding
+    .withNaming(Naming.snake_case) // for members as well as type IDs
+
+case class Dog(age: Int, petName: String = &quot;&lt;unknown&gt;&quot;)
+
+given Codec[Dog] = deriveCodec
+
+// the default value is written even though it equals the default
+Json.encode(Dog(age = 4)).toUtf8String ==&gt; &quot;&quot;&quot;{&quot;age&quot;:4,&quot;pet_name&quot;:&quot;&lt;unknown&gt;&quot;}&quot;&quot;&quot;</code></pre><div class="callout note "><div class="callout-title">Note</div>
+<p>The <code>DerivationConfig</code> is a purely static construct, which is evaluated by the derivation macros at compile time. Therefore, it must be provided as an <strong><code>inline given</code></strong> with a statically known value, i.e. built from literals (or other statically known values like <code>inline val</code>s or <code>Naming</code> cases) and the <code>DerivationConfig</code> builder methods. A regular <code>given</code> (or <code>implicit val</code>) or values only known at runtime trigger a compile-time error.</p></div>
+<p>If no custom <code>DerivationConfig</code> is in scope the default one (<code>DerivationConfig()</code>) is used.</p>
+<h2><a href="#settings" name="settings" class="anchor"><span class="anchor-link"></span></a>Settings</h2>
+<table>
+  <thead>
+    <tr>
+      <th>Setting </th>
+      <th>Builder method(s) </th>
+      <th>Default </th>
+      <th>Applies to </th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>encodeCaseClassMemberDefaultValues</code> </td>
+      <td><code>withCaseClassMemberDefaultValueEncoding</code> </td>
+      <td><code>false</code> </td>
+      <td>map-based codecs </td>
+    </tr>
+    <tr>
+      <td><code>encodeEnumCasesAsObjects</code> </td>
+      <td><code>withEnumCasesAsObjectEncoding</code> </td>
+      <td><code>false</code> </td>
+      <td>map- and array-based codecs </td>
+    </tr>
+    <tr>
+      <td><code>flatAdtEncoding</code> </td>
+      <td><code>withFlatAdtEncoding(typeMemberName, maxBufferSize)</code> </td>
+      <td><code>None</code> </td>
+      <td>map-based codecs </td>
+    </tr>
+    <tr>
+      <td><code>memberNaming</code> </td>
+      <td><code>withMemberNaming</code>, <code>withNaming</code> </td>
+      <td><code>Unchanged</code> </td>
+      <td>map-based codecs </td>
+    </tr>
+    <tr>
+      <td><code>adtTypeIdNaming</code> </td>
+      <td><code>withAdtTypeIdNaming</code>, <code>withNaming</code> </td>
+      <td><code>Unchanged</code> </td>
+      <td>map- and array-based codecs </td>
+    </tr>
+  </tbody>
+</table>
+<p>(&ldquo;Map-based codecs&rdquo; here means <code>MapBasedCodecs</code> as well as <code>CompactMapBasedCodecs</code>.)</p>
+<h3><a href="#encoding-of-default-values" name="encoding-of-default-values" class="anchor"><span class="anchor-link"></span></a>Encoding of Default Values</h3>
+<p>By default map-based codecs don&rsquo;t write case class members whose value equals the member&rsquo;s default value, since the decoder will fill in the default value anyway if the member is missing. With <code>encodeCaseClassMemberDefaultValues = true</code> such members are written like all others:</p>
+<pre class="prettyprint"><button class="snippet-button copy-snippet" title="Copy snippet to clipboard">copy</button><a class="snippet-button go-to-source" href="https://github.com/sirthias/borer/tree/master/site/src/test/scala/io/bullet/borer/site/DerivationConfigSpec.scala#L38-L55" target="_blank" title="Go to snippet source">source</a><code class="language-scala">import io.bullet.borer.{Codec, Json}
+import io.bullet.borer.derivation.DerivationConfig
+import io.bullet.borer.derivation.MapBasedCodecs.*
+
+case class Dog(age: Int, name: String = &quot;&lt;unknown&gt;&quot;)
+
+{
+  // by default members whose value equals their default value are omitted
+  given Codec[Dog] = deriveCodec
+  Json.encode(Dog(age = 4)).toUtf8String ==&gt; &quot;&quot;&quot;{&quot;age&quot;:4}&quot;&quot;&quot;
+}
+
+{
+  // with this config they are written like all other members
+  inline given DerivationConfig = DerivationConfig().withCaseClassMemberDefaultValueEncoding
+  given Codec[Dog]              = deriveCodec
+  Json.encode(Dog(age = 4)).toUtf8String ==&gt; &quot;&quot;&quot;{&quot;age&quot;:4,&quot;name&quot;:&quot;&lt;unknown&gt;&quot;}&quot;&quot;&quot;
+}</code></pre>
+<p>See also the <a href="map-based.html#default-values">Default Values</a> section of the chapter on map-based codecs.</p>
+<h3><a href="#encoding-of-singleton-enum-cases" name="encoding-of-singleton-enum-cases" class="anchor"><span class="anchor-link"></span></a>Encoding of Singleton Enum Cases</h3>
+<p>By default singleton <code>enum</code> cases (i.e. cases without parameters) are encoded simply as their type ID, e.g. <code>&quot;Earth&quot;</code>. With <code>encodeEnumCasesAsObjects = true</code> they are instead encoded like <code>case object</code>s, i.e. like any other ADT member with an empty value, e.g. <code>{&quot;Earth&quot;:{}}</code> (map-based, default ADT encoding), <code>{&quot;_type&quot;:&quot;Earth&quot;}</code> (map-based, flat ADT encoding) or <code>[&quot;Earth&quot;,[]]</code> (array-based). Decoding always accepts both forms, independently of this setting.</p>
+<p>See <a href="map-based.html#encoding-of-singleton-enum-cases">Encoding of Singleton Enum Cases</a> for an example with map-based codecs.</p>
+<h3><a href="#flat-adt-encoding" name="flat-adt-encoding" class="anchor"><span class="anchor-link"></span></a>Flat ADT Encoding</h3>
+<p><code>withFlatAdtEncoding</code> switches map-based codecs from the default ADT encoding (single-entry maps) to an encoding, which carries the type ID in a special map member (by default <code>_type</code>) of the sub-type&rsquo;s own encoding. The <code>maxBufferSize</code> (default: 1 MiB, must be a power of two) limits the number of bytes that the decoder may buffer when the type member doesn&rsquo;t appear as the first member of a map.</p>
+<p>See <a href="map-based.html#alternative-encoding-of-adts">Alternative &ldquo;Flat&rdquo; Encoding of ADTs</a> for an example and a discussion of the pros and cons.</p>
+<h3><a href="#naming" name="naming" class="anchor"><span class="anchor-link"></span></a>Naming</h3>
+<p><code>memberNaming</code> (for case class members) and <code>adtTypeIdNaming</code> (for <a href="type-ids.html">Type IDs</a>) transform the respective names in the encoding, e.g. from <code>camelCase</code> to <code>snake_case</code>. <code>withNaming</code> sets both at the same time.</p>
+<p>The available transformations are the cases of the <code>DerivationConfig.Naming</code> enum:</p>
+<table>
+  <thead>
+    <tr>
+      <th><code>Naming</code> </th>
+      <th>Example </th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>Unchanged</code> </td>
+      <td><code>fooBarHTTP</code> → <code>fooBarHTTP</code> </td>
+    </tr>
+    <tr>
+      <td><code>camelCase</code> </td>
+      <td><code>fooBarHTTP</code> → <code>fooBarHttp</code> </td>
+    </tr>
+    <tr>
+      <td><code>kebab-case</code> </td>
+      <td><code>fooBarHTTP</code> → <code>foo-bar-http</code> </td>
+    </tr>
+    <tr>
+      <td><code>PascalCase</code> </td>
+      <td><code>fooBarHTTP</code> → <code>FooBarHttp</code> </td>
+    </tr>
+    <tr>
+      <td><code>snake_case</code> </td>
+      <td><code>fooBarHTTP</code> → <code>foo_bar_http</code> </td>
+    </tr>
+    <tr>
+      <td><code>SNAKE_CASE</code> </td>
+      <td><code>fooBarHTTP</code> → <code>FOO_BAR_HTTP</code> </td>
+    </tr>
+  </tbody>
+</table>
+<p>Names are split into words at <code>_</code>, <code>-</code> and case transitions, whereby acronyms are kept together as one word (e.g. <code>HTTPServer</code> becomes <code>http_server</code> with <code>snake_case</code>) and digits stick to the preceding characters (e.g. <code>v2Api</code> becomes <code>v2_api</code>). Leading underscores are preserved.</p>
+<p>The naming only applies to members and sub-types without an explicit <code>@key</code> annotation. It doesn&rsquo;t affect the <code>typeMemberName</code> of the flat ADT encoding, nor the keys of &ldquo;real&rdquo; <code>Map[K, V]</code> instances. If a name transformation causes two members (or two sub-types of the same ADT) to share the same key the derivation fails with a compile-time error.</p>
+<p>See <a href="map-based.html#member-naming">Member Naming</a> for an example with map-based codecs. With array-based codecs only the <code>adtTypeIdNaming</code> is relevant, since members are identified by their position rather than their name. Here is an example, which also shows <code>encodeEnumCasesAsObjects</code> in action:</p>
+<pre class="prettyprint"><button class="snippet-button copy-snippet" title="Copy snippet to clipboard">copy</button><a class="snippet-button go-to-source" href="https://github.com/sirthias/borer/tree/master/site/src/test/scala/io/bullet/borer/site/DerivationConfigSpec.scala#L61-L78" target="_blank" title="Go to snippet source">source</a><code class="language-scala">import io.bullet.borer.{Codec, Json}
+import io.bullet.borer.derivation.DerivationConfig
+import io.bullet.borer.derivation.DerivationConfig.Naming
+import io.bullet.borer.derivation.ArrayBasedCodecs.*
+
+enum Signal:
+  case GreenLight, RedLight
+  case Blinking(color: String)
+
+inline given DerivationConfig =
+  DerivationConfig()
+    .withAdtTypeIdNaming(Naming.`kebab-case`)
+    .withEnumCasesAsObjectEncoding
+
+given Codec[Signal] = deriveAllCodecs
+
+Json.encode(Signal.RedLight: Signal).toUtf8String ==&gt; &quot;&quot;&quot;[&quot;red-light&quot;,[]]&quot;&quot;&quot;
+Json.encode(Signal.Blinking(&quot;yellow&quot;): Signal).toUtf8String ==&gt; &quot;&quot;&quot;[&quot;blinking&quot;,&quot;yellow&quot;]&quot;&quot;&quot;</code></pre>
+</div>
+<div>
+<a href="https://github.com/sirthias/borer/tree/master/site/src/main/paradox/borer-derivation/config.md" title="Edit this page" class="md-source-file md-edit">
+Edit this page
+</a>
+</div>
+<div class="print-only">
+<span class="md-source-file md-version">
+2.0.0-RC1
+</span>
+</div>
+</article>
+</div>
+</div>
+</main>
+<footer class="md-footer">
+<div class="md-footer-nav">
+<nav class="md-footer-nav__inner md-grid">
+<a href="../borer-derivation/type-ids.html" title="Type IDs" class="md-flex md-footer-nav__link md-footer-nav__link--prev" rel="prev">
+<div class="md-flex__cell md-flex__cell--shrink">
+<i class="md-icon md-icon--arrow-back md-footer-nav__button"></i>
+</div>
+<div class="md-flex__cell md-flex__cell--stretch md-footer-nav__title">
+<span class="md-flex__ellipsis">
+<span class="md-footer-nav__direction">
+Previous
+</span>
+Type IDs
+</span>
+</div>
+</a>
+<a href="../borer-derivation/faq.html" title="Derivation FAQ" class="md-flex md-footer-nav__link md-footer-nav__link--next" rel="next">
+<div class="md-flex__cell md-flex__cell--stretch md-footer-nav__title">
+<span class="md-flex__ellipsis">
+<span class="md-footer-nav__direction">
+Next
+</span>
+Derivation FAQ
+</span>
+</div>
+<div class="md-flex__cell md-flex__cell--shrink">
+<i class="md-icon md-icon--arrow-forward md-footer-nav__button"></i>
+</div>
+</a>
+</nav>
+</div>
+<div class="md-footer-meta md-typeset">
+<div class="md-footer-meta__inner md-grid">
+<div class="md-footer-copyright">
+<div class="md-footer-copyright__highlight">
+Copyright (C) 2019-2026 Mathias Doenitz
+</div>
+Powered by
+<a href="https://github.com/lightbend/paradox">Paradox</a>
+and
+<a href="https://sbt.github.io/sbt-paradox-material-theme/">Paradox Material Theme</a>
+
+</div>
+<div class="md-footer-social">
+<a href="https://github.com/sirthias" class="md-footer-social__link fa fa-github"></a><a href="https://twitter.com/sirthias" class="md-footer-social__link fa fa-twitter"></a>
+</div>
+
+</div>
+</div>
+</footer>
+
+</div>
+<script src="../assets/javascripts/application.583bbe55.js"></script>
+<script src="../assets/javascripts/paradox-material-theme.js"></script>
+<script>app.initialize({version:"0.17",url:{base:"../."}})</script>
+<script type="text/javascript" src="../lib/prettify/prettify.js"></script>
+<script type="text/javascript" src="../lib/prettify/lang-scala.js"></script>
+<script type="text/javascript">
+document.addEventListener("DOMContentLoaded", function(event) {
+window.prettyPrint && prettyPrint();
+});
+</script>
+</body>
+</html>

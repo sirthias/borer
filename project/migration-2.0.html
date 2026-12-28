@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="x-ua-compatible" content="ie=edge">
+<meta name="generator" content="Paradox, paradox-material-theme=0.8.0, mkdocs-material=3.0.3">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="borer">
+
+<meta name="lang:clipboard.copy" content="Copy to clipboard">
+<meta name="lang:clipboard.copied" content="Copied to clipboard">
+<meta name="lang:search.language" content="">
+<meta name="lang:search.pipeline.stopwords" content="true">
+<meta name="lang:search.pipeline.trimmer" content="true">
+<meta name="lang:search.result.none" content="No matching documents">
+<meta name="lang:search.result.one" content="1 matching document">
+<meta name="lang:search.result.other" content="# matching documents">
+<meta name="lang:search.tokenizer" content="[\s\-]+">
+
+
+<meta name="description" content="CBOR and JSON (de)serialization in Scala">
+<meta property="og:description" content="CBOR and JSON (de)serialization in Scala">
+<meta name="twitter:card" content="summary">
+<link rel="shortcut icon" href="../assets/images/favicon.ico">
+<title>Migrating from 1.x to 2.0 · borer</title>
+<meta property="og:title" content="Migrating from 1.x to 2.0 · borer">
+<link rel="stylesheet" href="../assets/stylesheets/application.451f80e5.css">
+<link rel="stylesheet" href="../assets/stylesheets/application-palette.22915126.css">
+<meta name="theme-color" content="#3f51b5" />
+<link rel="stylesheet" href="../lib/material__tabs/dist/mdc.tabs.min.css">
+<link rel="stylesheet" href="../lib/prettify/prettify.css">
+<script src="../assets/javascripts/modernizr.1aa3b519.js"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,400,400i,700|Roboto+Mono">
+<style>
+body,input{font-family:"Roboto","Helvetica Neue",Helvetica,Arial,sans-serif}
+code,kbd,pre{font-family:"Roboto Mono","Courier New",Courier,monospace}
+</style>
+<link rel="stylesheet" href="../assets/fonts/font-awesome.css">
+<link rel="stylesheet" href="../assets/fonts/material-icons.css">
+<link rel="stylesheet" href="../assets/stylesheets/paradox-material-theme.css">
+<link rel="stylesheet" href="../assets/stylesheets/borer.css">
+</head>
+<body
+data-md-color-primary="indigo"
+data-md-color-accent="orange"
+>
+<input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+<input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+<label class="md-overlay" data-md-component="overlay" for="__drawer"></label>
+<header class="md-header" data-md-component="header">
+<nav class="md-header-nav md-grid">
+<div class="md-flex">
+<div class="md-flex__cell md-flex__cell--shrink">
+<a href="../index.html" title="borer" class="md-header-nav__button md-logo">
+<img src="../assets/images/borer-logo-white.svg" width="24" height="24">
+</a>
+</div>
+<div class="md-flex__cell md-flex__cell--shrink">
+<label class="md-icon md-icon--menu md-header-nav__button" for="__drawer"></label>
+</div>
+<div class="md-flex__cell md-flex__cell--stretch">
+<div class="md-flex__ellipsis md-header-nav__title" data-md-component="title">
+<span class="md-header-nav__topic">
+borer
+</span>
+<span class="md-header-nav__topic">
+Migrating from 1.x to 2.0
+</span>
+</div>
+</div>
+<div class="md-flex__cell md-flex__cell--shrink">
+<label class="md-icon md-icon--search md-header-nav__button" for="__search"></label>
+<div class="md-search" data-md-component="search" role="dialog">
+<label class="md-search__overlay" for="__search"></label>
+<div class="md-search__inner" role="search">
+<form class="md-search__form" name="search">
+<input type="text" class="md-search__input" name="query" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="query" data-md-state="active">
+<label class="md-icon md-search__icon" for="__search"></label>
+<button type="reset" class="md-icon md-search__icon" data-md-component="reset" tabindex="-1">&#xE5CD;</button>
+</form>
+<div class="md-search__output">
+<div class="md-search__scrollwrap" data-md-scrollfix>
+<div class="md-search-result" data-md-component="result">
+<div class="md-search-result__meta">
+Type to start searching
+</div>
+<ol class="md-search-result__list"></ol>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+</div>
+<div class="md-flex__cell md-flex__cell--shrink">
+<div class="md-header-nav__source">
+<a href="https://github.com/sirthias/borer/"
+title="Go to repository"
+class="md-source"
+data-md-source="github">
+<div class="md-source__icon">
+<i class="fa fa-github"></i>
+</div>
+<div class="md-source__repository">
+sirthias/borer/
+</div>
+</a>
+
+</div>
+</div>
+</div>
+</nav>
+</header>
+
+<div class="md-container">
+<main class="md-main">
+<div class="md-main__inner md-grid" data-md-component="container">
+<div class="md-sidebar md-sidebar--primary" data-md-component="navigation">
+<div class="md-sidebar__scrollwrap">
+<div class="md-sidebar__inner">
+<nav class="md-nav md-nav--primary" data-md-level="0" style="visibility: hidden">
+<label class="md-nav__title md-nav__title--site" for="drawer">
+<a href="../index.html" title="borer" class="md-nav__button md-logo">
+<span class="md-nav__button md-logo">
+<img src="../assets/images/borer-logo-white.svg" width="24" height="24">
+</a>
+<a href="../index.html" title="borer">
+borer
+</a>
+</label>
+<div class="md-nav__source">
+<a href="https://github.com/sirthias/borer/"
+title="Go to repository"
+class="md-source"
+data-md-source="github">
+<div class="md-source__icon">
+<i class="fa fa-github"></i>
+</div>
+<div class="md-source__repository">
+sirthias/borer/
+</div>
+</a>
+
+</div>
+<ul>
+  <li><a href="../design-principles.html" class="page">Basic Design Principles and Limitations</a></li>
+  <li><a href="../getting-started.html" class="page">Getting Started</a></li>
+  <li><a href="../borer-core/index.html" class="page"><code>borer-core</code></a>
+  <ul>
+    <li><a href="../borer-core/encoding-and-decoding.html" class="page">Encoding and Decoding</a></li>
+    <li><a href="../borer-core/supported-types.html" class="page">Types Supported Out-of-the-Box</a></li>
+    <li><a href="../borer-core/custom-types.html" class="page">Encoding and Decoding Custom Types</a></li>
+    <li><a href="../borer-core/nullable-and-default.html" class="page">Nullable and Default</a></li>
+    <li><a href="../borer-core/StringNumbers.html" class="page"><code>StringNumbers</code> and <code>StringBooleans</code></a></li>
+    <li><a href="../borer-core/ByteStringArrayCodecs.html" class="page"><code>ByteStringArrayCodecs</code></a></li>
+    <li><a href="../borer-core/supporting-typeclasses.html" class="page"><code>Input</code>, <code>Output</code>, <code>ByteAccess</code></a></li>
+    <li><a href="../borer-core/JSON-specifics.html" class="page">JSON Specifics</a></li>
+    <li><a href="../borer-core/JSON-performance.html" class="page">JSON Performance</a></li>
+    <li><a href="../borer-core/DOM.html" class="page">Document Object Model (DOM)</a></li>
+    <li><a href="../borer-core/transcoding.html" class="page">Transcoding</a></li>
+    <li><a href="../borer-core/debugging.html" class="page">Debugging</a></li>
+  </ul></li>
+  <li><a href="../borer-derivation/index.html" class="page"><code>borer-derivation</code></a>
+  <ul>
+    <li><a href="../borer-derivation/basics.html" class="page">Derivation Basics</a></li>
+    <li><a href="../borer-derivation/array-based.html" class="page">Array-Based Codecs</a></li>
+    <li><a href="../borer-derivation/map-based.html" class="page">Map-Based Codecs</a></li>
+    <li><a href="../borer-derivation/type-ids.html" class="page">Type IDs</a></li>
+    <li><a href="../borer-derivation/config.html" class="page">Derivation Configuration</a></li>
+    <li><a href="../borer-derivation/faq.html" class="page">Derivation FAQ</a></li>
+  </ul></li>
+  <li><a href="../borer-compat-akka.html" class="page"><code>borer-compat-akka</code></a></li>
+  <li><a href="../borer-compat-pekko.html" class="page"><code>borer-compat-pekko</code></a></li>
+  <li><a href="../borer-compat-cats.html" class="page"><code>borer-compat-cats</code></a></li>
+  <li><a href="../borer-compat-circe.html" class="page"><code>borer-compat-circe</code></a></li>
+  <li><a href="../borer-compat-scodec.html" class="page"><code>borer-compat-scodec</code></a></li>
+  <li><a href="../project/index.html" class="page">Project Info</a>
+  <ul>
+    <li><a href="../project/migration-2.0.html" class="active page">Migrating from 1.x to 2.0</a></li>
+    <li><a href="../project/license.html" class="page">License</a></li>
+    <li><a href="../project/changelog.html" class="page">Changelog</a></li>
+    <li><a href="../project/references.html" class="page">References</a></li>
+    <li><a href="../project/sponsors.html" class="page">Sponsors</a></li>
+  </ul></li>
+</ul>
+<nav class="md-nav md-nav--secondary">
+<label class="md-nav__title" for="__toc">Table of contents</label>
+<ul>
+  <li><a href="../project/migration-2.0.html#migrating-from-1-x-to-2-0" class="header">Migrating from 1.x to 2.0</a>
+  <ul>
+    <li><a href="../project/migration-2.0.html#platform-requirements" class="header">Platform Requirements</a></li>
+    <li><a href="../project/migration-2.0.html#codec-derivation" class="header">Codec Derivation</a></li>
+    <li><a href="../project/migration-2.0.html#changes-to-the-encoding" class="header">Changes to the Encoding</a></li>
+    <li><a href="../project/migration-2.0.html#validation" class="header">Validation</a></li>
+    <li><a href="../project/migration-2.0.html#low-level-api-changes" class="header">Low-Level API Changes</a></li>
+    <li><a href="../project/migration-2.0.html#other-behavior-changes" class="header">Other Behavior Changes</a></li>
+  </ul></li>
+</ul>
+</nav>
+
+</nav>
+<ul style="display: none">
+<li class="md-nav__item md-version" id="project.version">
+<label class="md-nav__link" for="__version">
+<i class="md-icon" title="Version">label_outline</i> 2.0.0-RC1
+</label>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="md-sidebar md-sidebar--secondary" data-md-component="toc">
+<div class="md-sidebar__scrollwrap">
+<div class="md-sidebar__inner">
+<nav class="md-nav md-nav--secondary">
+<label class="md-nav__title" for="__toc">Table of contents</label>
+<ul>
+  <li><a href="../project/migration-2.0.html#migrating-from-1-x-to-2-0" class="header">Migrating from 1.x to 2.0</a>
+  <ul>
+    <li><a href="../project/migration-2.0.html#platform-requirements" class="header">Platform Requirements</a></li>
+    <li><a href="../project/migration-2.0.html#codec-derivation" class="header">Codec Derivation</a></li>
+    <li><a href="../project/migration-2.0.html#changes-to-the-encoding" class="header">Changes to the Encoding</a></li>
+    <li><a href="../project/migration-2.0.html#validation" class="header">Validation</a></li>
+    <li><a href="../project/migration-2.0.html#low-level-api-changes" class="header">Low-Level API Changes</a></li>
+    <li><a href="../project/migration-2.0.html#other-behavior-changes" class="header">Other Behavior Changes</a></li>
+  </ul></li>
+</ul>
+</nav>
+
+</div>
+</div>
+</div>
+<div class="md-content">
+<article class="md-content__inner md-typeset">
+<div class="md-content__searchable">
+<h1><a href="#migrating-from-1-x-to-2-0" name="migrating-from-1-x-to-2-0" class="anchor"><span class="anchor-link"></span></a>Migrating from 1.x to 2.0</h1>
+<p><em>borer</em> 2.0 is a major release with a number of breaking changes. Most applications that only use the high-level API (<code>Cbor</code> / <code>Json</code> entry points, built-in and derived codecs) need no or only very few changes. Code that configures codec derivation, implements custom <code>Receiver</code>s, <code>Input</code>s or <code>Output</code>s, or relies on the exact <a href="http://json.org/">JSON</a> encoding of a few types is more likely to be affected.</p>
+<p>This page lists all changes that might require your attention.</p>
+<h2><a href="#platform-requirements" name="platform-requirements" class="anchor"><span class="anchor-link"></span></a>Platform Requirements</h2>
+<ul>
+  <li><em>borer</em> 2.0 is built with <strong>Scala 3.9</strong>. Since Scala 3 libraries can only be consumed by projects using the same or  a newer Scala version, your project needs to use Scala 3.9 or later.  (The latest <em>borer</em> version supporting Scala 3.3 LTS is <code>1.19.0</code>.)</li>
+  <li>The minimum JDK version is now <strong>17</strong> (up from 11).</li>
+  <li>Scala.js and Scala Native are supported as before.</li>
+</ul>
+<h2><a href="#codec-derivation" name="codec-derivation" class="anchor"><span class="anchor-link"></span></a>Codec Derivation</h2>
+<h3><a href="#derivationconfig-must-be-an-inline-given" name="derivationconfig-must-be-an-inline-given" class="anchor"><span class="anchor-link"></span></a><code>DerivationConfig</code> must be an <code>inline given</code></h3>
+<p>The <code>DerivationConfig</code> is now a purely static construct, which is evaluated by the derivation macros at compile time. Therefore it must be provided as an <strong><code>inline given</code></strong> with a statically known value. A regular <code>given</code> (or <code>implicit val</code>) or a value only known at runtime results in a compile-time error.</p>
+<pre class="prettyprint"><code class="language-scala">// 1.x
+implicit val myConfig: DerivationConfig = DerivationConfig(encodeCaseClassMemberDefaultValues = true)
+
+// 2.0
+inline given DerivationConfig = DerivationConfig(encodeCaseClassMemberDefaultValues = true)
+// or, with one of the new builder methods
+inline given DerivationConfig = DerivationConfig().withCaseClassMemberDefaultValueEncoding
+</code></pre>
+<h3><a href="#flat-adt-encoding-is-configured-via-derivationconfig" name="flat-adt-encoding-is-configured-via-derivationconfig" class="anchor"><span class="anchor-link"></span></a>Flat ADT encoding is configured via <code>DerivationConfig</code></h3>
+<p><code>AdtEncodingStrategy</code> is now an internal implementation detail. The flat ADT encoding is enabled via the <code>DerivationConfig</code> instead, which is now the single configuration API for codec derivation:</p>
+<pre class="prettyprint"><code class="language-scala">// 1.x
+given AdtEncodingStrategy = AdtEncodingStrategy.flat(typeMemberName = &quot;_type&quot;)
+
+// 2.0
+inline given DerivationConfig = DerivationConfig().withFlatAdtEncoding(typeMemberName = &quot;_type&quot;)
+</code></pre>
+<p>The <code>DerivationConfig</code> also has a few new settings (member and type ID naming, encoding of singleton enum cases). See the <a href="../borer-derivation/config.html">Derivation Configuration</a> chapter for all details.</p>
+<p>Note that the <code>DerivationConfig</code> is now also respected by array-based ADT codecs.</p>
+<h2><a href="#changes-to-the-encoding" name="changes-to-the-encoding" class="anchor"><span class="anchor-link"></span></a>Changes to the Encoding</h2>
+<p>The following changes affect the produced <a href="http://cbor.io/">CBOR</a> / <a href="http://json.org/">JSON</a> itself. If you exchange data with applications still running <em>borer</em> 1.x you should check whether they affect you.</p>
+<dl>
+  <dt><code>Char</code> in JSON
+  </dt>
+  <dd>A <code>Char</code> is now encoded as a <a href="http://json.org/">JSON</a> string holding exactly this one character (e.g. <code>&quot;x&quot;</code>) rather than as a  number (its UTF-16 code unit). The decoder accepts both forms, but <em>borer</em> 1.x cannot decode the new form.  The <a href="http://cbor.io/">CBOR</a> encoding of <code>Char</code> is unchanged.  See <a href="../borer-core/JSON-specifics.html#chars">JSON Specifics</a> for details.</dd>
+  <dt>Non-string map keys in JSON
+  </dt>
+  <dd>Maps with numeric or boolean keys (e.g. <code>Map[Int, String]</code>) can now be encoded to <a href="http://json.org/">JSON</a>, with the keys being  written as strings, e.g. <code>{&quot;1&quot;:&quot;one&quot;}</code>. Previously this failed with an exception.  See <a href="../borer-core/JSON-specifics.html#non-string-map-keys">JSON Specifics</a> for details.</dd>
+  <dt>Stricter <code>Byte</code> and <code>Short</code> decoding
+  </dt>
+  <dd>The range checks of the <code>Byte</code> and <code>Short</code> decoders were too lenient, so certain out-of-range integers (e.g. <code>128</code>  for a <code>Byte</code>) were silently decoded as wrapped values. They are now properly rejected.</dd>
+</dl>
+<h2><a href="#validation" name="validation" class="anchor"><span class="anchor-link"></span></a>Validation</h2>
+<p>The structure of the produced and consumed data item stream is now <strong>always</strong> validated, for <a href="http://cbor.io/">CBOR</a> as well as for <a href="http://json.org/">JSON</a>. (Previously the validation was an optional stage, which wasn&rsquo;t applied to <a href="http://json.org/">JSON</a> encoding at all.) As a consequence:</p>
+<ul>
+  <li>Custom <code>Encoder</code>s producing structurally invalid <a href="http://json.org/">JSON</a> (e.g. an unclosed array, a missing map value or a map key  that cannot be represented in <a href="http://json.org/">JSON</a>) now fail with an exception, where they previously might have produced broken  output.</li>
+  <li><a href="http://json.org/">JSON</a> encoding is limited to 64 nesting levels, exactly like <a href="http://json.org/">JSON</a> decoding has always been.</li>
+  <li>The <code>CborValidation</code> object is removed. The default receiver transformer is now <code>Receiver.nopTransformer</code>  everywhere.</li>
+  <li><code>Cbor.TransDecodingConfig</code> no longer has the <code>maxArrayLength</code>, <code>maxMapLength</code> and <code>maxNestingLevels</code> parameters,  since the data item stream is already validated on the encoding side of a transcoding run.  (Use the respective parameters of <code>Cbor.TransEncodingConfig</code> instead.)</li>
+</ul>
+<h2><a href="#low-level-api-changes" name="low-level-api-changes" class="anchor"><span class="anchor-link"></span></a>Low-Level API Changes</h2>
+<dl>
+  <dt><code>Receiver</code></dt>
+  <dd>Every callback method now carries an additional <code>pos: Receiver.Pos</code> parameter, which identifies the position of the  data item within its enclosing container (<code>Root</code>, <code>ArrayElem</code>, <code>MapKey</code>, <code>MapValue</code> or <code>StreamChunk</code>).  <code>onBreak()</code> is now <code>onBreak(kind: Receiver.BreakKind, pos: Receiver.Pos)</code> and is called for <em>every</em> container,  including definite-length and empty ones. There is also a new abstract method <code>onRawValue</code>.  The exact contract is documented in the  <a href="https://github.com/sirthias/borer/tree/master/core/src/main/scala/io/bullet/borer/Receiver.scala"><code>Receiver</code> scaladoc</a>.</dd>
+  <dt><code>Logging.Logger</code></dt>
+  <dd>Has a new abstract method <code>onRawValue</code>, which custom loggers must implement.</dd>
+  <dt><code>Writer</code></dt>
+  <dd>The constructor is no longer public, use <code>Cbor.writer(...)</code> or <code>Json.writer(...)</code> instead.  The <code>receiver</code> member is removed, custom <code>Receiver</code> stages are injected via <code>withTransformerAdded</code> or the  <code>receiverWrapper</code> parameter of <code>Cbor.writer</code> / <code>Json.writer</code>.</dd>
+  <dt><code>Decoder.constructForMap</code></dt>
+  <dd>No longer takes the empty map as a parameter but relies on an implicitly available <code>Factory</code>, e.g.  <code>Decoder.constructForMap[K, V, SortedMap[K, V]]</code> instead of  <code>Decoder.constructForMap[K, V, SortedMap[K, V]](SortedMap.empty)</code>.</dd>
+  <dt><code>Input</code> and <code>Output</code>
+  </dt>
+  <dd>Custom implementations can (but don&rsquo;t have to) override the new methods <code>Input.copyOfRange</code> (required for reading  <a href="../borer-core/custom-types.html#raw-bytes">raw bytes</a>) and <code>Output.writeBytes(bytes, offset, length)</code> (for  more efficient bulk writes). See <a href="../borer-core/supporting-typeclasses.html">Input, Output, ByteAccess</a> for  details.</dd>
+</dl>
+<h2><a href="#other-behavior-changes" name="other-behavior-changes" class="anchor"><span class="anchor-link"></span></a>Other Behavior Changes</h2>
+<dl>
+  <dt><code>withContext</code></dt>
+  <dd>Custom context objects attached with <code>withContext</code> were stored but never made available to encoders and decoders.  They now properly work (see <a href="../borer-core/custom-types.html#custom-context-objects">Custom Context Objects</a>).  Since <code>withContext</code> simply sets the <code>rawContext</code> member of the current config, a <em>subsequent</em> <code>withConfig</code> call  overrides the context.</dd>
+  <dt>Output buffer size</dt>
+  <dd>The default <code>bufferSize</code> of <code>Cbor.EncodingConfig</code> and <code>Json.EncodingConfig</code> is raised from 1024 to 4096 bytes.  Also, <code>Output.ToByteArray</code> now grows its chunks for large outputs, rather than allocating <code>bufferSize</code>-sized chunks  only.</dd>
+</dl>
+</div>
+<div>
+<a href="https://github.com/sirthias/borer/tree/master/site/src/main/paradox/project/migration-2.0.md" title="Edit this page" class="md-source-file md-edit">
+Edit this page
+</a>
+</div>
+<div class="print-only">
+<span class="md-source-file md-version">
+2.0.0-RC1
+</span>
+</div>
+</article>
+</div>
+</div>
+</main>
+<footer class="md-footer">
+<div class="md-footer-nav">
+<nav class="md-footer-nav__inner md-grid">
+<a href="../project/index.html" title="Project Info" class="md-flex md-footer-nav__link md-footer-nav__link--prev" rel="prev">
+<div class="md-flex__cell md-flex__cell--shrink">
+<i class="md-icon md-icon--arrow-back md-footer-nav__button"></i>
+</div>
+<div class="md-flex__cell md-flex__cell--stretch md-footer-nav__title">
+<span class="md-flex__ellipsis">
+<span class="md-footer-nav__direction">
+Previous
+</span>
+Project Info
+</span>
+</div>
+</a>
+<a href="../project/license.html" title="License" class="md-flex md-footer-nav__link md-footer-nav__link--next" rel="next">
+<div class="md-flex__cell md-flex__cell--stretch md-footer-nav__title">
+<span class="md-flex__ellipsis">
+<span class="md-footer-nav__direction">
+Next
+</span>
+License
+</span>
+</div>
+<div class="md-flex__cell md-flex__cell--shrink">
+<i class="md-icon md-icon--arrow-forward md-footer-nav__button"></i>
+</div>
+</a>
+</nav>
+</div>
+<div class="md-footer-meta md-typeset">
+<div class="md-footer-meta__inner md-grid">
+<div class="md-footer-copyright">
+<div class="md-footer-copyright__highlight">
+Copyright (C) 2019-2026 Mathias Doenitz
+</div>
+Powered by
+<a href="https://github.com/lightbend/paradox">Paradox</a>
+and
+<a href="https://sbt.github.io/sbt-paradox-material-theme/">Paradox Material Theme</a>
+
+</div>
+<div class="md-footer-social">
+<a href="https://github.com/sirthias" class="md-footer-social__link fa fa-github"></a><a href="https://twitter.com/sirthias" class="md-footer-social__link fa fa-twitter"></a>
+</div>
+
+</div>
+</div>
+</footer>
+
+</div>
+<script src="../assets/javascripts/application.583bbe55.js"></script>
+<script src="../assets/javascripts/paradox-material-theme.js"></script>
+<script>app.initialize({version:"0.17",url:{base:"../."}})</script>
+<script type="text/javascript" src="../lib/prettify/prettify.js"></script>
+<script type="text/javascript" src="../lib/prettify/lang-scala.js"></script>
+<script type="text/javascript">
+document.addEventListener("DOMContentLoaded", function(event) {
+window.prettyPrint && prettyPrint();
+});
+</script>
+</body>
+</html>

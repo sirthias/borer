@@ -4,8 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="x-ua-compatible" content="ie=edge">
-<meta name="description" content="CBOR and JSON (de)serialization in Scala">
-<meta name="generator" content="Paradox, paradox-material-theme=0.7.0, mkdocs-material=3.0.3">
+<meta name="generator" content="Paradox, paradox-material-theme=0.8.0, mkdocs-material=3.0.3">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="borer">
 
 <meta name="lang:clipboard.copy" content="Copy to clipboard">
 <meta name="lang:clipboard.copied" content="Copied to clipboard">
@@ -19,8 +20,11 @@
 
 
 <meta name="description" content="CBOR and JSON (de)serialization in Scala">
+<meta property="og:description" content="CBOR and JSON (de)serialization in Scala">
+<meta name="twitter:card" content="summary">
 <link rel="shortcut icon" href="../assets/images/favicon.ico">
 <title>Transcoding · borer</title>
+<meta property="og:title" content="Transcoding · borer">
 <link rel="stylesheet" href="../assets/stylesheets/application.451f80e5.css">
 <link rel="stylesheet" href="../assets/stylesheets/application-palette.22915126.css">
 <meta name="theme-color" content="#3f51b5" />
@@ -163,6 +167,7 @@ sirthias/borer/
     <li><a href="../borer-derivation/array-based.html" class="page">Array-Based Codecs</a></li>
     <li><a href="../borer-derivation/map-based.html" class="page">Map-Based Codecs</a></li>
     <li><a href="../borer-derivation/type-ids.html" class="page">Type IDs</a></li>
+    <li><a href="../borer-derivation/config.html" class="page">Derivation Configuration</a></li>
     <li><a href="../borer-derivation/faq.html" class="page">Derivation FAQ</a></li>
   </ul></li>
   <li><a href="../borer-compat-akka.html" class="page"><code>borer-compat-akka</code></a></li>
@@ -172,6 +177,7 @@ sirthias/borer/
   <li><a href="../borer-compat-scodec.html" class="page"><code>borer-compat-scodec</code></a></li>
   <li><a href="../project/index.html" class="page">Project Info</a>
   <ul>
+    <li><a href="../project/migration-2.0.html" class="page">Migrating from 1.x to 2.0</a></li>
     <li><a href="../project/license.html" class="page">License</a></li>
     <li><a href="../project/changelog.html" class="page">Changelog</a></li>
     <li><a href="../project/references.html" class="page">References</a></li>
@@ -195,7 +201,7 @@ sirthias/borer/
 <ul style="display: none">
 <li class="md-nav__item md-version" id="project.version">
 <label class="md-nav__link" for="__version">
-<i class="md-icon" title="Version">label_outline</i> 1.18.0
+<i class="md-icon" title="Version">label_outline</i> 2.0.0-RC1
 </label>
 </li>
 </ul>
@@ -232,12 +238,13 @@ sirthias/borer/
 <p>Since <em>transcoding</em> is essentially encoding from one type before immediately decoding to another the same result can be achieved by doing exactly that: two completely separate steps connected only by the intermediate, serialized representation of the data in a byte array for example.</p>
 <p>The advantage of <em>borer</em>&rsquo;s dedicated transcoding operation over separate Encoding + Decoding is the much better performance and decreased overhead. Transcoding connects the respective <code>Encoder[A]</code> and <code>Decoder[B]</code> stages as directly as possible. Instances of basic types like <code>Int</code>, <code>Long</code>, <code>Double</code> and, especially, <code>String</code> don&rsquo;t need to be serialized and then parsed and recreated, but can be directly reused, which greatly helps with keeping time and memory requirements to a minimum.</p>
 <p>Due to <em>borer</em>&rsquo;s pull-based design transcoding still requires some intermediate buffering but this happens not on the level of serialized bytes but on a higher level and as such allows the transcoding infrastructure to itself run with practically no allocation overhead (when buffer caching isn&rsquo;t explicitly disabled). Of course the <code>Decoder[B]</code> will usually still need to allocate new memory for the (sub-)structures of <code>B</code> instances. </p>
+<p>Also, the structure of the transcoded data is validated only once, on the encoding side. Therefore, the structural limits of <a href="http://cbor.io/">CBOR</a> transcoding (like <code>maxArrayLength</code> or <code>maxNestingLevels</code>) are configured via the <code>Cbor.TransEncodingConfig</code>, while the <code>Cbor.TransDecodingConfig</code> doesn&rsquo;t have them.</p>
 <h2><a href="#transcoding-as-ast-substitute" name="transcoding-as-ast-substitute" class="anchor"><span class="anchor-link"></span></a>Transcoding as AST-Substitute</h2>
 <p>Even though AST-less by design, support for efficient transcoding allows <em>borer</em> to be used for tasks that typically require an AST representation, like programmatic inspection/transformation of runtime object structures. Transcoding to something like <em>borer</em>&rsquo;s <a href="DOM.html">DOM</a> representation can never fail and, because the <a href="DOM.html">DOM</a> implementation shipped with <em>borer</em> is not special in any way, you are free to change it or write your own from scratch without too much effort should the need arise.</p>
 <h2><a href="#cbor-vs-json-transcoding" name="cbor-vs-json-transcoding" class="anchor"><span class="anchor-link"></span></a>CBOR vs. JSON Transcoding</h2>
 <p>Since transcoding skips the actual rendering to and parsing from raw bytes it is, in principle, agnostic to the question of whether <a href="http://cbor.io/">CBOR</a> or <a href="http://json.org/">JSON</a> is the encoding target. Nevertheless, the <code>Encoder</code> and <code>Decoder</code> implementations also have access to the information what the encoding target is and frequently use that information to adapt their logic accordingly. As such, you&rsquo;ll have to decide on whether to target <a href="http://cbor.io/">CBOR</a> or <a href="http://json.org/">JSON</a> even for transcoding.</p>
 <h2><a href="#example" name="example" class="anchor"><span class="anchor-link"></span></a>Example</h2>
-<pre class="prettyprint"><button class="snippet-button copy-snippet" title="Copy snippet to clipboard">copy</button><a class="snippet-button go-to-source" href="https://github.com/sirthias/borer/tree/v1.18.0/site/src/test/scala/io/bullet/borer/site/TranscodingSpec.scala#L17-L67" target="_blank" title="Go to snippet source">source</a><code class="language-scala">import io.bullet.borer.{Cbor, Dom, Codec}
+<pre class="prettyprint"><button class="snippet-button copy-snippet" title="Copy snippet to clipboard">copy</button><a class="snippet-button go-to-source" href="https://github.com/sirthias/borer/tree/master/site/src/test/scala/io/bullet/borer/site/TranscodingSpec.scala#L17-L67" target="_blank" title="Go to snippet source">source</a><code class="language-scala">import io.bullet.borer.{Cbor, Dom, Codec}
 import io.bullet.borer.derivation.MapBasedCodecs.*
 
 case class Employee(nick: String, age: Int) derives Codec
@@ -290,13 +297,13 @@ result ==&gt; Right(
 )</code></pre>
 </div>
 <div>
-<a href="https://github.com/sirthias/borer/tree/v1.18.0/site/src/main/paradox/borer-core/transcoding.md" title="Edit this page" class="md-source-file md-edit">
+<a href="https://github.com/sirthias/borer/tree/master/site/src/main/paradox/borer-core/transcoding.md" title="Edit this page" class="md-source-file md-edit">
 Edit this page
 </a>
 </div>
 <div class="print-only">
 <span class="md-source-file md-version">
-1.18.0
+2.0.0-RC1
 </span>
 </div>
 </article>
@@ -343,7 +350,7 @@ Copyright (C) 2019-2026 Mathias Doenitz
 Powered by
 <a href="https://github.com/lightbend/paradox">Paradox</a>
 and
-<a href="https://jonas.github.io/paradox-material-theme/">Paradox Material Theme</a>
+<a href="https://sbt.github.io/sbt-paradox-material-theme/">Paradox Material Theme</a>
 
 </div>
 <div class="md-footer-social">
